@@ -39,9 +39,8 @@ Omit both fields to leave every realization at its configured weight. At each
 evaluation a filter returns per-realization weights that replace
 `realizations.weights` for that evaluation. A function whose filter entry is
 `None` keeps its configured realization weights, even when other functions use
-filters. An evaluation in which every
-realization failed is not filtered, and gives the same result as without a
-filter. See [Sharing optimizer components by
+filters. An evaluation in which every realization failed is not filtered, and
+gives the same result as without a filter. See [Sharing optimizer components by
 key](configuration.md#sharing-optimizer-components-by-key) for the indexing
 pattern, and [`realization_filters`](configuration_sections.md#realization-filters)
 for the fields of a filter configuration.
@@ -67,6 +66,14 @@ an entry point cannot reach it — in a script or a notebook — is added with
 selected by its `"plugin/method"` string exactly like an installed one. An
 instance can also be passed directly in the `realization_filters` section of
 the configuration, which needs no registration.
+
+The filter receives the configured `realization_weights` as a keyword argument,
+separate from the per-objective `objective_weights`. Realizations with zero
+configured weight are not evaluated; their rows contain `0.0`, not failed
+values. A filter must return zero weight for these rows and exclude them from
+ranking. Failed evaluations contain `NaN` and should also receive zero weight.
+If no realization can receive positive weight, the filter raises
+[`TooFewRealizations`][ropt.exceptions.TooFewRealizations].
 
 The runnable script is
 [examples/realization_filter.py](https://github.com/TNO-ropt/ropt/blob/main/examples/realization_filter.py),
@@ -94,7 +101,8 @@ The `cvar-objective` method:
    of valid realizations. If `percentile` does not cover a whole number of
    realizations, the realization at the boundary receives the leftover
    fraction instead. All other realizations receive zero.
-5. Failed realizations (NaN values) are excluded.
+5. Failed realizations (NaN values) and realizations with zero configured weight
+   are excluded from both the ranking and the count of valid realizations.
 
 The `cvar-constraint` variant applies the same steps to a single constraint
 function, named by `sort`, ranking realizations by their violation of that

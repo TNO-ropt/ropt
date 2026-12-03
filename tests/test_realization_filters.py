@@ -109,6 +109,7 @@ def _weights(
     return realization_filter.get_realization_weights(
         objectives,
         None,
+        realization_weights=context.realizations.weights,
         objective_scales=context.get_objective_scales(),
         maximize=context.objectives.maximize,
         objective_weights=context.objectives.weights,
@@ -204,6 +205,7 @@ def _constraint_weights(
     return realization_filter.get_realization_weights(
         np.zeros((constraints.shape[0], 1)),
         constraints,
+        realization_weights=np.ones(constraints.shape[0]),
         objective_scales=np.array([1.0]),
         maximize=np.array([False]),
         objective_weights=np.array([1.0]),
@@ -642,6 +644,66 @@ def test_mixed_filters_preserve_unfiltered_realization_weights(
     )
 
 
+@pytest.mark.parametrize("method", ["cvar-objective", "cvar-constraint"])
+@pytest.mark.parametrize(
+    ("values", "percentile", "expected"),
+    [
+        ([10.0, 0.0, 12.0], 1.0, 11.0),
+        ([-10.0, 0.0, -12.0], 1 / 3, -10.0),
+    ],
+)
+def test_cvar_filter_excludes_unevaluated_realizations(
+    method: str, values: list[float], percentile: float, expected: float
+) -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "realizations": {"weights": [1.0, 0.0, 1.0]},
+            "objectives": {"realization_filters": [0]},
+            "nonlinear_constraints": {
+                "lower_bounds": [-np.inf],
+                "upper_bounds": [0.0],
+                "realization_filters": [0],
+            },
+            "realization_filters": [
+                {
+                    "method": method,
+                    "options": {
+                        "sort": [0] if method == "cvar-objective" else 0,
+                        "percentile": percentile,
+                    },
+                }
+            ],
+        }
+    )
+
+    def evaluate(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> EvaluationFunctionResult:
+        assert context.realization != 1
+        value = values[context.realization] + variables[0]
+        return EvaluationFunctionResult(
+            objectives=np.array([value]), constraints=np.array([value])
+        )
+
+    ensemble = EnsembleEvaluator(
+        context,
+        make_batch_evaluator(function=evaluate, objective_count=1, constraint_count=1),
+    )
+    (result,) = ensemble.calculate(
+        np.zeros(1), compute_functions=True, compute_gradients=False
+    )
+    assert isinstance(result, FunctionResults)
+    assert result.functions is not None
+    assert result.functions.constraints is not None
+    np.testing.assert_allclose(result.functions.objectives, [expected])
+    np.testing.assert_allclose(result.functions.constraints, [expected])
+    assert result.realizations.objective_weights is not None
+    assert result.realizations.constraint_weights is not None
+    np.testing.assert_array_equal(result.realizations.objective_weights[1], 0.0)
+    np.testing.assert_array_equal(result.realizations.constraint_weights[1], 0.0)
+
+
 class CustomRealizationFilter(RealizationFilter):
     def __init__(self, _: RealizationFilterConfig) -> None:  # D107
         pass
@@ -652,13 +714,14 @@ class CustomRealizationFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         _: NDArray[np.float64] | None,
         *,
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
         constraint_lower_bounds: NDArray[np.float64] | None,
         constraint_upper_bounds: NDArray[np.float64] | None,
     ) -> NDArray[np.float64]:
-        return np.ones(objectives.shape[0])
+        return np.where(realization_weights == 0.0, 0.0, 1.0)
 
 
 def test_custom_realization_filter(
@@ -683,6 +746,7 @@ class _ScaleRecordingFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         _: NDArray[np.float64] | None,
         *,
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
@@ -690,7 +754,7 @@ class _ScaleRecordingFilter(RealizationFilter):
         constraint_upper_bounds: NDArray[np.float64] | None,
     ) -> NDArray[np.float64]:
         self.received.append(objective_scales)
-        return np.ones(objectives.shape[0])
+        return np.where(realization_weights == 0.0, 0.0, 1.0)
 
 
 def test_filter_receives_the_configured_objective_scales(
@@ -758,3 +822,19 @@ def test_cvar_filter_raises_too_few_realizations_when_all_failed() -> None:
     )
     with pytest.raises(TooFewRealizations):
         _weights(realization_filter, _filter_context(), np.full((3, 1), np.nan))
+
+
+def test_cvar_filter_raises_when_only_zero_weight_realizations_succeeded() -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "realizations": {"weights": [0.0, 0.0, 1.0]},
+        }
+    )
+    realization_filter = DefaultRealizationFilter(
+        RealizationFilterConfig(
+            method="cvar-objective", options={"sort": [0], "percentile": 1.0}
+        )
+    )
+    with pytest.raises(TooFewRealizations):
+        _weights(realization_filter, context, np.array([[0.0], [0.0], [np.nan]]))

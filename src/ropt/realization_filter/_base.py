@@ -44,6 +44,7 @@ class RealizationFilter(ABC):
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,
         *,
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
@@ -78,6 +79,10 @@ class RealizationFilter(ABC):
         should check for these and handle them, for instance by assigning such
         realizations a weight of zero.
 
+        Realizations with zero configured `realization_weights` were not
+        evaluated and have zero-valued rows. The filter must give these
+        realizations a weight of zero.
+
         The returned weights replace the weights configured in the
         `realizations` section, and are normalized to sum to one before use. If
         no realization can be given a positive weight, raise
@@ -90,6 +95,7 @@ class RealizationFilter(ABC):
         Args:
             objectives:              Objectives, shape `(n_realizations, n_objectives)`.
             constraints:             Constraints, shape `(n_realizations, n_constraints)`.
+            realization_weights:     The configured weights, shape `(n_realizations,)`.
             objective_scales:        The scale applied to each objective.
             maximize:                Which objectives are maximized.
             objective_weights:       The configured weight of each objective.

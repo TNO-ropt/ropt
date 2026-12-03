@@ -19,6 +19,7 @@ from numpy.typing import NDArray
 
 from ropt import EvaluationFunctionContext, FunctionResults, optimize
 from ropt.config import RealizationFilterConfig
+from ropt.exceptions import TooFewRealizations
 from ropt.plugins import MethodSpec, register_plugin
 from ropt.realization_filter import RealizationFilter
 
@@ -48,6 +49,7 @@ class MedianFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,  # ruff: ignore[unused-method-argument]
         *,
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
         maximize: NDArray[np.bool_],  # ruff: ignore[unused-method-argument]
         objective_weights: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
@@ -59,6 +61,7 @@ class MedianFilter(RealizationFilter):
         Args:
             objectives:              The objective values for each realization.
             constraints:             The constraint values, unused by this filter.
+            realization_weights:     The configured realization weights.
             objective_scales:        The objective scales, unused by this filter.
             maximize:                The objective directions, unused by this filter.
             objective_weights:       The objective weights, unused by this filter.
@@ -67,15 +70,18 @@ class MedianFilter(RealizationFilter):
 
         Returns:
             The weights for each realization, zero for all but the median.
+
+        Raises:
+            TooFewRealizations: If no evaluated realization succeeded.
         """
-        # The objectives have one row per realization and one column per
-        # objective, hence the indexing to get the only objective there is. A
-        # real filter would also handle failed realizations, which carry nan
-        # values, for instance by giving them a weight of zero.
-        realization_count = objectives.shape[0]
-        order = np.argsort(objectives[:, 0])
-        weights = np.zeros(realization_count, dtype=np.float64)
-        weights[order[realization_count // 2]] = 1.0
+        indices = np.flatnonzero(
+            (realization_weights != 0) & ~np.isnan(objectives[:, 0])
+        )
+        if indices.size == 0:
+            raise TooFewRealizations
+        order = indices[np.argsort(objectives[indices, 0])]
+        weights = np.zeros(objectives.shape[0], dtype=np.float64)
+        weights[order[order.size // 2]] = 1.0
         return weights
 
 

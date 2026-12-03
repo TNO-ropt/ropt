@@ -91,6 +91,7 @@ class DefaultRealizationFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,
         *,
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
@@ -113,7 +114,11 @@ class DefaultRealizationFilter(RealizationFilter):
                     self._filter_config.options
                 )
                 weights = self._cvar_objectives(
-                    objectives, objective_scales, maximize, objective_weights
+                    objectives,
+                    realization_weights,
+                    objective_scales,
+                    maximize,
+                    objective_weights,
                 )
             case "cvar-constraint" if constraints is not None:
                 assert constraint_lower_bounds is not None
@@ -122,7 +127,10 @@ class DefaultRealizationFilter(RealizationFilter):
                     self._filter_config.options
                 )
                 weights = self._cvar_constraint(
-                    constraints, constraint_lower_bounds, constraint_upper_bounds
+                    constraints,
+                    realization_weights,
+                    constraint_lower_bounds,
+                    constraint_upper_bounds,
                 )
             case _:
                 msg = f"Realization filter not supported: {self._method}"
@@ -136,12 +144,15 @@ class DefaultRealizationFilter(RealizationFilter):
     def _cvar_objectives(
         self,
         objectives: NDArray[np.float64],
+        realization_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
     ) -> NDArray[np.float64]:
         assert isinstance(self._filter_options, CVaRObjectiveOptions)
-        failed_realizations = np.isnan(objectives[..., 0])
+        excluded_realizations = np.isnan(objectives[..., 0]) | (
+            realization_weights == 0
+        )
         sort = self._filter_options.sort
         ranked = _rank_by(
             objectives[..., sort],
@@ -151,25 +162,28 @@ class DefaultRealizationFilter(RealizationFilter):
         )
         return _get_cvar_weights_from_percentile(
             -ranked,
-            failed_realizations,
+            excluded_realizations,
             self._filter_options.percentile,
         )
 
     def _cvar_constraint(
         self,
         constraints: NDArray[np.float64],
+        realization_weights: NDArray[np.float64],
         lower_bounds: NDArray[np.float64],
         upper_bounds: NDArray[np.float64],
     ) -> NDArray[np.float64]:
         assert isinstance(self._filter_options, CVaRConstraintOptions)
         sort = self._filter_options.sort
-        failed_realizations = np.isnan(constraints[..., sort])
+        excluded_realizations = np.isnan(constraints[..., sort]) | (
+            realization_weights == 0
+        )
         values = zero_failures(constraints[..., sort])
         # Distance to the violated side: positive when violated, negative slack
         # otherwise, and the absolute difference when the bounds are equal.
         violation = np.maximum(lower_bounds[sort] - values, values - upper_bounds[sort])
         return _get_cvar_weights_from_percentile(
-            -violation, failed_realizations, self._filter_options.percentile
+            -violation, excluded_realizations, self._filter_options.percentile
         )
 
 
@@ -190,17 +204,17 @@ def _rank_by(
 
 def _get_cvar_weights_from_percentile(
     values: NDArray[np.float64],
-    failed_realizations: NDArray[np.bool_],
+    excluded_realizations: NDArray[np.bool_],
     percentile: float,
 ) -> NDArray[np.float64]:
-    if np.all(failed_realizations):
+    if np.all(excluded_realizations):
         return np.zeros(values.size)
 
-    values = np.where(failed_realizations, np.nan, values)
+    values = np.where(excluded_realizations, np.nan, values)
 
     indices = np.argsort(values)
     # nan values are sorted to the end, drop them:
-    indices = indices[: np.count_nonzero(~failed_realizations)]
+    indices = indices[: np.count_nonzero(~excluded_realizations)]
 
     p_max = 1.0 / indices.size
     n_var = int(percentile * indices.size)
