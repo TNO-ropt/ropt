@@ -122,6 +122,11 @@ crashes), the gradient can still be computed when at least
 [`RealizationsConfig`][ropt.config.RealizationsConfig]
 to also tolerate failed realizations.
 
+A [realization filter](realization_filters.md) can give weight to only some
+realizations. If all of these fail in the gradient evaluation, the gradient of
+each objective or constraint that uses the filter is NaN, also when other
+realizations succeed.
+
 An infinite function value does not count as a failed evaluation. If an objective
 or constraint has an infinite unperturbed or perturbed value in a contributing
 realization, its stochastic gradient estimate is `+inf` for every free variable,

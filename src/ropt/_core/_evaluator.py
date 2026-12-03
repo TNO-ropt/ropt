@@ -732,9 +732,11 @@ class EnsembleEvaluator:
                     ),
                 )
             )
-        # One column per function, normalized over successful realizations.
+        # One column per function, normalized over successful realizations. A
+        # column without any stays zero, and its gradient is not estimated.
         weights = np.where(failed_realizations[:, np.newaxis], 0.0, weights)
-        weights /= weights.sum(axis=0, keepdims=True)
+        weight_sums = weights.sum(axis=0, keepdims=True)
+        np.divide(weights, weight_sums, out=weights, where=weight_sums != 0)
         return weights
 
     @staticmethod
@@ -913,6 +915,8 @@ def _calculate_estimated_gradients(  # ruff: ignore[too-many-arguments]
     for index, estimator in enumerate(function_estimators):
         mask = np.array([item == index for item in estimator_indices])
         for idx in np.where(mask)[0]:
+            if not np.any(weights[:, idx]):
+                continue
             gradients[idx, ...] = estimator.calculate_gradient(
                 functions[:, idx],
                 (

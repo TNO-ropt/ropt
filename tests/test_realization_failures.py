@@ -254,6 +254,43 @@ def test_gradient_is_nan_when_every_realization_failed(
     assert np.all(np.isnan(gradient.gradients.constraints))
 
 
+def _failing_when_perturbed(
+    variables: NDArray[np.float64], context: EvaluationFunctionContext
+) -> float:
+    if context.realization == 2 and context.perturbation >= 0:
+        return np.nan
+    return float((context.realization + 1) * variables[0])
+
+
+@pytest.mark.parametrize("merge_realizations", [False, True])
+def test_filtered_gradient_is_nan_when_its_weighted_realizations_failed(
+    evaluator: Any, *, merge_realizations: bool
+) -> None:
+    # The filter weights only the last realization, which fails when perturbed.
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"weights": [1.0, 1.0], "realization_filters": [0, None]},
+            "realization_filters": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 1 / 3},
+                }
+            ],
+            "realizations": {"weights": [1.0, 1.0, 1.0], "realization_min_success": 1},
+            "gradient": {"merge_realizations": merge_realizations},
+        }
+    )
+    functions = evaluator([_failing_when_perturbed, _failing_when_perturbed])
+    _, gradient = EnsembleEvaluator(context, functions).calculate(
+        np.ones(1), compute_functions=True, compute_gradients=True
+    )
+    assert isinstance(gradient, GradientResults)
+    assert gradient.gradients is not None
+    assert np.all(np.isnan(gradient.gradients.objectives[0]))
+    assert np.all(np.isfinite(gradient.gradients.objectives[1]))
+
+
 def _estimate(item: FunctionResults | GradientResults) -> object:
     return item.functions if isinstance(item, FunctionResults) else item.gradients
 
