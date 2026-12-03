@@ -109,8 +109,12 @@ def _estimate_gradients(
         realizations_mask, np.any(all_successes, axis=1)
     )
     for idx in range(realization_count):
+        if not estimated_realizations[idx]:
+            continue
         success = all_successes[idx]
-        if estimated_realizations[idx]:
+        if np.any(np.isinf(delta_functions[idx])):
+            gradients[idx, :] = np.inf
+        else:
             ensemble_matrix = delta_variables[idx, success, :]
             gradients[idx, :] = _invert_linear_equations(
                 ensemble_matrix, delta_functions[idx, success]
@@ -123,8 +127,13 @@ def _estimate_merged_gradient(
     delta_functions: NDArray[np.float64],
     weights: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    delta_functions = delta_functions.copy() * np.expand_dims(weights, axis=-1)
     realizations_mask = np.abs(weights) > 0
+    if np.any(np.isinf(delta_functions[realizations_mask])):
+        return np.full(delta_variables.shape[-1], np.inf, dtype=np.float64)
+    delta_functions = (
+        np.where(realizations_mask[:, np.newaxis], delta_functions, 0.0)
+        * weights[:, np.newaxis]
+    )
     active_perturbations = np.repeat(realizations_mask, delta_variables.shape[1])
     delta_variables = delta_variables.reshape(-1, delta_variables.shape[-1])
     delta_functions = delta_functions.flatten()
@@ -186,8 +195,15 @@ class _StochasticGradient:
         self, data: _GradientData, weights: NDArray[np.float64]
     ) -> tuple[NDArray[np.float64], NDArray[np.bool_] | None]:
         delta_variables = data.perturbed_variables - data.variables
-        delta_functions = data.perturbed_functions - np.expand_dims(
-            data.functions, axis=1
+        infinite = np.isinf(data.functions) | np.any(
+            np.isinf(data.perturbed_functions), axis=1
+        )
+        # An infinite value is not a failure, even when inf - inf would give NaN.
+        delta_functions = np.subtract(
+            data.perturbed_functions,
+            data.functions[:, np.newaxis, :],
+            out=np.full_like(data.perturbed_functions, np.inf),
+            where=~infinite[:, np.newaxis, :],
         )
         if self.merges_realizations:
             return (

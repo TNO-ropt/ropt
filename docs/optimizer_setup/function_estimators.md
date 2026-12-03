@@ -60,6 +60,9 @@ Note:
 - At least two realizations with non-zero weight are required.
 - The `stddev` method is incompatible with `gradient.merge_realizations = True`;
   per-realization gradients must be available.
+- An infinite contributing function value gives an infinite standard deviation.
+  The aggregated gradient is `+inf` if a contributing function value or gradient
+  estimate is infinite, before objective direction is applied.
 - A standard deviation is always positive. To *maximize* variability, set
   [`maximize`](objectives.md#maximizing-instead-of-minimizing) on the objective;
   the sign is flipped after the standard deviation has been computed, which is

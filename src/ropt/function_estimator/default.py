@@ -149,7 +149,7 @@ def _calculate_gradient_stddev(
     if np.count_nonzero(weights) < _MIN_STDDEV_REALIZATIONS:
         raise TooFewRealizations
     functions = _contributing(functions, weights)
-    if np.any(np.isinf(functions)):
+    if np.any(np.isinf(functions)) or np.any(np.isinf(gradient)):
         return np.full(gradient.shape[1:], np.inf, dtype=np.float64)
     norm, mean, stddev = _mean_stddev(functions, weights)
     mean_gradient = np.dot(gradient.T, weights)

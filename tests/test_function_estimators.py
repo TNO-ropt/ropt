@@ -140,14 +140,23 @@ def test_stddev_estimator_reports_an_infinite_realization_as_an_infinite_spread(
     assert infinite == np.inf
 
 
-def test_stddev_gradient_propagates_an_infinite_realization() -> None:
+@pytest.mark.parametrize(
+    ("functions", "gradient"),
+    [
+        ([1.0, np.inf, 3.0], [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]]),
+        ([1.0, 2.0, 3.0], [[1.0, 4.0], [np.inf, np.inf], [3.0, 6.0]]),
+        ([0.0, 0.0, 0.0], [[1.0, 4.0], [np.inf, np.inf], [3.0, 6.0]]),
+    ],
+)
+def test_stddev_gradient_propagates_an_infinite_realization(
+    functions: list[float], gradient: list[list[float]]
+) -> None:
     estimator = _estimator("stddev")
-    gradient = np.array([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
     result = estimator.calculate_gradient(
-        np.array([1.0, np.inf, 3.0]), gradient, _EQUAL_WEIGHTS
+        np.array(functions), np.array(gradient), _EQUAL_WEIGHTS
     )
     assert result.shape == (2,)
-    assert np.all(np.isinf(result))
+    np.testing.assert_array_equal(result, [np.inf, np.inf])
 
 
 def test_stddev_gradient_guard_is_scale_invariant() -> None:

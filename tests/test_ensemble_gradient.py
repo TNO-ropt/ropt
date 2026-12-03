@@ -1,21 +1,23 @@
-from typing import TYPE_CHECKING
-
 import numpy as np
 import pytest
 from numpy.random import default_rng
+from numpy.typing import NDArray
 
+from ropt._core import EnsembleEvaluator
 from ropt._core._gradient import (
     _apply_bounds,
     _estimate_gradients,
+    _GradientData,
     _perturb_variables,
+    _StochasticGradient,
 )
-from ropt.config import SamplerConfig
+from ropt._evaluation import EvaluationFunctionContext, EvaluationFunctionResult
+from ropt._running._batch_evaluator import make_batch_evaluator
+from ropt.config import GradientConfig, SamplerConfig
 from ropt.context import EnOptContext
 from ropt.enums import BoundaryType
+from ropt.results import GradientResults
 from ropt.sampler.scipy import SciPySampler
-
-if TYPE_CHECKING:
-    from numpy.typing import NDArray
 
 
 def test__apply_bounds() -> None:
@@ -81,6 +83,94 @@ def test_gradient_estimation_marks_successful_weighted_realizations() -> None:
 
     np.testing.assert_allclose(gradients, [[1.0], [0.0], [0.0]])
     assert estimated_realizations.tolist() == [True, False, False]
+
+
+@pytest.mark.parametrize(
+    ("estimator", "merge_realizations"),
+    [("mean", False), ("stddev", False), ("mean", True)],
+)
+@pytest.mark.parametrize(
+    ("infinite_rows", "infinite_value"),
+    [
+        ("all", np.inf),
+        ("unperturbed", np.inf),
+        ("one-perturbation", np.inf),
+        ("all", -np.inf),
+    ],
+)
+def test_gradient_estimation_preserves_infinite_evaluations(
+    estimator: str,
+    infinite_rows: str,
+    infinite_value: float,
+    *,
+    merge_realizations: bool,
+) -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 2},
+            "objectives": {"weights": [0.5, 0.5]},
+            "nonlinear_constraints": {"lower_bounds": [-10.0], "upper_bounds": [10.0]},
+            "realizations": {"weights": [1.0, 1.0]},
+            "function_estimators": [{"method": estimator}],
+            "gradient": {
+                "number_of_perturbations": 2,
+                "merge_realizations": merge_realizations,
+            },
+        }
+    )
+
+    def evaluate(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> EvaluationFunctionResult:
+        finite_value = float(variables.sum()) + context.realization
+        infinite = context.realization == 1 and (
+            infinite_rows == "all"
+            or (infinite_rows == "unperturbed" and context.perturbation < 0)
+            or (infinite_rows == "one-perturbation" and context.perturbation == 0)
+        )
+        value = infinite_value if infinite else finite_value
+        return EvaluationFunctionResult(
+            objectives=np.array([value, finite_value]), constraints=np.array([value])
+        )
+
+    ensemble = EnsembleEvaluator(
+        context,
+        make_batch_evaluator(function=evaluate, objective_count=2, constraint_count=1),
+    )
+    _, result = ensemble.calculate(
+        np.zeros(2), compute_functions=True, compute_gradients=True
+    )
+    assert isinstance(result, GradientResults)
+    assert result.gradients is not None
+    assert result.gradients.constraints is not None
+    np.testing.assert_array_equal(result.gradients.objectives[0], [np.inf, np.inf])
+    np.testing.assert_array_equal(result.gradients.constraints, [[np.inf, np.inf]])
+    np.testing.assert_array_equal(result.target_gradient, [np.inf, np.inf])
+    assert np.all(np.isfinite(result.gradients.objectives[1]))
+
+
+@pytest.mark.parametrize("merge_realizations", [False, True])
+def test_gradient_estimation_excludes_infinite_zero_weight_values(
+    *, merge_realizations: bool
+) -> None:
+    gradient = _StochasticGradient(
+        GradientConfig(merge_realizations=merge_realizations)
+    )
+    data = _GradientData(
+        variables=np.zeros(2),
+        functions=np.array([[1.0, 1.0], [np.inf, np.inf]]),
+        perturbed_variables=np.array([[[1.0, 0.0], [0.0, 1.0]]] * 2),
+        perturbed_functions=np.array(
+            [[[2.0, 4.0], [3.0, 5.0]], [[np.inf, np.inf], [np.inf, np.inf]]]
+        ),
+    )
+    estimates, _ = gradient.estimate(data, np.array([[1.0, 0.5], [0.0, 0.5]]))
+    expected = (
+        [[1.0, 2.0], [np.inf, np.inf]]
+        if merge_realizations
+        else [[[1.0, 2.0], [3.0, 4.0]], [[0.0, 0.0], [np.inf, np.inf]]]
+    )
+    np.testing.assert_array_equal(estimates, expected)
 
 
 def test_variable_perturbation_enopt() -> None:

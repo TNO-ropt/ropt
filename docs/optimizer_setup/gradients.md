@@ -122,6 +122,11 @@ crashes), the gradient can still be computed when at least
 [`RealizationsConfig`][ropt.config.RealizationsConfig]
 to also tolerate failed realizations.
 
+An infinite function value does not count as a failed evaluation. If an objective
+or constraint has an infinite unperturbed or perturbed value in a contributing
+realization, its stochastic gradient estimate is `+inf` for every free variable,
+before objective direction is applied. Zero-weight realizations do not contribute.
+
 [examples/failures.py](https://github.com/TNO-ropt/ropt/blob/main/examples/failures.py)
 runs one problem twice: once with the default, where a single failing
 realization ends the optimization with `TOO_FEW_REALIZATIONS` and no result, and
