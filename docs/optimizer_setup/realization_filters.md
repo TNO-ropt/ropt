@@ -67,12 +67,17 @@ selected by its `"plugin/method"` string exactly like an installed one. An
 instance can also be passed directly in the `realization_filters` section of
 the configuration, which needs no registration.
 
-The filter receives the configured `realization_weights` as a keyword argument,
-separate from the per-objective `objective_weights`. Realizations with zero
-configured weight are not evaluated; their rows contain `0.0`, not failed
-values. A filter must return zero weight for these rows and exclude them from
-ranking. Failed evaluations contain `NaN` and should also receive zero weight.
-If no realization can receive positive weight, the filter raises
+The filter receives the configured `realization_weights`, normalized to sum to
+one, as a keyword argument separate from the per-objective `objective_weights`.
+A filter can use these values as its starting weights, for example with
+`weights = realization_weights.copy()`, then set excluded entries to zero or
+reweight the others. The returned weights replace the configured weights; they
+are not multiplied by them automatically.
+
+Realizations with zero configured weight are not evaluated; their rows contain
+`0.0`, not failed values. A filter must return zero weight for these rows and
+exclude them from ranking. Failed evaluations contain `NaN` and should also
+receive zero weight. If no realization can receive positive weight, the filter raises
 [`TooFewRealizations`][ropt.exceptions.TooFewRealizations].
 
 The runnable script is
@@ -103,6 +108,9 @@ The `cvar-objective` method:
    fraction instead. All other realizations receive zero.
 5. Failed realizations (NaN values) and realizations with zero configured weight
    are excluded from both the ranking and the count of valid realizations.
+
+The magnitudes of positive configured realization weights are not used by either
+CVaR variant.
 
 The `cvar-constraint` variant applies the same steps to a single constraint
 function, named by `sort`, ranking realizations by their violation of that

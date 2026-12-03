@@ -79,13 +79,15 @@ class RealizationFilter(ABC):
         should check for these and handle them, for instance by assigning such
         realizations a weight of zero.
 
-        Realizations with zero configured `realization_weights` were not
-        evaluated and have zero-valued rows. The filter must give these
-        realizations a weight of zero.
+        `realization_weights` contains the configured weights, normalized to
+        sum to one. A filter can use a copy as its starting weights, then
+        reweight or exclude realizations. Realizations with zero configured
+        weight were not evaluated and have zero-valued rows. The filter must
+        give these realizations a weight of zero.
 
-        The returned weights replace the weights configured in the
-        `realizations` section, and are normalized to sum to one before use. If
-        no realization can be given a positive weight, raise
+        The returned weights replace, rather than multiply, the weights
+        configured in the `realizations` section, and are normalized to sum
+        to one before use. If no realization can be given a positive weight, raise
         [`TooFewRealizations`][ropt.exceptions.TooFewRealizations] to record
         the evaluation as failed.
 
