@@ -818,22 +818,24 @@ class EnsembleEvaluator:
             )
             if apply_to_objectives is not None:
                 if objective_weights is None:
-                    objective_weights = np.ones(
+                    objective_weights = np.broadcast_to(
+                        self._context.realizations.weights[:, np.newaxis],
                         (
                             self._context.realizations.weights.size,
                             self._context.objectives.weights.size,
                         ),
-                    )
+                    ).copy()
                 objective_weights[:, apply_to_objectives] = weights[:, np.newaxis]
             if constraint_filters is not None and apply_to_constraints is not None:
                 assert self._context.nonlinear_constraints is not None
                 if constraint_weights is None:
-                    constraint_weights = np.ones(
+                    constraint_weights = np.broadcast_to(
+                        self._context.realizations.weights[:, np.newaxis],
                         (
                             self._context.realizations.weights.size,
                             self._context.nonlinear_constraints.lower_bounds.size,
                         ),
-                    )
+                    ).copy()
                 constraint_weights[:, apply_to_constraints] = weights[:, np.newaxis]
         return objective_weights, constraint_weights
 

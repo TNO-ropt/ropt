@@ -9,8 +9,9 @@ from numpy.typing import NDArray
 
 from ropt import optimize
 from ropt._core import EnsembleEvaluator
-from ropt._evaluation import EvaluationFunctionContext
+from ropt._evaluation import EvaluationFunctionContext, EvaluationFunctionResult
 from ropt._handlers import CallbackHandler
+from ropt._running._batch_evaluator import make_batch_evaluator
 from ropt.config._realization_filter_config import RealizationFilterConfig
 from ropt.context import EnOptContext
 from ropt.enums import EnOptEventType, ExitCode
@@ -572,6 +573,73 @@ def test_cvar_filter_mixed(
 
     # The first objective values should differ.
     assert objective_values[0] != objective_values[1]
+
+
+@pytest.mark.parametrize("filtered_functions", ["objectives", "constraints"])
+def test_mixed_filters_preserve_unfiltered_realization_weights(
+    filtered_functions: str,
+) -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "realizations": {"weights": [1.0, 3.0]},
+            "objectives": {
+                "weights": [0.5, 0.5],
+                "realization_filters": (
+                    [0, None] if filtered_functions == "objectives" else [None, None]
+                ),
+            },
+            "nonlinear_constraints": {
+                "lower_bounds": [-np.inf, -np.inf],
+                "upper_bounds": [1.0, 1.0],
+                "realization_filters": (
+                    [0, None] if filtered_functions == "constraints" else [None, None]
+                ),
+            },
+            "realization_filters": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 0.5},
+                }
+            ],
+        }
+    )
+
+    def evaluate(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> EvaluationFunctionResult:
+        value = context.realization * variables[0]
+        return EvaluationFunctionResult(
+            objectives=np.full(2, 100.0 * value), constraints=np.full(2, value)
+        )
+
+    ensemble = EnsembleEvaluator(
+        context,
+        make_batch_evaluator(function=evaluate, objective_count=2, constraint_count=2),
+    )
+    functions, gradients = ensemble.calculate(
+        np.ones(1), compute_functions=True, compute_gradients=True
+    )
+    assert isinstance(functions, FunctionResults)
+    assert isinstance(gradients, GradientResults)
+    assert functions.functions is not None
+    assert functions.functions.constraints is not None
+    assert gradients.gradients is not None
+    assert gradients.gradients.constraints is not None
+    expected_objectives = (
+        [100.0, 75.0] if filtered_functions == "objectives" else [75.0, 75.0]
+    )
+    expected_constraints = (
+        [1.0, 0.75] if filtered_functions == "constraints" else [0.75, 0.75]
+    )
+    np.testing.assert_allclose(functions.functions.objectives, expected_objectives)
+    np.testing.assert_allclose(functions.functions.constraints, expected_constraints)
+    np.testing.assert_allclose(
+        gradients.gradients.objectives, np.array(expected_objectives)[:, np.newaxis]
+    )
+    np.testing.assert_allclose(
+        gradients.gradients.constraints, np.array(expected_constraints)[:, np.newaxis]
+    )
 
 
 class CustomRealizationFilter(RealizationFilter):

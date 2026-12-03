@@ -37,7 +37,9 @@ CONFIG = {
 
 Omit both fields to leave every realization at its configured weight. At each
 evaluation a filter returns per-realization weights that replace
-`realizations.weights` for that evaluation. An evaluation in which every
+`realizations.weights` for that evaluation. A function whose filter entry is
+`None` keeps its configured realization weights, even when other functions use
+filters. An evaluation in which every
 realization failed is not filtered, and gives the same result as without a
 filter. See [Sharing optimizer components by
 key](configuration.md#sharing-optimizer-components-by-key) for the indexing
