@@ -1409,6 +1409,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Accessing result data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unevaluated-and-failed-evaluations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unevaluated and failed evaluations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2941,6 +2958,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Accessing result data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unevaluated-and-failed-evaluations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unevaluated and failed evaluations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3347,6 +3381,19 @@ both:</p>
 </span></code></pre></div>
 <p>With <code>realization_min_success</code> set to zero, <code>functions</code> is not <code>None</code> even when
 all realizations failed: its values and <code>target_objective</code> are <code>NaN</code>.</p>
+<h3 id="unevaluated-and-failed-evaluations">Unevaluated and failed evaluations</h3>
+<p>The raw arrays in <code>evaluations</code> contain <code>0.0</code> for rows that were not evaluated.
+Use <code>realizations.evaluated_realizations</code> to identify these rows: an evaluated
+function can also return zero. Function evaluations skip realizations whose
+configured weight is zero. Separate gradient evaluations can additionally skip
+realizations excluded by a <a href="../../optimizer_setup/realization_filters/">realization filter</a>,
+so the function and gradient results can have different evaluation masks.</p>
+<p><code>NaN</code> indicates a failed evaluation, not an unevaluated row. If any objective or
+constraint fails for an evaluated row, all objective and constraint values in
+that row are <code>NaN</code>. Infinite values are retained and do not count as failures.
+For gradient results, these rules apply to the function values at each
+perturbation, stored in <code>evaluations.perturbed_objectives</code> and
+<code>evaluations.perturbed_constraints</code>.</p>
 <h2 id="axes-and-dimensionality">Axes and dimensionality</h2>
 <p>Much of the data within result objects is multi-dimensional. For example, the
 <code>objectives</code> field within

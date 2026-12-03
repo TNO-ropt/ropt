@@ -2774,6 +2774,9 @@ for the fields of an estimator configuration.</p>
 <li>At least two realizations with non-zero weight are required.</li>
 <li>The <code>stddev</code> method is incompatible with <code>gradient.merge_realizations = True</code>;
   per-realization gradients must be available.</li>
+<li>An infinite contributing function value gives an infinite standard deviation.
+  The aggregated gradient is <code>+inf</code> if a contributing function value or gradient
+  estimate is infinite, before objective direction is applied.</li>
 <li>A standard deviation is always positive. To <em>maximize</em> variability, set
   <a href="../objectives/#maximizing-instead-of-minimizing"><code>maximize</code></a> on the objective;
   the sign is flipped after the standard deviation has been computed, which is
