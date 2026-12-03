@@ -98,20 +98,14 @@ def _estimate_gradients(
     delta_variables: NDArray[np.float64],
     delta_functions: NDArray[np.float64],
     weights: NDArray[np.float64],
-) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
-    realizations_mask = np.abs(weights) > 0
-    realization_count = realizations_mask.size
+) -> NDArray[np.float64]:
     gradients: NDArray[np.float64] = np.zeros(
-        (realization_count, delta_variables.shape[-1]), dtype=np.float64
+        (weights.size, delta_variables.shape[-1]), dtype=np.float64
     )
-    all_successes = np.logical_not(np.isnan(delta_functions))
-    estimated_realizations = np.logical_and(
-        realizations_mask, np.any(all_successes, axis=1)
-    )
-    for idx in range(realization_count):
-        if not estimated_realizations[idx]:
+    for idx in np.flatnonzero(np.abs(weights) > 0):
+        success = ~np.isnan(delta_functions[idx])
+        if not np.any(success):
             continue
-        success = all_successes[idx]
         if np.any(np.isinf(delta_functions[idx])):
             gradients[idx, :] = np.inf
         else:
@@ -119,7 +113,7 @@ def _estimate_gradients(
             gradients[idx, :] = _invert_linear_equations(
                 ensemble_matrix, delta_functions[idx, success]
             )
-    return gradients, estimated_realizations
+    return gradients
 
 
 def _estimate_merged_gradient(
@@ -193,7 +187,7 @@ class _StochasticGradient:
 
     def estimate(
         self, data: _GradientData, weights: NDArray[np.float64]
-    ) -> tuple[NDArray[np.float64], NDArray[np.bool_] | None]:
+    ) -> NDArray[np.float64]:
         delta_variables = data.perturbed_variables - data.variables
         infinite = np.isinf(data.functions) | np.any(
             np.isinf(data.perturbed_functions), axis=1
@@ -206,25 +200,21 @@ class _StochasticGradient:
             where=~infinite[:, np.newaxis, :],
         )
         if self.merges_realizations:
-            return (
-                np.stack(
-                    [
-                        _estimate_merged_gradient(
-                            delta_variables, delta_functions[..., idx], weights[:, idx]
-                        )
-                        for idx in range(delta_functions.shape[-1])
-                    ]
-                ),
-                None,
+            return np.stack(
+                [
+                    _estimate_merged_gradient(
+                        delta_variables, delta_functions[..., idx], weights[:, idx]
+                    )
+                    for idx in range(delta_functions.shape[-1])
+                ]
             )
 
-        estimates = [
-            _estimate_gradients(
-                delta_variables, delta_functions[..., idx], weights[:, idx]
-            )
-            for idx in range(delta_functions.shape[-1])
-        ]
-        return (
-            np.stack([estimate[0] for estimate in estimates], axis=1),
-            np.stack([estimate[1] for estimate in estimates], axis=1),
+        return np.stack(
+            [
+                _estimate_gradients(
+                    delta_variables, delta_functions[..., idx], weights[:, idx]
+                )
+                for idx in range(delta_functions.shape[-1])
+            ],
+            axis=1,
         )

@@ -585,14 +585,12 @@ class EnsembleEvaluator:
             weights = self._gradient_weights(
                 objective_weights, constraint_weights, failed_realizations
             )
-            realization_gradients, estimated_realizations = self._gradient.estimate(
-                data, weights
-            )
-            if estimated_realizations is not None:
+            realization_gradients = self._gradient.estimate(data, weights)
+            if not self._gradient.merges_realizations:
                 scaled_estimates = self._convert_gradient_values(
                     realization_gradients,
                     mask,
-                    estimated_realizations,
+                    failed_realizations,
                 )
                 estimates = self._unscale_gradients(scaled_estimates)
             try:
@@ -625,7 +623,7 @@ class EnsembleEvaluator:
         self,
         gradients: NDArray[np.float64],
         mask: NDArray[np.bool_] | None,
-        estimated_realizations: NDArray[np.bool_] | None = None,
+        failed_realizations: NDArray[np.bool_] | None = None,
     ) -> Gradients:
         objective_count = self._context.objectives.weights.size
         leading_dimensions = (1,) * (gradients.ndim - 2)
@@ -652,26 +650,17 @@ class EnsembleEvaluator:
                 constraint_scales.reshape(constraint_shape),
             )
 
-        if estimated_realizations is not None:
-            objective_gradients = np.where(
-                estimated_realizations[..., :objective_count, np.newaxis],
-                objective_gradients,
-                np.nan,
-            )
-            if constraint_gradients is not None:
-                constraint_gradients = np.where(
-                    estimated_realizations[..., objective_count:, np.newaxis],
-                    constraint_gradients,
-                    np.nan,
-                )
+        objective_gradients = self._expand_gradients(objective_gradients, mask)
+        if constraint_gradients is not None:
+            constraint_gradients = self._expand_gradients(constraint_gradients, mask)
 
+        if failed_realizations is not None:
+            objective_gradients[failed_realizations] = np.nan
+            if constraint_gradients is not None:
+                constraint_gradients[failed_realizations] = np.nan
         return Gradients(
-            objectives=self._expand_gradients(objective_gradients, mask),
-            constraints=(
-                None
-                if constraint_gradients is None
-                else self._expand_gradients(constraint_gradients, mask)
-            ),
+            objectives=objective_gradients,
+            constraints=constraint_gradients,
         )
 
     def _aggregate_gradients(

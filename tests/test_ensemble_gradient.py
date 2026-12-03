@@ -11,7 +11,12 @@ from ropt._core._gradient import (
     _perturb_variables,
     _StochasticGradient,
 )
-from ropt._evaluation import EvaluationFunctionContext, EvaluationFunctionResult
+from ropt._evaluation import (
+    BatchContext,
+    BatchResult,
+    EvaluationFunctionContext,
+    EvaluationFunctionResult,
+)
 from ropt._running._batch_evaluator import make_batch_evaluator
 from ropt.config import GradientConfig, SamplerConfig
 from ropt.context import EnOptContext
@@ -66,7 +71,7 @@ def test__apply_bounds() -> None:
     assert expected_response_mirror == pytest.approx(response)
 
 
-def test_gradient_estimation_marks_successful_weighted_realizations() -> None:
+def test_gradient_estimation_skips_unweighted_and_failed_realizations() -> None:
     delta_variables = np.array(
         [
             [[1.0], [2.0]],
@@ -77,12 +82,9 @@ def test_gradient_estimation_marks_successful_weighted_realizations() -> None:
     delta_functions = np.array([[1.0, 2.0], [np.nan, np.nan], [3.0, 6.0]])
     weights = np.array([1.0, 1.0, 0.0])
 
-    gradients, estimated_realizations = _estimate_gradients(
-        delta_variables, delta_functions, weights
-    )
+    gradients = _estimate_gradients(delta_variables, delta_functions, weights)
 
     np.testing.assert_allclose(gradients, [[1.0], [0.0], [0.0]])
-    assert estimated_realizations.tolist() == [True, False, False]
 
 
 @pytest.mark.parametrize(
@@ -164,13 +166,88 @@ def test_gradient_estimation_excludes_infinite_zero_weight_values(
             [[[2.0, 4.0], [3.0, 5.0]], [[np.inf, np.inf], [np.inf, np.inf]]]
         ),
     )
-    estimates, _ = gradient.estimate(data, np.array([[1.0, 0.5], [0.0, 0.5]]))
+    estimates = gradient.estimate(data, np.array([[1.0, 0.5], [0.0, 0.5]]))
     expected = (
         [[1.0, 2.0], [np.inf, np.inf]]
         if merge_realizations
         else [[[1.0, 2.0], [3.0, 4.0]], [[0.0, 0.0], [np.inf, np.inf]]]
     )
     np.testing.assert_array_equal(estimates, expected)
+
+
+@pytest.mark.parametrize("failure", ["unperturbed", "perturbed"])
+def test_gradient_estimates_distinguish_zero_weights_from_failures(
+    failure: str,
+) -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 3, "mask": [True, False, True]},
+            "objectives": {"scales": [2.0], "maximize": True},
+            "nonlinear_constraints": {
+                "lower_bounds": [0.0],
+                "upper_bounds": [10.0],
+                "scales": [4.0],
+            },
+            "realizations": {"weights": [1.0, 0.0, 1.0, 1.0]},
+            "gradient": {"number_of_perturbations": 2},
+        }
+    )
+    functions = np.array([[1.0, 3.0], [0.0, 0.0], [1.0, 3.0], [1.0, 3.0]])
+    perturbed_functions = np.array([[[2.0, 6.0], [3.0, 7.0]]] * 4)
+    perturbed_functions[1] = 0.0
+    if failure == "unperturbed":
+        functions[2] = np.nan
+    else:
+        perturbed_functions[2, 0] = np.nan
+    data = _GradientData(
+        variables=np.zeros(2),
+        functions=functions,
+        perturbed_variables=np.array([[[1.0, 0.0], [0.0, 1.0]]] * 4),
+        perturbed_functions=perturbed_functions,
+    )
+
+    def evaluate(
+        _variables: NDArray[np.float64], _batch: BatchContext, /
+    ) -> BatchResult:
+        pytest.fail("The gradient data has already been evaluated.")
+
+    ensemble = EnsembleEvaluator(context, evaluate)
+    failed_realizations = _StochasticGradient(context.gradient).failed_realizations(
+        data
+    )
+    calculation = ensemble._compute_gradients(  # ruff: ignore[private-member-access]
+        data,
+        context.variables.mask,
+        objective_weights=np.array([[1.0], [0.0], [1.0], [0.0]]),
+        constraint_weights=np.array([[1.0], [0.0], [1.0], [1.0]]),
+        failed_realizations=failed_realizations,
+    )
+    expected_objectives = np.array(
+        [[1.0, 0.0, 2.0], [0.0, 0.0, 0.0], [np.nan, np.nan, np.nan], [0.0, 0.0, 0.0]]
+    )
+    expected_constraints = np.array(
+        [[3.0, 0.0, 4.0], [0.0, 0.0, 0.0], [np.nan, np.nan, np.nan], [3.0, 0.0, 4.0]]
+    )
+    for estimates, objective_scale, constraint_scale in (
+        (calculation.estimates, 1.0, 1.0),
+        (calculation.scaled_estimates, -0.5, 0.25),
+    ):
+        assert estimates is not None
+        assert estimates.constraints is not None
+        np.testing.assert_array_equal(
+            estimates.objectives[:, 0], objective_scale * expected_objectives
+        )
+        np.testing.assert_array_equal(
+            estimates.constraints[:, 0], constraint_scale * expected_constraints
+        )
+    assert calculation.scaled_aggregates is not None
+    assert calculation.scaled_aggregates.constraints is not None
+    np.testing.assert_array_equal(
+        calculation.scaled_aggregates.objectives, [[-0.5, 0.0, -1.0]]
+    )
+    np.testing.assert_array_equal(
+        calculation.scaled_aggregates.constraints, [[0.75, 0.0, 1.0]]
+    )
 
 
 def test_variable_perturbation_enopt() -> None:

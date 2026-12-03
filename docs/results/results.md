@@ -157,6 +157,22 @@ if result.functions is not None:
 With `realization_min_success` set to zero, `functions` is not `None` even when
 all realizations failed: its values and `target_objective` are `NaN`.
 
+### Unevaluated and failed evaluations
+
+The raw arrays in `evaluations` contain `0.0` for rows that were not evaluated.
+Use `realizations.evaluated_realizations` to identify these rows: an evaluated
+function can also return zero. Function evaluations skip realizations whose
+configured weight is zero. Separate gradient evaluations can additionally skip
+realizations excluded by a [realization filter](../optimizer_setup/realization_filters.md),
+so the function and gradient results can have different evaluation masks.
+
+`NaN` indicates a failed evaluation, not an unevaluated row. If any objective or
+constraint fails for an evaluated row, all objective and constraint values in
+that row are `NaN`. Infinite values are retained and do not count as failures.
+For gradient results, these rules apply to the function values at each
+perturbation, stored in `evaluations.perturbed_objectives` and
+`evaluations.perturbed_constraints`.
+
 ## Axes and dimensionality
 
 Much of the data within result objects is multi-dimensional. For example, the

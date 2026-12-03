@@ -17,6 +17,9 @@ if TYPE_CHECKING:
 class FunctionEvaluations(ResultField):
     """Per-realization objective and constraint values for an evaluation batch.
 
+    Unevaluated rows contain `0.0`; failed rows contain `NaN`. The evaluation
+    mask is stored in [`Realizations`][ropt.results.Realizations].
+
     See [Working with Results](../results/results.md) for usage details.
 
     **Result descriptions**

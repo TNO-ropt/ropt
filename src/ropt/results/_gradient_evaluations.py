@@ -17,6 +17,10 @@ if TYPE_CHECKING:
 class GradientEvaluations(ResultField):
     """Per-realization evaluation data for perturbed variables.
 
+    Unevaluated perturbations contain `0.0`; failed perturbations contain `NaN`.
+    The realization evaluation mask is stored in
+    [`Realizations`][ropt.results.Realizations].
+
     See [Working with Results](../results/results.md) for usage details.
 
     **Result descriptions**
