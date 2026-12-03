@@ -329,7 +329,7 @@ class _FailingFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         _: NDArray[np.float64] | None,
         *,
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],

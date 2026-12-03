@@ -67,10 +67,11 @@ selected by its `"plugin/method"` string exactly like an installed one. An
 instance can also be passed directly in the `realization_filters` section of
 the configuration, which needs no registration.
 
-The filter receives the configured `realization_weights`, normalized to sum to
-one, as a keyword argument separate from the per-objective `objective_weights`.
+The filter receives the configured realization weights as the keyword argument
+`configured_weights`, normalized to sum to one and separate from the
+per-objective `objective_weights`.
 A filter can use these values as its starting weights, for example with
-`weights = realization_weights.copy()`, then set excluded entries to zero or
+`weights = configured_weights.copy()`, then set excluded entries to zero or
 reweight the others. The returned weights replace the configured weights; they
 are not multiplied by them automatically.
 

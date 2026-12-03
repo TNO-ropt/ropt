@@ -109,7 +109,7 @@ def _weights(
     return realization_filter.get_realization_weights(
         objectives,
         None,
-        realization_weights=context.realizations.weights,
+        configured_weights=context.realizations.weights,
         objective_scales=context.get_objective_scales(),
         maximize=context.objectives.maximize,
         objective_weights=context.objectives.weights,
@@ -205,7 +205,7 @@ def _constraint_weights(
     return realization_filter.get_realization_weights(
         np.zeros((constraints.shape[0], 1)),
         constraints,
-        realization_weights=np.ones(constraints.shape[0]),
+        configured_weights=np.ones(constraints.shape[0]),
         objective_scales=np.array([1.0]),
         maximize=np.array([False]),
         objective_weights=np.array([1.0]),
@@ -714,14 +714,14 @@ class CustomRealizationFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         _: NDArray[np.float64] | None,
         *,
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
         constraint_lower_bounds: NDArray[np.float64] | None,
         constraint_upper_bounds: NDArray[np.float64] | None,
     ) -> NDArray[np.float64]:
-        return np.where(realization_weights == 0.0, 0.0, 1.0)
+        return np.where(configured_weights == 0.0, 0.0, 1.0)
 
 
 def test_custom_realization_filter(
@@ -746,7 +746,7 @@ class _ScaleRecordingFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         _: NDArray[np.float64] | None,
         *,
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
@@ -754,7 +754,7 @@ class _ScaleRecordingFilter(RealizationFilter):
         constraint_upper_bounds: NDArray[np.float64] | None,
     ) -> NDArray[np.float64]:
         self.received.append(objective_scales)
-        return np.where(realization_weights == 0.0, 0.0, 1.0)
+        return np.where(configured_weights == 0.0, 0.0, 1.0)
 
 
 def test_filter_receives_the_configured_objective_scales(

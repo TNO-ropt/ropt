@@ -799,7 +799,7 @@ class EnsembleEvaluator:
             weights = realization_filter.get_realization_weights(
                 objectives,
                 constraints,
-                realization_weights=self._context.realizations.weights,
+                configured_weights=self._context.realizations.weights,
                 objective_scales=self._context.get_objective_scales(),
                 maximize=self._context.objectives.maximize,
                 objective_weights=self._context.objectives.weights,

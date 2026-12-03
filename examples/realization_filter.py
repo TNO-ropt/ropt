@@ -49,7 +49,7 @@ class MedianFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,  # ruff: ignore[unused-method-argument]
         *,
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
         maximize: NDArray[np.bool_],  # ruff: ignore[unused-method-argument]
         objective_weights: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
@@ -61,7 +61,7 @@ class MedianFilter(RealizationFilter):
         Args:
             objectives:              The objective values for each realization.
             constraints:             The constraint values, unused by this filter.
-            realization_weights:     The configured realization weights.
+            configured_weights:      The configured realization weights.
             objective_scales:        The objective scales, unused by this filter.
             maximize:                The objective directions, unused by this filter.
             objective_weights:       The objective weights, unused by this filter.
@@ -75,7 +75,7 @@ class MedianFilter(RealizationFilter):
             TooFewRealizations: If no evaluated realization succeeded.
         """
         indices = np.flatnonzero(
-            (realization_weights != 0) & ~np.isnan(objectives[:, 0])
+            (configured_weights != 0) & ~np.isnan(objectives[:, 0])
         )
         if indices.size == 0:
             raise TooFewRealizations

@@ -91,7 +91,7 @@ class DefaultRealizationFilter(RealizationFilter):
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,
         *,
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
@@ -115,7 +115,7 @@ class DefaultRealizationFilter(RealizationFilter):
                 )
                 weights = self._cvar_objectives(
                     objectives,
-                    realization_weights,
+                    configured_weights,
                     objective_scales,
                     maximize,
                     objective_weights,
@@ -128,7 +128,7 @@ class DefaultRealizationFilter(RealizationFilter):
                 )
                 weights = self._cvar_constraint(
                     constraints,
-                    realization_weights,
+                    configured_weights,
                     constraint_lower_bounds,
                     constraint_upper_bounds,
                 )
@@ -144,15 +144,13 @@ class DefaultRealizationFilter(RealizationFilter):
     def _cvar_objectives(
         self,
         objectives: NDArray[np.float64],
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         objective_scales: NDArray[np.float64],
         maximize: NDArray[np.bool_],
         objective_weights: NDArray[np.float64],
     ) -> NDArray[np.float64]:
         assert isinstance(self._filter_options, CVaRObjectiveOptions)
-        excluded_realizations = np.isnan(objectives[..., 0]) | (
-            realization_weights == 0
-        )
+        excluded_realizations = np.isnan(objectives[..., 0]) | (configured_weights == 0)
         sort = self._filter_options.sort
         ranked = _rank_by(
             objectives[..., sort],
@@ -169,14 +167,14 @@ class DefaultRealizationFilter(RealizationFilter):
     def _cvar_constraint(
         self,
         constraints: NDArray[np.float64],
-        realization_weights: NDArray[np.float64],
+        configured_weights: NDArray[np.float64],
         lower_bounds: NDArray[np.float64],
         upper_bounds: NDArray[np.float64],
     ) -> NDArray[np.float64]:
         assert isinstance(self._filter_options, CVaRConstraintOptions)
         sort = self._filter_options.sort
         excluded_realizations = np.isnan(constraints[..., sort]) | (
-            realization_weights == 0
+            configured_weights == 0
         )
         values = zero_failures(constraints[..., sort])
         # Distance to the violated side: positive when violated, negative slack
