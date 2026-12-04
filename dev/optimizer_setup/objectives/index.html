@@ -1821,14 +1821,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimators/" class="md-nav__link">
+      <a href="../realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2432,14 +2432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2826,7 +2826,7 @@ non-negative, and <code>maximize</code> is the supported way to express a direct
 objective</a>.</p>
 <p>The sign is flipped <strong>after</strong> the realizations have been combined, never on the
 per-realization values. That ordering matters as soon as a
-<a href="../function_estimators/">function estimator</a> produces something other than an
+<a href="../realization_aggregators/">realization aggregator</a> produces something other than an
 average. Negating the inputs of a standard deviation leaves it unchanged, so
 flipping first would silently minimize the dispersion that was declared for
 maximization; flipping the combined value is correct whatever produced it.</p>
@@ -2866,7 +2866,7 @@ optimum or gradient, but it changes the magnitude of the objective values the
 optimizer sees, which can affect when a stopping tolerance is met. For example,
 subtracting a baseline near <span class="arithmatex">\(10^9\)</span> before scaling variations of about <span class="arithmatex">\(10^5\)</span>
 can bring those variations to order one.</p>
-<p>With an estimator that measures dispersion, such as standard deviation, the
+<p>With an aggregator that measures dispersion, such as standard deviation, the
 offset is also subtracted from the estimated value and restored in the reported
 result. See <a href="../configuration_sections/#objective-offsets">Offsetting objectives</a>
 for the field reference.</p>

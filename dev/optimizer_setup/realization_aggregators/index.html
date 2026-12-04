@@ -27,7 +27,7 @@
     
     
       
-        <title>Function Estimators - ropt Documentation</title>
+        <title>Realization Aggregators - ropt Documentation</title>
       
     
     
@@ -124,7 +124,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Function Estimators
+              Realization Aggregators
             
           </span>
         </div>
@@ -1729,7 +1729,7 @@
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -1746,7 +1746,7 @@
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -1772,10 +1772,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#selecting-an-estimator" class="md-nav__link">
+  <a href="#selecting-an-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Selecting an estimator
+        Selecting an aggregator
       </span>
     </span>
   </a>
@@ -1783,10 +1783,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standard-deviation-estimator" class="md-nav__link">
+  <a href="#standard-deviation-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Standard-deviation estimator
+        Standard-deviation aggregator
       </span>
     </span>
   </a>
@@ -1794,10 +1794,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#writing-a-custom-estimator" class="md-nav__link">
+  <a href="#writing-a-custom-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Writing a custom estimator
+        Writing a custom aggregator
       </span>
     </span>
   </a>
@@ -2404,14 +2404,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2671,10 +2671,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#selecting-an-estimator" class="md-nav__link">
+  <a href="#selecting-an-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Selecting an estimator
+        Selecting an aggregator
       </span>
     </span>
   </a>
@@ -2682,10 +2682,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standard-deviation-estimator" class="md-nav__link">
+  <a href="#standard-deviation-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Standard-deviation estimator
+        Standard-deviation aggregator
       </span>
     </span>
   </a>
@@ -2693,10 +2693,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#writing-a-custom-estimator" class="md-nav__link">
+  <a href="#writing-a-custom-aggregator" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Writing a custom estimator
+        Writing a custom aggregator
       </span>
     </span>
   </a>
@@ -2723,14 +2723,13 @@
   
 
 
-<h1 id="function-estimators">Function Estimators</h1>
-<p>A function estimator aggregates per-realization objective or constraint values
-(and their gradients) into the single representative values used by the
-optimizer. In ensemble-based optimization each realization produces its own
-function and gradient values; the estimator combines them according to a chosen
-strategy.</p>
-<p><code>ropt</code> ships with a default estimator in the
-<code>ropt.function_estimator.default</code> module that provides two methods:</p>
+<h1 id="realization-aggregators">Realization Aggregators</h1>
+<p>A <strong>realization aggregator</strong> computes one value from the values of all
+realizations: for each objective or constraint, it reduces the per-realization
+function values and gradients to the single value and gradient used by the
+optimizer, for example by taking their weighted mean.</p>
+<p><code>ropt</code> ships with a default aggregator in the
+<code>ropt.realization_aggregator.default</code> module that provides two methods:</p>
 <ul>
 <li><strong><code>mean</code></strong> (or <strong><code>default</code></strong>): weighted average of realization values and
   gradients — the standard approach for expected-value optimization.</li>
@@ -2738,8 +2737,8 @@ strategy.</p>
   chain-rule gradients — useful when the optimization target is variability
   rather than the mean.</li>
 </ul>
-<h2 id="selecting-an-estimator">Selecting an estimator</h2>
-<p>Estimators are listed at the top level of the configuration and referenced from
+<h2 id="selecting-an-aggregator">Selecting an aggregator</h2>
+<p>Aggregators are listed at the top level of the configuration and referenced from
 the objectives or nonlinear constraints that use them, so different objectives
 can be aggregated differently. The default method is a weighted average:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">CONFIG</span> <span class="o">=</span> <span class="p">{</span>
@@ -2747,32 +2746,32 @@ can be aggregated differently. The default method is a weighted average:</p>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="s2">"realizations"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span><span class="p">},</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">"objectives"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">"function_estimators"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span>   <span class="c1"># objective uses estimator 0</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">"realization_aggregators"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span>   <span class="c1"># objective uses aggregator 0</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="p">},</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"function_estimators"</span><span class="p">:</span> <span class="p">[</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"realization_aggregator"</span><span class="p">:</span> <span class="p">[</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"default/mean"</span><span class="p">},</span>   <span class="c1"># index 0</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">],</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Because <code>mean</code> is the default, both fields can be omitted entirely when
-weighted-average aggregation is all you need. During optimization the estimator
+weighted-average aggregation is all you need. During optimization the aggregator
 receives the per-realization function and gradient arrays together with the
-current weights, and returns a single aggregated value. See <a href="../configuration/#sharing-optimizer-components-by-key">Sharing optimizer
-components by key</a> for the
+current weights, and returns a single aggregated value. See <a href="../configuration/#sharing-optimizer-components-by-index">Sharing optimizer
+components by index</a> for the
 indexing pattern, and
-<a href="../configuration_sections/#function-estimators"><code>function_estimators</code></a>
-for the fields of an estimator configuration.</p>
-<h2 id="standard-deviation-estimator">Standard-deviation estimator</h2>
+<a href="../configuration_sections/#realization-aggregator"><code>realization_aggregator</code></a>
+for the fields of an aggregator configuration.</p>
+<h2 id="standard-deviation-aggregator">Standard-deviation aggregator</h2>
 <p>To optimize for low variability instead of low mean, use <code>stddev</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="s2">"function_estimators"</span><span class="p">:</span> <span class="p">[</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="s2">"realization_aggregator"</span><span class="p">:</span> <span class="p">[</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"default/stddev"</span><span class="p">},</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">],</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s2">"objectives"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="s2">"function_estimators"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">]},</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s2">"objectives"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="s2">"realization_aggregators"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">]},</span>
 </span></code></pre></div>
 <p>Note:</p>
 <ul>
 <li>At least two realizations with non-zero weight are required.</li>
-<li>The <code>stddev</code> method is incompatible with <code>gradient.merge_realizations = True</code>;
+<li>The <code>stddev</code> method is incompatible with <code>gradient.pool_realizations = True</code>;
   per-realization gradients must be available.</li>
 <li>An infinite contributing function value gives an infinite standard deviation.
   The aggregated gradient is <code>+inf</code> if a contributing function value or gradient
@@ -2782,20 +2781,21 @@ for the fields of an estimator configuration.</p>
   the sign is flipped after the standard deviation has been computed, which is
   the only point at which flipping it has any effect.</li>
 </ul>
-<h2 id="writing-a-custom-estimator">Writing a custom estimator</h2>
-<p>Custom estimators are plugins implementing the
-<a class="autorefs autorefs-internal" title="            ropt.function_estimator.FunctionEstimator" href="../../reference/function_estimator/#ropt.function_estimator.FunctionEstimator"><code>FunctionEstimator</code></a> base class,
-whose docstring documents the methods to implement, including how
-<code>merge_realizations</code> changes what <code>calculate_gradient</code> receives. Registering
-an estimator with the plugin system is only required when it should be
-selectable via <a class="autorefs autorefs-internal" title="            FunctionEstimatorConfig" href="../../reference/config/#ropt.config.FunctionEstimatorConfig"><code>FunctionEstimatorConfig</code></a>;
-otherwise, an instance can be passed directly in the <code>function_estimators</code>
+<h2 id="writing-a-custom-aggregator">Writing a custom aggregator</h2>
+<p>Custom aggregators are plugins implementing the
+<a class="autorefs autorefs-internal" title="            ropt.realization_aggregator.RealizationAggregator" href="../../reference/realization_aggregator/#ropt.realization_aggregator.RealizationAggregator"><code>RealizationAggregator</code></a>
+base class, whose docstring documents the methods to implement, including how
+<code>pool_realizations</code> changes what <code>calculate_gradient</code> receives. Registering
+an aggregator with the plugin system is only required when it should be
+selectable via
+<a class="autorefs autorefs-internal" title="            RealizationAggregatorConfig" href="../../reference/config/#ropt.config.RealizationAggregatorConfig"><code>RealizationAggregatorConfig</code></a>;
+otherwise, an instance can be passed directly in the <code>realization_aggregator</code>
 section of the configuration.
-For unmerged gradients, <code>calculate_gradient</code> receives an array with shape
-<code>(n_realizations, n_variables)</code>; with merged realizations, it receives
+Without pooling, <code>calculate_gradient</code> receives an array with shape
+<code>(n_realizations, n_variables)</code>; with pooled realizations, it receives
 <code>(n_variables,)</code>.</p>
 <p>The runnable script is
-<a href="https://github.com/TNO-ropt/ropt/blob/main/examples/function_estimator.py">examples/function_estimator.py</a>,
+<a href="https://github.com/TNO-ropt/ropt/blob/main/examples/realization_aggregator.py">examples/realization_aggregator.py</a>,
 which implements a weighted geometric mean, registers it, and selects it from
 the configuration as <code>"custom/geometric"</code>.</p>
 

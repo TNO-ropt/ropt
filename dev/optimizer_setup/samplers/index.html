@@ -1804,14 +1804,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimators/" class="md-nav__link">
+      <a href="../realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2415,14 +2415,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2764,17 +2764,17 @@ perturbed by different samplers:</p>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">"perturbation_magnitudes"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">"samplers"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>   <span class="c1"># variables 0,1 use sampler 0; 2,3 use sampler 1</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="p">},</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"samplers"</span><span class="p">:</span> <span class="p">[</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"sampler"</span><span class="p">:</span> <span class="p">[</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/default"</span><span class="p">},</span>   <span class="c1"># index 0</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/sobol"</span><span class="p">},</span>     <span class="c1"># index 1</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="p">],</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Omit both fields entirely to perturb every variable with the default sampler.
-See <a href="../configuration/#sharing-optimizer-components-by-key">Sharing optimizer components by
-key</a> for the indexing
+See <a href="../configuration/#sharing-optimizer-components-by-index">Sharing optimizer components by
+index</a> for the indexing
 pattern, which objectives and constraints use in the same way, and
-<a href="../configuration_sections/#samplers"><code>samplers</code></a> for the fields of a sampler
+<a href="../configuration_sections/#sampler"><code>sampler</code></a> for the fields of a sampler
 configuration.</p>
 <h2 id="sample-scaling">Sample scaling</h2>
 <p>Samplers produce <strong>unscaled</strong> perturbations — values with a characteristic
@@ -2789,7 +2789,7 @@ their distance from the current point, whichever sampler is in use.</p>
 perturbations. Setting the <code>shared</code> flag to <code>True</code> in
 <a class="autorefs autorefs-internal" title="            SamplerConfig" href="../../reference/config/#ropt.config.SamplerConfig"><code>SamplerConfig</code></a> reuses the same perturbation values
 across all realizations:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="s2">"samplers"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/default"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}]</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="s2">"sampler"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/default"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}]</span>
 </span></code></pre></div>
 <p>This can reduce noise in the gradient estimate when the objective varies
 smoothly across realizations, because the realizations then differ only in the

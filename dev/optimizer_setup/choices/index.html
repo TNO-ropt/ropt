@@ -1865,14 +1865,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimators/" class="md-nav__link">
+      <a href="../realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2476,14 +2476,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2907,13 +2907,13 @@ supports the constraints you need.</p>
 They are distinct from objective weights, which balance objectives. You can
 also use <strong>realization filters</strong> to select or reweight realizations for an
 evaluation, for example to focus on poor outcomes.</p>
-<p>A <strong>function estimator</strong> combines the per-realization values into the value
-used by the optimizer. The default is a weighted mean; other estimators can
+<p>A <strong>realization aggregator</strong> combines the per-realization values into the value
+used by the optimizer. The default is a weighted mean; other aggregators can
 target quantities such as variability. Filters change which realizations
-contribute, while estimators define how their values are combined.</p>
+contribute, while aggregators define how their values are combined.</p>
 <p>See <a href="../../getting_started/ensemble/">Ensemble-Based Optimization</a>,
 <a href="../realization_filters/">Realization Filters</a>, and
-<a href="../function_estimators/">Function Estimators</a>.</p>
+<a href="../realization_aggregators/">Realization Aggregators</a>.</p>
 <h2 id="which-quantities-need-scaling">Which quantities need scaling?</h2>
 <p>Scaling is configured separately for variables, objectives, and constraints:</p>
 <ul>
@@ -2974,10 +2974,10 @@ methods do not use these settings. The main choices are:</p>
   the bounds, and how perturbed values outside the bounds are corrected.</li>
 <li><strong>Number of perturbations:</strong> more perturbations can improve the estimate but
   require more evaluations.</li>
-<li><strong>Per-realization or merged estimates:</strong> by default, a gradient is estimated
+<li><strong>Per-realization or pooled estimates:</strong> by default, a gradient is estimated
   for each realization and the results are combined. With
-  <code>merge_realizations</code>, all realizations contribute to a single estimate, which
-  needs fewer perturbations.</li>
+  <code>pool_realizations</code>, the perturbations of all realizations are pooled into a
+  single estimate, which needs fewer perturbations.</li>
 <li><strong>Samplers:</strong> how perturbations are drawn, and whether all realizations use
   the same perturbed values.</li>
 <li><strong>Seed:</strong> the same seed reproduces the same perturbations.</li>

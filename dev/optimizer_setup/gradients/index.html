@@ -1779,10 +1779,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#function-estimators" class="md-nav__link">
+  <a href="#realization-aggregators" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Function estimators
+        Realization aggregators
       </span>
     </span>
   </a>
@@ -1870,14 +1870,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimators/" class="md-nav__link">
+      <a href="../realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2481,14 +2481,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2836,10 +2836,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#function-estimators" class="md-nav__link">
+  <a href="#realization-aggregators" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Function estimators
+        Realization aggregators
       </span>
     </span>
   </a>
@@ -2884,11 +2884,11 @@ gradients stochastically using the <em>Stochastic Simplex Approximate Gradient</
 (StoSAG) approach: the gradient at the current point is approximated from
 function values evaluated at the current point and at a number of randomly
 perturbed points.</p>
-<p>This page explains how perturbations, samplers, function estimators, and the
+<p>This page explains how perturbations, samplers, realization aggregators, and the
 gradient configuration work together. The runnable script is
 <a href="https://github.com/TNO-ropt/ropt/blob/main/examples/ensemble.py">examples/ensemble.py</a>,
 which exercises this estimation with only <code>perturbation_magnitudes</code> and the
-realization weights set, leaving the sampler, the estimator and the remaining
+realization weights set, leaving the sampler, the aggregator and the remaining
 gradient settings at their defaults.</p>
 <h2 id="the-pieces">The pieces</h2>
 <table>
@@ -2901,7 +2901,11 @@ gradient settings at their defaults.</p>
 <tbody>
 <tr>
 <td><a class="autorefs autorefs-internal" title="            GradientConfig" href="../../reference/config/#ropt.config.GradientConfig"><code>GradientConfig</code></a></td>
-<td>Number of perturbations, success thresholds, evaluation policy.</td>
+<td>Number of perturbations, success thresholds.</td>
+</tr>
+<tr>
+<td><a class="autorefs autorefs-internal" title="            OptimizerConfig" href="../../reference/config/#ropt.config.OptimizerConfig"><code>OptimizerConfig</code></a> <code>evaluation_policy</code></td>
+<td>When functions and gradients are evaluated.</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="            VariablesConfig" href="../../reference/config/#ropt.config.VariablesConfig"><code>VariablesConfig</code></a> perturbation fields</td>
@@ -2912,7 +2916,7 @@ gradient settings at their defaults.</p>
 <td>How perturbation samples are drawn (uniform, normal, Sobol, ...).</td>
 </tr>
 <tr>
-<td><a class="autorefs autorefs-internal" title="            FunctionEstimatorConfig" href="../../reference/config/#ropt.config.FunctionEstimatorConfig"><code>FunctionEstimatorConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="            RealizationAggregatorConfig" href="../../reference/config/#ropt.config.RealizationAggregatorConfig"><code>RealizationAggregatorConfig</code></a></td>
 <td>How per-realization gradients combine into the final estimate.</td>
 </tr>
 </tbody>
@@ -2933,11 +2937,13 @@ the Configuration Reference.</p>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="s2">"gradient"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">"number_of_perturbations"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="s2">"perturbation_min_success"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>  <span class="c1"># allow some failures</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="s2">"merge_realizations"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>    <span class="c1"># estimate per-realization then combine</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="s2">"evaluation_policy"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">,</span>    <span class="c1"># "speculative" | "separate" | "auto"</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">},</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="s2">"samplers"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/default"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/sobol"</span><span class="p">}],</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">}</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="s2">"pool_realizations"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>     <span class="c1"># estimate per-realization then combine</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="p">},</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="s2">"evaluation_policy"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">,</span>    <span class="c1"># "speculative" | "separate" | "auto"</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="p">},</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="s2">"sampler"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/default"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"scipy/sobol"</span><span class="p">}],</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
 </span></code></pre></div>
 <h2 id="perturbation-magnitude-and-scaling">Perturbation magnitude and scaling</h2>
 <p><code>perturbation_magnitudes</code> sets the absolute scale of the sample applied to
@@ -2985,9 +2991,9 @@ its own perturbations while remaining reproducible on its own.</p>
 <h2 id="choosing-number_of_perturbations">Choosing <code>number_of_perturbations</code></h2>
 <p>More perturbations give more accurate gradient estimates at the cost of more
 evaluator calls
-per iteration. With <code>merge_realizations=False</code> (the default) the per-realization
+per iteration. With <code>pool_realizations=False</code> (the default) the per-realization
 gradient is estimated from <code>number_of_perturbations</code> samples <em>per realization</em>;
-with <code>merge_realizations=True</code> all realizations are pooled before estimation,
+with <code>pool_realizations=True</code> all realizations are pooled before estimation,
 which lets you use a much smaller <code>number_of_perturbations</code> (down to 1) at the
 cost of losing per-realization signal.</p>
 <h2 id="tolerating-failures">Tolerating failures</h2>
@@ -3010,7 +3016,9 @@ realization ends the optimization with <code>TOO_FEW_REALIZATIONS</code> and no 
 once with <code>realization_min_success</code> lowered, where the optimization finishes on
 the realizations that did work.</p>
 <h2 id="evaluation-policy">Evaluation policy</h2>
-<p><a class="autorefs autorefs-internal" title="            GradientConfig" href="../../reference/config/#ropt.config.GradientConfig"><code>GradientConfig.evaluation_policy</code></a> picks one of:</p>
+<p>The <code>evaluation_policy</code> field of the <code>optimizer</code> section
+(<a class="autorefs autorefs-internal" title="            OptimizerConfig" href="../../reference/config/#ropt.config.OptimizerConfig"><code>OptimizerConfig.evaluation_policy</code></a>) picks one
+of:</p>
 <ul>
 <li><code>"auto"</code> — compute objectives and gradients strictly when the backend requests
   them. The default, and the policy that performs the fewest evaluations.</li>
@@ -3031,11 +3039,12 @@ a standard normal distribution, and quasi-random alternatives are available.
 Selecting one, perturbing different variables differently, sharing samples
 across realizations and writing your own are all covered in
 <a href="../samplers/">Samplers</a>.</p>
-<h2 id="function-estimators">Function estimators</h2>
-<p>A function estimator determines <em>how</em> the per-realization values and gradients are
-combined into the single estimate the optimizer receives. The default is a
-weighted mean; alternatives, including a measure of dispersion rather than an
-average, are covered in <a href="../function_estimators/">Function Estimators</a>.</p>
+<h2 id="realization-aggregators">Realization aggregators</h2>
+<p>A realization aggregator determines <em>how</em> the per-realization values and
+gradients are combined into the single estimate the optimizer receives. The
+default is a weighted mean; alternatives, including a measure of dispersion
+rather than an average, are covered in
+<a href="../realization_aggregators/">Realization Aggregators</a>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li>What <code>evaluation_policy</code> means when evaluations are submitted concurrently:

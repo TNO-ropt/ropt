@@ -1782,14 +1782,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimators/" class="md-nav__link">
+      <a href="../realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2393,14 +2393,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2739,7 +2739,7 @@ chosen this way:</p>
   the optimizer runs. The built-in backend wraps <a href="https://www.scipy.org">SciPy</a>;
   other backends add algorithms from external packages.</li>
 <li><strong>Samplers</strong> generate the perturbations used to estimate stochastic gradients.</li>
-<li><strong>Function estimators</strong> combine the per-realization values into the single
+<li><strong>Realization aggregators</strong> combine the per-realization values into the single
   robust objective, for example a mean, or a mean plus a standard-deviation term.</li>
 <li><strong>Realization filters</strong> select or reweight a subset of the realizations, for
   example to focus on the worst-performing ones.</li>
@@ -2762,7 +2762,7 @@ exact syntax, the <code>method</code> naming convention (see
 described in <a href="../configuration_sections/">Configuration Reference</a>; the dedicated
 pages <a href="../optimizer/">Choosing an Optimizer</a>, <a href="../samplers/">Samplers</a>,
 <a href="../realization_filters/">Realization Filters</a> and
-<a href="../function_estimators/">Function Estimators</a> cover each kind in depth.</p>
+<a href="../realization_aggregators/">Realization Aggregators</a> cover each kind in depth.</p>
 <p><a href="https://github.com/TNO-ropt/ropt/blob/main/examples/ensemble.py">examples/ensemble.py</a>
 puts the central terms in one short script: a variable vector optimized across
 an ensemble of realizations, with perturbations driving the gradient estimate.</p>
@@ -2823,10 +2823,10 @@ backends add algorithms from external packages. See
 <dt><strong>Sampler</strong></dt>
 <dd>A component that generates the perturbations used for stochastic gradient
 estimation. See <a href="../samplers/">Samplers</a>.</dd>
-<dt><strong>Function estimator</strong></dt>
+<dt><strong>Realization aggregator</strong></dt>
 <dd>A component that combines the per-realization function values into the single
 robust objective, for example a mean, or a mean plus a standard-deviation
-term. See <a href="../function_estimators/">Function Estimators</a>.</dd>
+term. See <a href="../realization_aggregators/">Realization Aggregators</a>.</dd>
 <dt><strong>Realization filter</strong></dt>
 <dd>A component that selects or reweights a subset of the realizations, for
 example to focus on the worst-performing ones. See

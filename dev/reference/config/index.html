@@ -1710,14 +1710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../optimizer_setup/function_estimators/" class="md-nav__link">
+      <a href="../../optimizer_setup/realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2271,10 +2271,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ropt.config.FunctionEstimatorConfig" class="md-nav__link">
+  <a href="#ropt.config.RealizationAggregatorConfig" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        FunctionEstimatorConfig
+        RealizationAggregatorConfig
       </span>
     </span>
   </a>
@@ -2643,14 +2643,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../function_estimator/" class="md-nav__link">
+      <a href="../realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -3010,10 +3010,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ropt.config.FunctionEstimatorConfig" class="md-nav__link">
+  <a href="#ropt.config.RealizationAggregatorConfig" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        FunctionEstimatorConfig
+        RealizationAggregatorConfig
       </span>
     </span>
   </a>
@@ -3539,13 +3539,13 @@ factors, so optimizations that differ in that setting compare only through
             </td>
           </tr>
           <tr class="doc-section-item">
-            <td><code><span title="ropt.config.ObjectiveFunctionsConfig.function_estimators">function_estimators</span></code></td>
+            <td><code><span title="ropt.config.ObjectiveFunctionsConfig.realization_aggregators">realization_aggregators</span></code></td>
             <td>
                   <code><span title="ropt.config._validated_types.Indices">Indices</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Function estimator index per objective (default: <code>0</code>).</p>
+                <p>Realization aggregator index per objective (default: <code>0</code>).</p>
               </div>
             </td>
           </tr>
@@ -3786,13 +3786,13 @@ descriptions and usage examples.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
-            <td><code><span title="ropt.config.NonlinearConstraintsConfig.function_estimators">function_estimators</span></code></td>
+            <td><code><span title="ropt.config.NonlinearConstraintsConfig.realization_aggregators">realization_aggregators</span></code></td>
             <td>
                   <code><span title="ropt.config._validated_types.Indices">Indices</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Function estimator index per constraint (default: <code>0</code>).</p>
+                <p>Realization aggregator index per constraint (default: <code>0</code>).</p>
               </div>
             </td>
           </tr>
@@ -4004,6 +4004,17 @@ while another holds the capture raises
             <td>
               <div class="doc-md-description">
                 <p>File to redirect optimizer standard error (optional).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.config.OptimizerConfig.evaluation_policy">evaluation_policy</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-external" title="typing.Literal" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;speculative&#39;, &#39;separate&#39;, &#39;auto&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How to evaluate functions and gradients.</p>
               </div>
             </td>
           </tr>
@@ -4228,24 +4239,13 @@ and <code>perturbation_min_success</code> to <code>number_of_perturbations</code
             </td>
           </tr>
           <tr class="doc-section-item">
-            <td><code><span title="ropt.config.GradientConfig.merge_realizations">merge_realizations</span></code></td>
+            <td><code><span title="ropt.config.GradientConfig.pool_realizations">pool_realizations</span></code></td>
             <td>
                   <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Merge realizations for the final gradient.</p>
-              </div>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td><code><span title="ropt.config.GradientConfig.evaluation_policy">evaluation_policy</span></code></td>
-            <td>
-                  <code><a class="autorefs autorefs-external" title="typing.Literal" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;speculative&#39;, &#39;separate&#39;, &#39;auto&#39;]</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>How to evaluate functions and gradients.</p>
+                <p>Pool all realizations into one gradient estimate.</p>
               </div>
             </td>
           </tr>
@@ -4283,8 +4283,8 @@ and <code>perturbation_min_success</code> to <code>number_of_perturbations</code
 
 
 
-<h3 id="ropt.config.FunctionEstimatorConfig" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">FunctionEstimatorConfig</span>
+<h3 id="ropt.config.RealizationAggregatorConfig" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">RealizationAggregatorConfig</span>
 
 
 </h3>
@@ -4294,11 +4294,11 @@ and <code>perturbation_min_success</code> to <code>number_of_perturbations</code
 
 
 
-        <p>Configuration class for function estimators.</p>
-<p><code>FunctionEstimatorConfig</code> configures a function estimator plugin, which
+        <p>Configuration class for realization aggregators.</p>
+<p><code>RealizationAggregatorConfig</code> configures a realization aggregator plugin, which
 controls how objective and constraint function values (and their gradients)
 are combined across realizations.</p>
-<p>See <a href="../../optimizer_setup/configuration_sections/#function-estimators">Configuration
+<p>See <a href="../../optimizer_setup/configuration_sections/#realization-aggregator">Configuration
 Sections</a> for detailed
 descriptions and usage examples.</p>
 
@@ -4314,24 +4314,24 @@ descriptions and usage examples.</p>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-            <td><code><span title="ropt.config.FunctionEstimatorConfig.method">method</span></code></td>
+            <td><code><span title="ropt.config.RealizationAggregatorConfig.method">method</span></code></td>
             <td>
                   <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Name of the function estimator method.</p>
+                <p>Name of the realization aggregator method.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
-            <td><code><span title="ropt.config.FunctionEstimatorConfig.options">options</span></code></td>
+            <td><code><span title="ropt.config.RealizationAggregatorConfig.options">options</span></code></td>
             <td>
                   <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="typing.Any" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Dictionary of options for the function estimator.</p>
+                <p>Dictionary of options for the realization aggregator.</p>
               </div>
             </td>
           </tr>
@@ -4469,7 +4469,7 @@ descriptions and usage examples.</p>
         <p>Configuration class for samplers.</p>
 <p><code>SamplerConfig</code> configures a <a class="autorefs autorefs-internal" title="            ropt.sampler.Sampler" href="../sampler/#ropt.sampler.Sampler"><code>Sampler</code></a> plugin that
 generates variable perturbations for gradient estimation.</p>
-<p>See <a href="../../optimizer_setup/configuration_sections/#samplers">Configuration Reference</a>
+<p>See <a href="../../optimizer_setup/configuration_sections/#sampler">Configuration Reference</a>
 for field descriptions and defaults.</p>
 
 

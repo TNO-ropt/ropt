@@ -1710,14 +1710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../optimizer_setup/function_estimators/" class="md-nav__link">
+      <a href="../../optimizer_setup/realization_aggregators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2470,14 +2470,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/function_estimator/" class="md-nav__link">
+      <a href="../../reference/realization_aggregator/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Function Estimators
+  Realization Aggregators
 
     
   </span>
@@ -2856,7 +2856,7 @@
 
 
 <h1 id="writing-a-plugin">Writing a Plugin</h1>
-<p>A plugin makes your own optimizer, sampler, filter, or estimator selectable
+<p>A plugin makes your own optimizer, sampler, filter, or aggregator selectable
 from a configuration by name, in the same way the built-in ones are:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="s2">"backend"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"my_package/my_method"</span><span class="p">}</span>
 </span></code></pre></div>
@@ -2896,8 +2896,8 @@ and its own base class:</p>
 <td><a class="autorefs autorefs-internal" title="            ropt.realization_filter.RealizationFilter" href="../../reference/realization_filter/#ropt.realization_filter.RealizationFilter"><code>RealizationFilter</code></a></td>
 </tr>
 <tr>
-<td><code>ropt.plugins.function_estimator</code></td>
-<td><a class="autorefs autorefs-internal" title="            ropt.function_estimator.FunctionEstimator" href="../../reference/function_estimator/#ropt.function_estimator.FunctionEstimator"><code>FunctionEstimator</code></a></td>
+<td><code>ropt.plugins.realization_aggregator</code></td>
+<td><a class="autorefs autorefs-internal" title="            ropt.realization_aggregator.RealizationAggregator" href="../../reference/realization_aggregator/#ropt.realization_aggregator.RealizationAggregator"><code>RealizationAggregator</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -2981,7 +2981,7 @@ well at runtime.</p>
 <p>The entry-point name is the plugin name used in method strings. After
 installing the package, the sampler is available as <code>"my_package/uniform"</code>, or
 as <code>"uniform"</code> if no other installed plugin claims that name:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="s2">"samplers"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"my_package/uniform"</span><span class="p">}],</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="s2">"sampler"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"my_package/uniform"</span><span class="p">}],</span>
 </span></code></pre></div>
 <p>Check that the plugin is found with
 <a class="autorefs autorefs-internal" title="            ropt.plugins.get_plugin_name" href="../../reference/plugin_manager/#ropt.plugins.get_plugin_name"><code>get_plugin_name</code></a>:</p>
