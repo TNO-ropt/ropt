@@ -41,7 +41,7 @@ evaluation a filter returns per-realization weights that replace
 `None` keeps its configured realization weights, even when other functions use
 filters. An evaluation in which every realization failed is not filtered, and
 gives the same result as without a filter. See [Sharing optimizer components by
-key](configuration.md#sharing-optimizer-components-by-key) for the indexing
+index](configuration.md#sharing-optimizer-components-by-index) for the indexing
 pattern, and [`realization_filter`](configuration_sections.md#realization-filter)
 for the fields of a filter configuration.
 

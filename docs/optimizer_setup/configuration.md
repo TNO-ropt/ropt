@@ -16,13 +16,13 @@ Only `variables` is required; every other section has defaults.
 
 Three keys are different in kind. `sampler`, `realization_filter` and
 `function_estimator` do not hold settings but **components** — objects built by
-the plugin system, which the sections that use them refer to by key.
+the plugin system, which the sections that use them refer to by index.
 
 Most of the rules below follow from this one step. Because the dictionary is
 converted once, validation and coercion happen before the optimization rather
 than during it; because the result is a set of objects rather than the dict you wrote, those
 objects are frozen; and because components are shared rather than copied, they
-are addressed by key.
+are addressed by index.
 
 ## Top-level layout
 
@@ -43,9 +43,10 @@ CONFIG = {
 }
 ```
 
-Only `variables` is required. Each value is either a plain dict (which Pydantic
-validates against the corresponding config class) or a list/tuple of such
-dicts for the plugin-bearing fields.
+Only `variables` is required. Each settings section is a plain dict, which
+Pydantic validates against the corresponding config class. The component fields
+take a list of components, or a single component, which is read as a list of
+length one (see [Providing optimizer components](#providing-optimizer-components)).
 
 ## Rules that apply everywhere
 
@@ -79,7 +80,7 @@ size-1 value is broadcast to match the relevant count, for example:
 
 Length-mismatched arrays raise a validation error.
 
-### Sharing optimizer components by key
+### Sharing optimizer components by index
 
 Each tuple-typed field holds the optimizer **components** of the corresponding
 kind:
@@ -93,9 +94,8 @@ kind:
 You usually specify each component with a small config dict; see
 [Providing optimizer components](#providing-optimizer-components) below.
 
-Other config sections refer to these components **by key**. Give them as a
-mapping to choose the keys yourself, or as a list, which is keyed by position —
-so a list entry is reached by the integer that used to index it. For example,
+Other config sections refer to these components **by index**: an integer giving
+the position of the component in its list, starting at `0`. For example,
 [`VariablesConfig`][ropt.config.VariablesConfig] has a `samplers` field that
 selects a sampler for each variable:
 
@@ -110,23 +110,13 @@ selects a sampler for each variable:
 },
 ```
 
-The same thing written with names:
-
-```python
-{
-    "sampler": {"coarse": {...}, "fine": {...}},
-    "variables": {
-        "samplers": ["coarse", "coarse", "fine", "fine"],
-    },
-}
-```
-
-Use a single key to share one component across all elements; thanks to
-broadcasting, a single value (the default `"0"`) is sufficient.
+Use a single index to share one component across all elements; thanks to
+broadcasting, a single value (the default `0`) is sufficient.
 
 For optional fields like `realization_filters`, `None` (the default) leaves the
-corresponding element unfiltered. Any other key must exist, or building the
-context fails with an error naming the unknown key.
+corresponding element unfiltered. Any other index must refer to an existing
+component, or building the context fails with an error naming the unknown
+index.
 
 Two runnable scripts select a component by position this way:
 [examples/realization_filter.py](https://github.com/TNO-ropt/ropt/blob/main/examples/realization_filter.py)
@@ -167,6 +157,17 @@ the required object:
    `Sampler` subclass, and it is used as-is. This is mainly for when you write
    the Python object yourself and want to provide it directly, without
    registering it as a plugin.
+
+A single component, in any of these forms, may be given without a list. It is
+read as a list of length one, so these two entries are equivalent:
+
+```python
+"sampler": {"method": "scipy/sobol"},
+"sampler": [{"method": "scipy/sobol"}],
+```
+
+A dict is always read as one component, so a dict of several components
+fails validation.
 
 The same pattern applies to `backend`, `function_estimator`, and
 `realization_filter`. You can mix these forms
