@@ -19,6 +19,7 @@ from ropt.context import EnOptContext
 from ropt.enums import EnOptEventType, ExitCode
 
 from ._evaluation import EvaluationBatchContext, EvaluationBatchResult
+from ._legacy_config import translate_legacy_config
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -40,7 +41,9 @@ class BasicOptimizer:
     tracking. Passing a configuration dictionary and an evaluator is enough to
     run an optimization and retrieve the best result. Internally it:
 
-    1. validates `config` into an [`EnOptContext`][ropt.context.EnOptContext];
+    1. validates `config` into an [`EnOptContext`][ropt.context.EnOptContext],
+       first moving a legacy `gradient.evaluation_policy` key to the
+       `optimizer` section;
     2. wraps the
        [`EvaluationBatchCallback`][ropt.workflow.EvaluationBatchCallback] to
        adapt the internal batches and check its return type;
@@ -96,7 +99,7 @@ class BasicOptimizer:
                 Violations are compared in the domain the optimizer works in,
                 so a scale applies to them as well.
         """
-        self._context = EnOptContext.model_validate(config)
+        self._context = EnOptContext.model_validate(translate_legacy_config(config))
         self._constraint_tolerance = constraint_tolerance
         self._evaluator = evaluator
         self._observers: list[tuple[EnOptEventType, Callable[[EnOptEvent], None]]] = []

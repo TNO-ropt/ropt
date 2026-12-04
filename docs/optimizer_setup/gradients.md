@@ -18,7 +18,8 @@ gradient settings at their defaults.
 
 | Piece                                                                 | Purpose                                                                       |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`GradientConfig`][ropt.config.GradientConfig]                        | Number of perturbations, success thresholds, evaluation policy.               |
+| [`GradientConfig`][ropt.config.GradientConfig]                        | Number of perturbations, success thresholds.                                  |
+| [`OptimizerConfig`][ropt.config.OptimizerConfig] `evaluation_policy`  | When functions and gradients are evaluated.                                   |
 | [`VariablesConfig`][ropt.config.VariablesConfig] perturbation fields  | Magnitudes, boundary handling, sampler indices.                               |
 | [`SamplerConfig`][ropt.config.SamplerConfig] + samplers tuple         | How perturbation samples are drawn (uniform, normal, Sobol, ...).             |
 | [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig]      | How per-realization gradients combine into the final estimate.                |
@@ -43,6 +44,8 @@ CONFIG = {
         "number_of_perturbations": 5,
         "perturbation_min_success": 3,  # allow some failures
         "merge_realizations": False,    # estimate per-realization then combine
+    },
+    "optimizer": {
         "evaluation_policy": "auto",    # "speculative" | "separate" | "auto"
     },
     "samplers": [{"method": "scipy/default"}, {"method": "scipy/sobol"}],
@@ -140,7 +143,9 @@ the realizations that did work.
 
 ## Evaluation policy
 
-[`GradientConfig.evaluation_policy`][ropt.config.GradientConfig] picks one of:
+The `evaluation_policy` field of the `optimizer` section
+([`OptimizerConfig.evaluation_policy`][ropt.config.OptimizerConfig]) picks one
+of:
 
 - `"auto"` — compute objectives and gradients strictly when the backend requests
   them. The default, and the policy that performs the fewest evaluations.
