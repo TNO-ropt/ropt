@@ -7,22 +7,22 @@ gradients stochastically using the *Stochastic Simplex Approximate Gradient*
 function values evaluated at the current point and at a number of randomly
 perturbed points.
 
-This page explains how perturbations, samplers, function estimators, and the
+This page explains how perturbations, samplers, realization aggregators, and the
 gradient configuration work together. The runnable script is
 [examples/ensemble.py](https://github.com/TNO-ropt/ropt/blob/main/examples/ensemble.py),
 which exercises this estimation with only `perturbation_magnitudes` and the
-realization weights set, leaving the sampler, the estimator and the remaining
+realization weights set, leaving the sampler, the aggregator and the remaining
 gradient settings at their defaults.
 
 ## The pieces
 
-| Piece                                                                 | Purpose                                                                       |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`GradientConfig`][ropt.config.GradientConfig]                        | Number of perturbations, success thresholds.                                  |
-| [`OptimizerConfig`][ropt.config.OptimizerConfig] `evaluation_policy`  | When functions and gradients are evaluated.                                   |
-| [`VariablesConfig`][ropt.config.VariablesConfig] perturbation fields  | Magnitudes, boundary handling, sampler indices.                               |
-| [`SamplerConfig`][ropt.config.SamplerConfig] + samplers tuple         | How perturbation samples are drawn (uniform, normal, Sobol, ...).             |
-| [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig]      | How per-realization gradients combine into the final estimate.                |
+| Piece                                                                    | Purpose                                                           |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| [`GradientConfig`][ropt.config.GradientConfig]                           | Number of perturbations, success thresholds.                      |
+| [`OptimizerConfig`][ropt.config.OptimizerConfig] `evaluation_policy`     | When functions and gradients are evaluated.                       |
+| [`VariablesConfig`][ropt.config.VariablesConfig] perturbation fields     | Magnitudes, boundary handling, sampler indices.                   |
+| [`SamplerConfig`][ropt.config.SamplerConfig] + samplers tuple            | How perturbation samples are drawn (uniform, normal, Sobol, ...). |
+| [`RealizationAggregatorConfig`][ropt.config.RealizationAggregatorConfig] | How per-realization gradients combine into the final estimate.    |
 
 The fields themselves are described under
 [`gradient`](configuration_sections.md#gradient) and
@@ -168,12 +168,13 @@ Selecting one, perturbing different variables differently, sharing samples
 across realizations and writing your own are all covered in
 [Samplers](samplers.md).
 
-## Function estimators
+## Realization aggregators
 
-A function estimator determines *how* the per-realization values and gradients are
-combined into the single estimate the optimizer receives. The default is a
-weighted mean; alternatives, including a measure of dispersion rather than an
-average, are covered in [Function Estimators](function_estimators.md).
+A realization aggregator determines *how* the per-realization values and
+gradients are combined into the single estimate the optimizer receives. The
+default is a weighted mean; alternatives, including a measure of dispersion
+rather than an average, are covered in
+[Realization Aggregators](realization_aggregators.md).
 
 ## See also
 

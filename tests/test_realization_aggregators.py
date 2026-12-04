@@ -7,9 +7,9 @@ from numpy.typing import NDArray
 
 from ropt import optimize
 from ropt._evaluation import EvaluationFunctionContext
-from ropt.config._function_estimator_config import FunctionEstimatorConfig
-from ropt.function_estimator import FunctionEstimator
-from ropt.function_estimator.default import DefaultFunctionEstimator
+from ropt.config._realization_aggregator_config import RealizationAggregatorConfig
+from ropt.realization_aggregator import RealizationAggregator
+from ropt.realization_aggregator.default import DefaultRealizationAggregator
 
 initial_values = 3 * [0]
 
@@ -39,7 +39,7 @@ def config_fixture() -> dict[str, Any]:
     }
 
 
-def test_stddev_function_estimator_pool_error(
+def test_stddev_realization_aggregator_pool_error(
     config: Any, eval_func: Any, test_functions: Any
 ) -> None:
     # Add dummy functions, these will be estimated using stddev.
@@ -47,26 +47,26 @@ def test_stddev_function_estimator_pool_error(
 
     config["gradient"]["pool_realizations"] = True
     config["objectives"]["weights"].extend([0.75, 0.25])
-    config["objectives"]["function_estimators"] = [0, 0, 1, 1]
-    config["function_estimator"] = [{"method": "mean"}, {"method": "stddev"}]
+    config["objectives"]["realization_aggregators"] = [0, 0, 1, 1]
+    config["realization_aggregator"] = [{"method": "mean"}, {"method": "stddev"}]
     with pytest.raises(
         ValueError,
         match=(
-            "The stddev estimator does not support pooling realizations in the gradient"
+            "The stddev aggregator does not support pooling realizations in the gradient"
         ),
     ):
         optimize(config, initial_values, eval_func(test_functions))
 
 
-def test_mean_stddev_function_estimator(
+def test_mean_stddev_realization_aggregator(
     config: Any, eval_func: Any, test_functions: Any
 ) -> None:
     # Add dummy functions, these will be estimated using stddev.
     test_functions += test_functions
 
     config["objectives"]["weights"].extend([0.75, 0.25])
-    config["objectives"]["function_estimators"] = [0, 0, 1, 1]
-    config["function_estimator"] = [{"method": "mean"}, {"method": "stddev"}]
+    config["objectives"]["realization_aggregators"] = [0, 0, 1, 1]
+    config["realization_aggregator"] = [{"method": "mean"}, {"method": "stddev"}]
     result = optimize(config, initial_values, eval_func(test_functions))
     assert result.results is not None
     assert np.allclose(result.results.variables, [0.0, 0.0, 0.5], atol=0.02)
@@ -77,7 +77,7 @@ def _compute_distance_squared_stddev(
     context: EvaluationFunctionContext,
     target: NDArray[np.float64],
 ) -> float:
-    # To test the stddev estimator, abuse it to minimize our standard test
+    # To test the stddev aggregator, abuse it to minimize our standard test
     # function, the squared distance between variables and targets. Do the
     # following:
     # - Set one realization to the sum of the squared differences
@@ -95,7 +95,7 @@ def _compute_distance_squared_stddev(
 
 
 @pytest.mark.parametrize("evaluation_policy", ["separate", "auto"])
-def test_stddev_function_estimator(
+def test_stddev_realization_aggregator(
     config: Any,
     eval_func: Any,
     evaluation_policy: Literal["speculative", "separate", "auto"],
@@ -106,35 +106,37 @@ def test_stddev_function_estimator(
     ]
 
     config["optimizer"]["evaluation_policy"] = evaluation_policy
-    config["function_estimator"] = [{"method": "stddev"}]
+    config["realization_aggregator"] = [{"method": "stddev"}]
     result = optimize(config, initial_values, eval_func(functions))
     assert result.results is not None
     assert np.allclose(result.results.variables, [0.0, 0.0, 0.5], atol=0.02)
 
 
-def _estimator(method: str) -> DefaultFunctionEstimator:
-    estimator = DefaultFunctionEstimator(FunctionEstimatorConfig(method=method))
-    estimator.init(pool_realizations=False)
-    return estimator
+def _aggregator(method: str) -> DefaultRealizationAggregator:
+    aggregator = DefaultRealizationAggregator(
+        RealizationAggregatorConfig(method=method)
+    )
+    aggregator.init(pool_realizations=False)
+    return aggregator
 
 
-def test_mean_estimator_propagates_an_infinite_realization() -> None:
-    estimator = _estimator("mean")
-    finite = estimator.calculate_function(np.array([1.0, 2.0, 3.0]), _EQUAL_WEIGHTS)
+def test_mean_aggregator_propagates_an_infinite_realization() -> None:
+    aggregator = _aggregator("mean")
+    finite = aggregator.calculate_function(np.array([1.0, 2.0, 3.0]), _EQUAL_WEIGHTS)
     assert finite == pytest.approx(2.0)
-    infinite = estimator.calculate_function(
+    infinite = aggregator.calculate_function(
         np.array([1.0, np.inf, 3.0]), _EQUAL_WEIGHTS
     )
     assert infinite == np.inf
 
 
-def test_stddev_estimator_reports_an_infinite_realization_as_an_infinite_spread() -> (
+def test_stddev_aggregator_reports_an_infinite_realization_as_an_infinite_spread() -> (
     None
 ):
-    estimator = _estimator("stddev")
-    finite = estimator.calculate_function(np.array([1.0, 2.0, 3.0]), _EQUAL_WEIGHTS)
+    aggregator = _aggregator("stddev")
+    finite = aggregator.calculate_function(np.array([1.0, 2.0, 3.0]), _EQUAL_WEIGHTS)
     assert finite == pytest.approx(1.0)
-    infinite = estimator.calculate_function(
+    infinite = aggregator.calculate_function(
         np.array([1.0, np.inf, 3.0]), _EQUAL_WEIGHTS
     )
     assert infinite == np.inf
@@ -151,8 +153,8 @@ def test_stddev_estimator_reports_an_infinite_realization_as_an_infinite_spread(
 def test_stddev_gradient_propagates_an_infinite_realization(
     functions: list[float], gradient: list[list[float]]
 ) -> None:
-    estimator = _estimator("stddev")
-    result = estimator.calculate_gradient(
+    aggregator = _aggregator("stddev")
+    result = aggregator.calculate_gradient(
         np.array(functions), np.array(gradient), _EQUAL_WEIGHTS
     )
     assert result.shape == (2,)
@@ -160,14 +162,14 @@ def test_stddev_gradient_propagates_an_infinite_realization(
 
 
 def test_stddev_gradient_guard_is_scale_invariant() -> None:
-    estimator = _estimator("stddev")
+    aggregator = _aggregator("stddev")
     # Small enough that an absolute threshold would suppress it.
     functions = np.array([1.0, 1.0 + 1e-7, 1.0 + 2e-7])
     gradient = np.array([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
     scale = 1e6
 
-    unscaled = estimator.calculate_gradient(functions, gradient, _EQUAL_WEIGHTS)
-    scaled = estimator.calculate_gradient(
+    unscaled = aggregator.calculate_gradient(functions, gradient, _EQUAL_WEIGHTS)
+    scaled = aggregator.calculate_gradient(
         functions / scale, gradient / scale, _EQUAL_WEIGHTS
     )
 
@@ -176,24 +178,24 @@ def test_stddev_gradient_guard_is_scale_invariant() -> None:
 
 
 def test_stddev_gradient_is_zero_for_identical_realizations() -> None:
-    estimator = _estimator("stddev")
+    aggregator = _aggregator("stddev")
     gradient = np.array([[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
-    result = estimator.calculate_gradient(np.zeros(3), gradient, _EQUAL_WEIGHTS)
+    result = aggregator.calculate_gradient(np.zeros(3), gradient, _EQUAL_WEIGHTS)
     assert not np.any(result)
 
 
-def test_estimators_ignore_an_infinite_value_carrying_no_weight() -> None:
+def test_aggregators_ignore_an_infinite_value_carrying_no_weight() -> None:
     # inf * 0 is NaN, so a value excluded by a filter must be dropped, not scaled.
     functions = np.array([1.0, np.inf, 3.0])
     weights = np.array([0.5, 0.0, 0.5])
-    mean = _estimator("mean")
+    mean = _aggregator("mean")
     assert mean.calculate_function(functions, weights) == pytest.approx(2.0)
-    stddev = _estimator("stddev")
+    stddev = _aggregator("stddev")
     assert stddev.calculate_function(functions, weights) == pytest.approx(np.sqrt(2.0))
 
 
-class CustomFunctionEstimator(FunctionEstimator):
-    def __init__(self, _: FunctionEstimatorConfig) -> None:
+class CustomRealizationAggregator(RealizationAggregator):
+    def __init__(self, _: RealizationAggregatorConfig) -> None:
         pass
 
     @override
@@ -216,12 +218,12 @@ class CustomFunctionEstimator(FunctionEstimator):
         return np.asarray(np.dot(gradient.T, weights))
 
 
-def test_custom_function_estimator(
+def test_custom_realization_aggregator(
     config: Any, eval_func: Any, test_functions: Any
 ) -> None:
-    config["objectives"]["function_estimators"] = 0
-    config["function_estimator"] = [
-        CustomFunctionEstimator(FunctionEstimatorConfig(method="custom"))
+    config["objectives"]["realization_aggregators"] = 0
+    config["realization_aggregator"] = [
+        CustomRealizationAggregator(RealizationAggregatorConfig(method="custom"))
     ]
     result = optimize(config, initial_values, eval_func(test_functions))
     assert result.results is not None

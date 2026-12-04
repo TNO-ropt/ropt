@@ -15,8 +15,10 @@ def translate_legacy_config(config: Mapping[str, Any]) -> dict[str, Any]:
     _rename_section_key(
         translated, "gradient", "merge_realizations", "pool_realizations"
     )
-    # Only the top-level keys were renamed; the index fields in the sections
-    # keep their plural names.
+    for section in ("objectives", "nonlinear_constraints"):
+        _rename_section_key(
+            translated, section, "function_estimators", "realization_aggregators"
+        )
     for old, new in _RENAMED_KEYS:
         _rename_key(translated, old, new)
     return translated
@@ -24,7 +26,7 @@ def translate_legacy_config(config: Mapping[str, Any]) -> dict[str, Any]:
 
 _RENAMED_KEYS = (
     ("realization_filters", "realization_filter"),
-    ("function_estimators", "function_estimator"),
+    ("function_estimators", "realization_aggregator"),
     ("samplers", "sampler"),
 )
 

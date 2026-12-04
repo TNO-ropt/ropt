@@ -37,7 +37,7 @@ shown separately.
             "auto_scale": False,                              # default: do not estimate scales
             "maximize": False,                                # default: minimize
             "realization_filters": None,                      # default: no filter
-            "function_estimators": 0,                         # default: use first estimator for all
+            "realization_aggregators": 0,                     # default: use first aggregator for all
         },
         "linear_constraints": None,                           # default: no linear constraints
         "nonlinear_constraints": None,                        # default: no nonlinear constraints
@@ -74,7 +74,7 @@ shown separately.
                                                              #          set of perturbations
             },
         ],
-        "function_estimator": [
+        "realization_aggregator": [
             {
                 "method": "default/default",                  # default: weighted average
                 "options": {},
@@ -112,7 +112,7 @@ shown separately.
         "scales": 1.0,                            # default: no scaling
         "auto_scale": False,                      # default: do not estimate scales
         "realization_filters": None,              # default: no filter
-        "function_estimators": 0,                 # default: use first estimator
+        "realization_aggregators": 0,             # default: use first aggregator
     }
 
     # realization_filter entries (method is required):
@@ -135,11 +135,11 @@ separately installed plugins have their own method lists.
 | --- | --- | --- | --- |
 | `backend` | `scipy/default`, `scipy/nelder-mead`, `scipy/powell`, `scipy/cg`, `scipy/bfgs`, `scipy/newton-cg`, `scipy/l-bfgs-b`, `scipy/tnc`, `scipy/cobyla`, `scipy/cobyqa`, `scipy/slsqp`, `scipy/trust-constr`, `scipy/differential_evolution` | [`SciPyBackend`][ropt.backend.scipy.SciPyBackend] | [Choosing an Optimizer](optimizer.md) |
 | `sampler` | `scipy/default`, `scipy/norm`, `scipy/truncnorm`, `scipy/uniform`, `scipy/sobol`, `scipy/halton`, `scipy/lhs` | [`SciPySampler`][ropt.sampler.scipy.SciPySampler] | [Selecting a sampler](samplers.md#selecting-a-sampler) |
-| `function_estimator` | `default/default`, `default/mean`, `default/stddev` | [`DefaultFunctionEstimator`][ropt.function_estimator.default.DefaultFunctionEstimator] | [Selecting an estimator](function_estimators.md#selecting-an-estimator) |
+| `realization_aggregator` | `default/default`, `default/mean`, `default/stddev` | [`DefaultRealizationAggregator`][ropt.realization_aggregator.default.DefaultRealizationAggregator] | [Selecting an aggregator](realization_aggregators.md#selecting-an-aggregator) |
 | `realization_filter` | `default/cvar-objective`, `default/cvar-constraint` | [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions], [`CVaRConstraintOptions`][ropt.realization_filter.default.CVaRConstraintOptions] | [Selecting a filter](realization_filters.md#selecting-a-filter) |
 
 For backends, `scipy/default` selects `scipy/slsqp`; for samplers, it selects
-`scipy/norm`. The estimator `default/default` selects `default/mean`.
+`scipy/norm`. The aggregator `default/default` selects `default/mean`.
 There is no default realization-filter method.
 To run a backend in a separate process, see the
 [`external/` prefix](optimizer.md#external-backend).
@@ -202,17 +202,17 @@ See [Objectives](objectives.md) for how weights combine.
 
 Objective functions can optionally be processed using
 [realization filters](realization_filters.md) and
-[function estimators](function_estimators.md). Both fields select a component by
-its index in the corresponding section of the configuration.
+[realization aggregators](realization_aggregators.md). Both fields select a
+component by its index in the corresponding section of the configuration.
 
 - `realization_filters`: default `None` (no filter applied).
-- `function_estimators`: default `0` (the first function estimator). Unless
-  explicitly configured otherwise, the default function estimator method is
-  `"default/default"`, which computes a weighted average of the per-realization
-  values.
+- `realization_aggregators`: default `0` (the first realization aggregator).
+  Unless explicitly configured otherwise, the default realization aggregator
+  method is `"default/default"`, which computes a weighted average of the
+  per-realization values.
 
-Setting `function_estimators` to `None` leaves that objective unestimated, and
-its value is reported as `NaN`. Any other index must exist; see [Sharing optimizer
+Setting `realization_aggregators` to `None` applies no aggregator to that
+objective, and its value is reported as `NaN`. Any other index must exist; see [Sharing optimizer
 components by
 index](configuration.md#sharing-optimizer-components-by-index).
 
@@ -306,11 +306,11 @@ backend, see the table in [`SciPyBackend`][ropt.backend.scipy.SciPyBackend].
 
 Like objectives, nonlinear constraints can optionally be processed using
 [realization filters](realization_filters.md) and
-[function estimators](function_estimators.md), selected by index:
+[realization aggregators](realization_aggregators.md), selected by index:
 
 - `realization_filters`: default `None` (no filter applied).
-- `function_estimators`: default `0` (the first function estimator, which by
-  default computes a weighted average of per-realization values).
+- `realization_aggregators`: default `0` (the first realization aggregator,
+  which by default computes a weighted average of per-realization values).
 
 ### Scaling constraints { #constraint-scales }
 
@@ -403,10 +403,10 @@ The `gradient` section has three fields:
 See [Stochastic Gradients](gradients.md) for how these settings affect the
 estimates and evaluation work.
 
-## `function_estimator` { #function-estimator }
+## `realization_aggregator` { #realization-aggregator }
 
 Validated into
-[`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig].
+[`RealizationAggregatorConfig`][ropt.config.RealizationAggregatorConfig].
 
 A list of component configurations, each selecting a plugin with a `method`
 field and an optional `options` dict, referenced by index from the sections
@@ -414,15 +414,15 @@ that use it (see [Sharing optimizer components by
 index](configuration.md#sharing-optimizer-components-by-index)).
 
 A single configuration may be given without a list; it is read as a list of
-length one. If the list is empty, one default function estimator is added.
+length one. If the list is empty, one default realization aggregator is added.
 
 Fields:
 
-- `method` (default: `"default/default"`): Selects the estimator plugin.
+- `method` (default: `"default/default"`): Selects the aggregator plugin.
 - `options` (default: `{}`): Plugin-specific options.
 
-See [Function Estimators](function_estimators.md) for the available methods
-and how to select one.
+See [Realization Aggregators](realization_aggregators.md) for the available
+methods and how to select one.
 
 ## `realization_filter` { #realization-filter }
 

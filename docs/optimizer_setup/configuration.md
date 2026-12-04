@@ -15,8 +15,8 @@ top-level key becomes an instance of that section's configuration class:
 Only `variables` is required; every other section has defaults.
 
 Three keys are different in kind. `sampler`, `realization_filter` and
-`function_estimator` do not hold settings but **components** — objects built by
-the plugin system, which the sections that use them refer to by index.
+`realization_aggregator` do not hold settings but **components** — objects
+built by the plugin system, which the sections that use them refer to by index.
 
 Most of the rules below follow from this one step. Because the dictionary is
 converted once, validation and coercion happen before the optimization rather
@@ -37,7 +37,7 @@ CONFIG = {
     "backend": {...},                          # optional
     "gradient": {...},                         # optional
     "realization_filter": [...],               # optional, tuple
-    "function_estimator": [...],               # optional, tuple
+    "realization_aggregator": [...],           # optional, tuple
     "sampler": [...],                          # optional, tuple
     "names": {...},                            # optional, for labelled output
 }
@@ -85,11 +85,11 @@ Length-mismatched arrays raise a validation error.
 Each tuple-typed field holds the optimizer **components** of the corresponding
 kind:
 
-| Field                              | Component type                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| `realization_filter`               | [`RealizationFilter`][ropt.realization_filter.RealizationFilter]                |
-| `function_estimator`               | [`FunctionEstimator`][ropt.function_estimator.FunctionEstimator]                |
-| `sampler`                          | [`Sampler`][ropt.sampler.Sampler]                                               |
+| Field                    | Component type                                                               |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `realization_filter`     | [`RealizationFilter`][ropt.realization_filter.RealizationFilter]             |
+| `realization_aggregator` | [`RealizationAggregator`][ropt.realization_aggregator.RealizationAggregator] |
+| `sampler`                | [`Sampler`][ropt.sampler.Sampler]                                            |
 
 You usually specify each component with a small config dict; see
 [Providing optimizer components](#providing-optimizer-components) below.
@@ -121,7 +121,7 @@ index.
 Two runnable scripts select a component by position this way:
 [examples/realization_filter.py](https://github.com/TNO-ropt/ropt/blob/main/examples/realization_filter.py)
 and
-[examples/function_estimator.py](https://github.com/TNO-ropt/ropt/blob/main/examples/function_estimator.py),
+[examples/realization_aggregator.py](https://github.com/TNO-ropt/ropt/blob/main/examples/realization_aggregator.py),
 each of which registers a custom component and points the objectives at it.
 
 ### Providing optimizer components
@@ -169,7 +169,7 @@ read as a list of length one, so these two entries are equivalent:
 A dict is always read as one component, so a dict of several components
 fails validation.
 
-The same pattern applies to `backend`, `function_estimator`, and
+The same pattern applies to `backend`, `realization_aggregator`, and
 `realization_filter`. You can mix these forms
 freely — for example, a hand-built `Sampler` instance alongside a dict-configured
 one in the same tuple. The dict and config-object forms resolve the `method`

@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 
     from ropt._evaluation import BatchEvaluator
     from ropt.context import EnOptContext
-    from ropt.function_estimator import FunctionEstimator
+    from ropt.realization_aggregator import RealizationAggregator
     from ropt.realization_filter import RealizationFilter
 
 
@@ -121,7 +121,7 @@ class EnsembleEvaluator:
         self._realization_filters: tuple[RealizationFilter, ...] = (
             context.realization_filter
         )
-        self._function_estimators = self._init_function_estimators()
+        self._realization_aggregators = self._init_realization_aggregators()
         self._init_samplers()
         self._cached_results: FunctionResults | None = None
 
@@ -267,7 +267,7 @@ class EnsembleEvaluator:
                     failed_realizations,
                 )
         except TooFewRealizations:
-            # A filter or estimator could not produce a value; record this
+            # A filter or aggregator could not produce a value; record this
             # evaluation as failed, so that it is still reported and the batch
             # continues with the others.
             scaled_functions = None
@@ -391,7 +391,7 @@ class EnsembleEvaluator:
             and np.count_nonzero(~failed_realizations)
             >= self._context.realizations.realization_min_success
         ):
-            # Some function estimators cannot aggregate too few realizations.
+            # Some realization aggregators cannot aggregate too few realizations.
             with suppress(TooFewRealizations):
                 calculation = self._compute_gradients(
                     data,
@@ -499,7 +499,7 @@ class EnsembleEvaluator:
         failed_realizations: NDArray[np.bool_],
     ) -> tuple[Functions, NDArray[np.float64]]:
         # Individual objective and constraint functions are calculated from the
-        # realizations using one or more function estimators:
+        # realizations using one or more realization aggregators:
         if np.all(failed_realizations):
             objectives = np.empty(
                 self._context.objectives.weights.size, dtype=np.float64
@@ -514,9 +514,9 @@ class EnsembleEvaluator:
                 constraints.fill(np.nan)
             target_objective = np.array(np.nan)
         else:
-            objectives = _calculate_estimated_functions(
-                self._function_estimators,
-                self._context.objectives.function_estimators,
+            objectives = _calculate_aggregated_functions(
+                self._realization_aggregators,
+                self._context.objectives.realization_aggregators,
                 objectives,
                 (
                     self._context.realizations.weights
@@ -527,9 +527,9 @@ class EnsembleEvaluator:
             )
             if constraints is not None:
                 assert self._context.nonlinear_constraints is not None
-                constraints = _calculate_estimated_functions(
-                    self._function_estimators,
-                    self._context.nonlinear_constraints.function_estimators,
+                constraints = _calculate_aggregated_functions(
+                    self._realization_aggregators,
+                    self._context.nonlinear_constraints.realization_aggregators,
                     constraints,
                     (
                         self._context.realizations.weights
@@ -675,9 +675,9 @@ class EnsembleEvaluator:
             dtype=np.float64,
         )
         objectives = slice(0, self._context.objectives.weights.size)
-        gradients[objectives] = _calculate_estimated_gradients(
-            self._function_estimators,
-            self._context.objectives.function_estimators,
+        gradients[objectives] = _calculate_aggregated_gradients(
+            self._realization_aggregators,
+            self._context.objectives.realization_aggregators,
             data.functions[:, objectives],
             (
                 realization_gradients[objectives]
@@ -689,9 +689,9 @@ class EnsembleEvaluator:
         )
         if self._context.nonlinear_constraints is not None:
             constraints = slice(objectives.stop, None)
-            gradients[constraints] = _calculate_estimated_gradients(
-                self._function_estimators,
-                self._context.nonlinear_constraints.function_estimators,
+            gradients[constraints] = _calculate_aggregated_gradients(
+                self._realization_aggregators,
+                self._context.nonlinear_constraints.realization_aggregators,
                 data.functions[:, constraints],
                 (
                     realization_gradients[constraints]
@@ -831,10 +831,12 @@ class EnsembleEvaluator:
                 constraint_weights[:, apply_to_constraints] = weights[:, np.newaxis]
         return objective_weights, constraint_weights
 
-    def _init_function_estimators(self) -> tuple[FunctionEstimator, ...]:
-        for function_estimator in self._context.function_estimator:
-            function_estimator.init(pool_realizations=self._gradient.pools_realizations)
-        return self._context.function_estimator
+    def _init_realization_aggregators(self) -> tuple[RealizationAggregator, ...]:
+        for realization_aggregator in self._context.realization_aggregator:
+            realization_aggregator.init(
+                pool_realizations=self._gradient.pools_realizations
+            )
+        return self._context.realization_aggregator
 
     def _init_samplers(self) -> None:
         rng = default_rng(self._context.variables.seed)
@@ -864,37 +866,37 @@ def _join_functions(
     return np.concatenate((objectives, constraints), axis=-1)
 
 
-def _calculate_estimated_functions(
-    function_estimators: tuple[FunctionEstimator, ...],
-    estimator_indices: tuple[int | None, ...] | None,
+def _calculate_aggregated_functions(
+    realization_aggregators: tuple[RealizationAggregator, ...],
+    aggregator_indices: tuple[int | None, ...] | None,
     functions: NDArray[np.float64],
     realization_weights: NDArray[np.float64],
     failed_realizations: NDArray[np.bool_],
 ) -> NDArray[np.float64]:
     result: NDArray[np.float64] = np.full(functions.shape[-1], np.nan, dtype=np.float64)
 
-    if estimator_indices is None:
-        estimator_indices = (0,) * functions.shape[1]
+    if aggregator_indices is None:
+        aggregator_indices = (0,) * functions.shape[1]
 
     if realization_weights.ndim == 1:
         realization_weights = np.broadcast_to(
             realization_weights[:, np.newaxis], functions.shape
         )
 
-    for index, estimator in enumerate(function_estimators):
-        mask = np.array([item == index for item in estimator_indices])
+    for index, aggregator in enumerate(realization_aggregators):
+        mask = np.array([item == index for item in aggregator_indices])
         for idx in np.where(mask)[0]:
             weights = realization_weights[:, idx]
             weights = np.where(failed_realizations, 0.0, weights)
             weights /= weights.sum()
-            result[idx] = estimator.calculate_function(functions[:, idx], weights)
+            result[idx] = aggregator.calculate_function(functions[:, idx], weights)
 
     return result
 
 
-def _calculate_estimated_gradients(  # ruff: ignore[too-many-arguments]
-    function_estimators: tuple[FunctionEstimator, ...],
-    estimator_indices: tuple[int | None, ...] | None,
+def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
+    realization_aggregators: tuple[RealizationAggregator, ...],
+    aggregator_indices: tuple[int | None, ...] | None,
     functions: NDArray[np.float64],
     realization_gradients: NDArray[np.float64],
     weights: NDArray[np.float64],
@@ -907,15 +909,15 @@ def _calculate_estimated_gradients(  # ruff: ignore[too-many-arguments]
         dtype=np.float64,
     )
 
-    if estimator_indices is None:
-        estimator_indices = (0,) * functions.shape[1]
+    if aggregator_indices is None:
+        aggregator_indices = (0,) * functions.shape[1]
 
-    for index, estimator in enumerate(function_estimators):
-        mask = np.array([item == index for item in estimator_indices])
+    for index, aggregator in enumerate(realization_aggregators):
+        mask = np.array([item == index for item in aggregator_indices])
         for idx in np.where(mask)[0]:
             if not np.any(weights[:, idx]):
                 continue
-            gradients[idx, ...] = estimator.calculate_gradient(
+            gradients[idx, ...] = aggregator.calculate_gradient(
                 functions[:, idx],
                 (
                     realization_gradients[idx, :]

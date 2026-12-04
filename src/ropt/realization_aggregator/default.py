@@ -1,4 +1,4 @@
-"""Default function estimator plugin with mean and standard deviation methods."""
+"""Default realization aggregator plugin with mean and standard deviation methods."""
 
 from typing import ClassVar, Final, override
 
@@ -6,35 +6,35 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ropt._utils import zero_failures
-from ropt.config import FunctionEstimatorConfig
+from ropt.config import RealizationAggregatorConfig
 from ropt.exceptions import TooFewRealizations
-from ropt.function_estimator import FunctionEstimator
 from ropt.plugins import MethodSpec
+from ropt.realization_aggregator import RealizationAggregator
 
 _MIN_STDDEV_REALIZATIONS: Final = 2
 _STDDEV_TOLERANCE: Final = 1e-8
 
-DEFAULT_FUNCTION_ESTIMATOR_METHODS = {"default", "mean", "stddev"}
+DEFAULT_REALIZATION_AGGREGATOR_METHODS = {"default", "mean", "stddev"}
 
 
-class DefaultFunctionEstimator(FunctionEstimator):
-    """Default estimator providing `mean` and `stddev` methods.
+class DefaultRealizationAggregator(RealizationAggregator):
+    """Default aggregator providing `mean` and `stddev` methods.
 
     The method is selected via the `method` field of
-    [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig].
-    See [Function Estimators](../optimizer_setup/function_estimators.md) for usage.
+    [`RealizationAggregatorConfig`][ropt.config.RealizationAggregatorConfig].
+    See [Realization Aggregators](../optimizer_setup/realization_aggregators.md) for usage.
     """
 
-    methods: ClassVar[MethodSpec] = DEFAULT_FUNCTION_ESTIMATOR_METHODS
+    methods: ClassVar[MethodSpec] = DEFAULT_REALIZATION_AGGREGATOR_METHODS
 
-    def __init__(self, estimator_config: FunctionEstimatorConfig) -> None:
-        """Initialize the function estimator.
+    def __init__(self, aggregator_config: RealizationAggregatorConfig) -> None:
+        """Initialize the realization aggregator.
 
         Args:
-            estimator_config: The function estimator configuration.
+            aggregator_config: The realization aggregator configuration.
         """
-        self._estimator_config = estimator_config
-        _, _, self._method = self._estimator_config.method.lower().rpartition("/")
+        self._aggregator_config = aggregator_config
+        _, _, self._method = self._aggregator_config.method.lower().rpartition("/")
         if self._method == "default":
             self._method = "mean"
 
@@ -60,16 +60,16 @@ class DefaultFunctionEstimator(FunctionEstimator):
         """
         if self._method == "stddev" and self._pool_realizations:
             msg = (
-                "The stddev estimator does not support pooling "
+                "The stddev aggregator does not support pooling "
                 "realizations in the gradient."
             )
             raise ValueError(msg)
-        estimator_method = self._method
-        if estimator_method == "mean":
+        aggregator_method = self._method
+        if aggregator_method == "mean":
             return self._calculate_function_mean(functions, weights)
-        if estimator_method == "stddev":
+        if aggregator_method == "stddev":
             return _calculate_function_stddev(functions, weights)
-        msg = f"Function estimator method not supported: {estimator_method}"
+        msg = f"Realization aggregator method not supported: {aggregator_method}"
         raise ValueError(msg)
 
     @override
@@ -79,7 +79,7 @@ class DefaultFunctionEstimator(FunctionEstimator):
         gradient: NDArray[np.float64],
         weights: NDArray[np.float64],
     ) -> NDArray[np.float64]:
-        """Estimate the gradient to match the function the estimator returns.
+        """Estimate the gradient to match the function the aggregator returns.
 
         Returns:
             The estimated gradient.
@@ -90,21 +90,21 @@ class DefaultFunctionEstimator(FunctionEstimator):
         """
         if self._method == "stddev" and self._pool_realizations:
             msg = (
-                "The stddev estimator does not support pooling "
+                "The stddev aggregator does not support pooling "
                 "realizations in the gradient."
             )
             raise ValueError(msg)
-        estimator_method = self._method
-        if estimator_method == "mean":
+        aggregator_method = self._method
+        if aggregator_method == "mean":
             return self._calculate_gradient_mean(
                 functions,
                 gradient,
                 weights,
                 pool_realizations=self._pool_realizations,
             )
-        if estimator_method == "stddev":
+        if aggregator_method == "stddev":
             return _calculate_gradient_stddev(functions, gradient, weights)
-        msg = f"Function estimator method not supported: {estimator_method}"
+        msg = f"Realization aggregator method not supported: {aggregator_method}"
         raise ValueError(msg)
 
     @staticmethod

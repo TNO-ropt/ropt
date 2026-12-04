@@ -94,15 +94,40 @@ def _legacy_components() -> dict[str, Any]:
     }
 
 
-def test_legacy_config_translation_renames_only_top_level_component_keys() -> None:
-    config = _config(**_legacy_components())
+_RENAMED_COMPONENT_KEYS = [
+    ("realization_filters", "realization_filter"),
+    ("function_estimators", "realization_aggregator"),
+    ("samplers", "sampler"),
+]
+
+
+def test_legacy_config_translation_renames_component_keys() -> None:
+    config = _config(
+        nonlinear_constraints={
+            "lower_bounds": 0.0,
+            "upper_bounds": 1.0,
+            "function_estimators": 1,
+        },
+        **_legacy_components(),
+    )
     config["variables"]["samplers"] = [0, 0]
     translated = translate_legacy_config(config)
-    for key in ("realization_filter", "function_estimator", "sampler"):
-        assert translated[key] == config[f"{key}s"]
-        assert f"{key}s" not in translated
-        assert key not in config
-    assert translated["objectives"] == _legacy_components()["objectives"]
+    for old, new in _RENAMED_COMPONENT_KEYS:
+        assert translated[new] == config[old]
+        assert old not in translated
+        assert new not in config
+    assert translated["objectives"] == {
+        "weights": [1.0, 1.0],
+        "realization_filters": [0, None],
+        "realization_aggregators": [0, 1],
+    }
+    assert translated["nonlinear_constraints"] == {
+        "lower_bounds": 0.0,
+        "upper_bounds": 1.0,
+        "realization_aggregators": 1,
+    }
+    assert config["objectives"] == _legacy_components()["objectives"]
+    assert "function_estimators" in config["nonlinear_constraints"]
     assert translated["variables"]["samplers"] == [0, 0]
 
 
@@ -137,10 +162,23 @@ def test_basic_optimizer_accepts_legacy_component_keys() -> None:
     assert not np.allclose(_run(legacy), _run(default))
 
 
-@pytest.mark.parametrize("key", ["realization_filter", "function_estimator", "sampler"])
-def test_basic_optimizer_rejects_old_and_new_component_keys(key: str) -> None:
-    config = _config(**{key: [], f"{key}s": []})
-    with pytest.raises(ValidationError, match=f"Use {key} instead of {key}s"):
+@pytest.mark.parametrize(("old", "new"), _RENAMED_COMPONENT_KEYS)
+def test_basic_optimizer_rejects_old_and_new_component_keys(old: str, new: str) -> None:
+    config = _config(**{new: [], old: []})
+    with pytest.raises(ValidationError, match=f"Use {new} instead of {old}"):
+        BasicOptimizer(config, _evaluator)
+
+
+@pytest.mark.parametrize("section", ["objectives", "nonlinear_constraints"])
+def test_basic_optimizer_rejects_old_and_new_aggregator_indices(section: str) -> None:
+    config = _config(
+        **{section: {"function_estimators": 0, "realization_aggregators": 0}}
+    )
+    with pytest.raises(
+        ValidationError,
+        match=rf"Use {section}\.realization_aggregators instead of "
+        rf"{section}\.function_estimators",
+    ):
         BasicOptimizer(config, _evaluator)
 
 

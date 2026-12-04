@@ -332,7 +332,7 @@ def test_context_defaults_and_scaling_apply_when_built_directly(config: Any) -> 
         direct = EnOptContext(**config)
     validated = EnOptContext.model_validate(config)
     assert len(direct.sampler) == len(validated.sampler)
-    assert len(direct.function_estimator) == len(validated.function_estimator)
+    assert len(direct.realization_aggregator) == len(validated.realization_aggregator)
     assert np.allclose(direct.variables.upper_bounds, [5.0, 5.0])
     assert np.allclose(direct.variables.upper_bounds, validated.variables.upper_bounds)
 
@@ -383,9 +383,9 @@ def test_variables_reject_perturbation_types(perturbation_type: str) -> None:
             "Value must be a RealizationFilter, RealizationFilterConfig, or dict.",
         ),
         (
-            "function_estimator",
+            "realization_aggregator",
             (object(),),
-            "Value must be a FunctionEstimator, FunctionEstimatorConfig, or dict.",
+            "Value must be a RealizationAggregator, RealizationAggregatorConfig, or dict.",
         ),
     ],
 )
@@ -411,7 +411,7 @@ def test_components_given_as_a_list_are_selected_by_index(
     ("field", "value"),
     [
         ("sampler", {"method": "scipy/default"}),
-        ("function_estimator", {"method": "default/mean"}),
+        ("realization_aggregator", {"method": "default/mean"}),
         (
             "realization_filter",
             {

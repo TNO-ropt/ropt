@@ -1,4 +1,4 @@
-"""Configuration class for function estimators."""
+"""Configuration class for realization aggregators."""
 
 from __future__ import annotations
 
@@ -7,20 +7,20 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 
-class FunctionEstimatorConfig(BaseModel):
-    """Configuration class for function estimators.
+class RealizationAggregatorConfig(BaseModel):
+    """Configuration class for realization aggregators.
 
-    `FunctionEstimatorConfig` configures a function estimator plugin, which
+    `RealizationAggregatorConfig` configures a realization aggregator plugin, which
     controls how objective and constraint function values (and their gradients)
     are combined across realizations.
 
     See [Configuration
-    Sections](../optimizer_setup/configuration_sections.md#function-estimators) for detailed
+    Sections](../optimizer_setup/configuration_sections.md#realization-aggregator) for detailed
     descriptions and usage examples.
 
     Attributes:
-        method:  Name of the function estimator method.
-        options: Dictionary of options for the function estimator.
+        method:  Name of the realization aggregator method.
+        options: Dictionary of options for the realization aggregator.
     """
 
     method: str = "default/default"

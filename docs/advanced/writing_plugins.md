@@ -1,6 +1,6 @@
 # Writing a Plugin
 
-A plugin makes your own optimizer, sampler, filter, or estimator selectable
+A plugin makes your own optimizer, sampler, filter, or aggregator selectable
 from a configuration by name, in the same way the built-in ones are:
 
 ```python
@@ -30,7 +30,7 @@ and its own base class:
 | `ropt.plugins.backend` | [`Backend`][ropt.backend.Backend] |
 | `ropt.plugins.sampler` | [`Sampler`][ropt.sampler.Sampler] |
 | `ropt.plugins.realization_filter` | [`RealizationFilter`][ropt.realization_filter.RealizationFilter] |
-| `ropt.plugins.function_estimator` | [`FunctionEstimator`][ropt.function_estimator.FunctionEstimator] |
+| `ropt.plugins.realization_aggregator` | [`RealizationAggregator`][ropt.realization_aggregator.RealizationAggregator] |
 
 ## What a plugin must declare
 

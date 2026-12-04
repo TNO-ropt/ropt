@@ -413,7 +413,7 @@ def test_the_estimated_scales_cannot_be_set_twice() -> None:
 # while the values it summarized came back negative.
 
 
-def _run(objectives: dict[str, Any], estimator: str) -> list[Results]:
+def _run(objectives: dict[str, Any], aggregator: str) -> list[Results]:
     collected: list[Results] = []
 
     def collect(event: EnOptEvent) -> None:
@@ -425,7 +425,7 @@ def _run(objectives: dict[str, Any], estimator: str) -> list[Results]:
             "variables": {"variable_count": 2, "perturbation_magnitudes": 0.01},
             "realizations": {"weights": [1.0, 2.0, 3.0]},
             "objectives": objectives,
-            "function_estimator": [{"method": estimator}],
+            "realization_aggregator": [{"method": aggregator}],
         },
         np.array([0.5, 0.5]),
         _spread_evaluator,
@@ -439,19 +439,19 @@ def _run(objectives: dict[str, Any], estimator: str) -> list[Results]:
 
 
 def _run_and_collect(
-    objectives: dict[str, Any], estimator: str
+    objectives: dict[str, Any], aggregator: str
 ) -> list[FunctionResults]:
     return [
         item
-        for item in _run(objectives, estimator)
+        for item in _run(objectives, aggregator)
         if isinstance(item, FunctionResults)
     ]
 
 
 def _first_target_gradient(
-    objectives: dict[str, Any], estimator: str
+    objectives: dict[str, Any], aggregator: str
 ) -> NDArray[np.float64]:
-    for item in _run(objectives, estimator):
+    for item in _run(objectives, aggregator):
         if isinstance(item, GradientResults) and item.target_gradient is not None:
             return item.target_gradient
     msg = "the run produced no gradients"
@@ -466,22 +466,22 @@ def _spread_evaluator(
     return float(context.realization + 1) * (1.0 + float(variables.sum()))
 
 
-@pytest.mark.parametrize("estimator", ["mean", "stddev"])
+@pytest.mark.parametrize("aggregator", ["mean", "stddev"])
 @pytest.mark.parametrize("maximize", [False, True])
 def test_the_reported_aggregate_matches_the_reported_values(
-    estimator: str, *, maximize: bool
+    aggregator: str, *, maximize: bool
 ) -> None:
     results = _run_and_collect(
-        {"weights": [1.0], "scales": [4.0], "maximize": maximize}, estimator
+        {"weights": [1.0], "scales": [4.0], "maximize": maximize}, aggregator
     )
     assert results
 
     context = _context(
         realizations={"weights": [1.0, 2.0, 3.0]},
         objectives={"weights": [1.0]},
-        function_estimator=[{"method": estimator}],
+        realization_aggregator=[{"method": aggregator}],
     )
-    aggregate = context.function_estimator[0]
+    aggregate = context.realization_aggregator[0]
     aggregate.init(pool_realizations=context.gradient.pool_realizations)
 
     for item in results:
@@ -493,10 +493,10 @@ def test_the_reported_aggregate_matches_the_reported_values(
         )
 
 
-@pytest.mark.parametrize("estimator", ["mean", "stddev"])
-def test_maximizing_negates_what_the_optimizer_minimizes(estimator: str) -> None:
-    minimized = _run_and_collect({"weights": [1.0]}, estimator)
-    maximized = _run_and_collect({"weights": [1.0], "maximize": True}, estimator)
+@pytest.mark.parametrize("aggregator", ["mean", "stddev"])
+def test_maximizing_negates_what_the_optimizer_minimizes(aggregator: str) -> None:
+    minimized = _run_and_collect({"weights": [1.0]}, aggregator)
+    maximized = _run_and_collect({"weights": [1.0], "maximize": True}, aggregator)
     assert minimized
     assert maximized
     for low, high in zip(minimized, maximized, strict=True):
@@ -512,31 +512,31 @@ def test_maximizing_negates_what_the_optimizer_minimizes(estimator: str) -> None
         assert low.target_objective > 0.0
 
 
-@pytest.mark.parametrize("estimator", ["mean", "stddev"])
-def test_maximizing_negates_the_gradient_the_optimizer_follows(estimator: str) -> None:
-    minimized = _first_target_gradient({"weights": [1.0]}, estimator)
-    maximized = _first_target_gradient({"weights": [1.0], "maximize": True}, estimator)
+@pytest.mark.parametrize("aggregator", ["mean", "stddev"])
+def test_maximizing_negates_the_gradient_the_optimizer_follows(aggregator: str) -> None:
+    minimized = _first_target_gradient({"weights": [1.0]}, aggregator)
+    maximized = _first_target_gradient({"weights": [1.0], "maximize": True}, aggregator)
     # `target_gradient` is the gradient the optimizer descends, so the flip
     # shows there.
     assert np.any(np.abs(minimized) > 0.0)
     assert np.allclose(maximized, -minimized)
 
 
-@pytest.mark.parametrize("estimator", ["mean", "stddev"])
-def test_an_objective_offset_leaves_the_gradient_alone(estimator: str) -> None:
-    without = _first_target_gradient({"weights": [1.0]}, estimator)
+@pytest.mark.parametrize("aggregator", ["mean", "stddev"])
+def test_an_objective_offset_leaves_the_gradient_alone(aggregator: str) -> None:
+    without = _first_target_gradient({"weights": [1.0]}, aggregator)
     with_offset = _first_target_gradient(
-        {"weights": [1.0], "offsets": [100.0]}, estimator
+        {"weights": [1.0], "offsets": [100.0]}, aggregator
     )
     # An offset is a constant, and a constant has no derivative.
     assert np.any(np.abs(without) > 0.0)
     assert np.allclose(with_offset, without)
 
 
-@pytest.mark.parametrize("estimator", ["mean", "stddev"])
-def test_an_objective_offset_is_undone_before_it_is_reported(estimator: str) -> None:
-    without = _run_and_collect({"weights": [1.0]}, estimator)
-    with_offset = _run_and_collect({"weights": [1.0], "offsets": [100.0]}, estimator)
+@pytest.mark.parametrize("aggregator", ["mean", "stddev"])
+def test_an_objective_offset_is_undone_before_it_is_reported(aggregator: str) -> None:
+    without = _run_and_collect({"weights": [1.0]}, aggregator)
+    with_offset = _run_and_collect({"weights": [1.0], "offsets": [100.0]}, aggregator)
     assert without
     for plain, offset in zip(without, with_offset, strict=True):
         assert plain.functions is not None

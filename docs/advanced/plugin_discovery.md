@@ -21,7 +21,7 @@ get_plugin_name("sampler", "scipy/default")   # "scipy"
 ```
 
 The area is one of `"backend"`, `"sampler"`, `"realization_filter"` or
-`"function_estimator"`.
+`"realization_aggregator"`.
 
 [`validate_backend_options`][ropt.utils.validate_backend_options] checks
 whether a set of backend-specific options is valid for a given method, raising

@@ -323,7 +323,7 @@ def test_batch_with_a_failed_estimate_is_reported(
     failing_rows: Literal["all", "perturbed"],
     expected: list[tuple[str, bool]],
 ) -> None:
-    # With one of the two realizations failing, the stddev estimator has too
+    # With one of the two realizations failing, the stddev aggregator has too
     # few realizations to produce a value, which stops the run.
     def _function(
         variables: NDArray[np.float64], context: EvaluationFunctionContext
@@ -337,8 +337,8 @@ def test_batch_with_a_failed_estimate_is_reported(
     result = optimize(
         {
             "variables": {"variable_count": 2, "perturbation_magnitudes": 0.01},
-            "objectives": {"weights": [1.0], "function_estimators": [0]},
-            "function_estimator": [{"method": "stddev"}],
+            "objectives": {"weights": [1.0], "realization_aggregators": [0]},
+            "realization_aggregator": [{"method": "stddev"}],
             "realizations": {"weights": [1.0, 1.0], "realization_min_success": 1},
             "gradient": {"number_of_perturbations": 2},
             "optimizer": {"evaluation_policy": evaluation_policy},

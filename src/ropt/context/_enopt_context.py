@@ -17,12 +17,12 @@ from pydantic import (
 from ropt._scaling import scale
 from ropt._utils import immutable_array, update_fields
 from ropt.config import (
-    FunctionEstimatorConfig,
     GradientConfig,
     LinearConstraintsConfig,
     NonlinearConstraintsConfig,
     ObjectiveFunctionsConfig,
     OptimizerConfig,
+    RealizationAggregatorConfig,
     RealizationsConfig,
     SamplerConfig,
     VariablesConfig,
@@ -32,7 +32,7 @@ from ropt.plugins import get_plugin
 
 from ._validated_types import (  # ruff: ignore[typing-only-first-party-import]
     BackendInstance,
-    FunctionEstimatorInstances,
+    RealizationAggregatorInstances,
     RealizationFilterInstances,
     SamplerInstances,
 )
@@ -78,7 +78,7 @@ class EnOptContext(BaseModel):
         backend:                         Backend plugin instance that runs the optimization algorithm.
         gradient:                        Gradient estimation settings.
         realization_filter:              Realization filter instances, selected by index.
-        function_estimator:              Function estimator instances, selected by index.
+        realization_aggregator:          Realization aggregator instances, selected by index.
         sampler:                         Sampler instances, selected by index.
         names:                           Optional mapping of axis names to label sequences.
     """
@@ -92,7 +92,7 @@ class EnOptContext(BaseModel):
     backend: BackendInstance = {}  # type: ignore[assignment]
     gradient: GradientConfig = GradientConfig.model_validate({})
     realization_filter: RealizationFilterInstances = ()
-    function_estimator: FunctionEstimatorInstances = ()
+    realization_aggregator: RealizationAggregatorInstances = ()
     sampler: SamplerInstances = ()
     names: dict[str, tuple[str | int, ...]] = {}
 
@@ -209,12 +209,15 @@ class EnOptContext(BaseModel):
     @model_validator(mode="after")
     def _defaults(self) -> Self:
         updates: dict[str, Any] = {}
-        if not self.function_estimator:
-            function_estimator_config = FunctionEstimatorConfig.model_validate({})
-            updates["function_estimator"] = (
+        if not self.realization_aggregator:
+            realization_aggregator_config = RealizationAggregatorConfig.model_validate(
+                {}
+            )
+            updates["realization_aggregator"] = (
                 get_plugin(
-                    "function_estimator", method=function_estimator_config.method
-                )(function_estimator_config),
+                    "realization_aggregator",
+                    method=realization_aggregator_config.method,
+                )(realization_aggregator_config),
             )
         if not self.sampler:
             sampler_config = SamplerConfig.model_validate({})
@@ -235,7 +238,7 @@ class EnOptContext(BaseModel):
                 self.objectives,
                 (
                     ("realization_filters", "realization_filter"),
-                    ("function_estimators", "function_estimator"),
+                    ("realization_aggregators", "realization_aggregator"),
                 ),
             ),
         ]
@@ -246,7 +249,7 @@ class EnOptContext(BaseModel):
                     self.nonlinear_constraints,
                     (
                         ("realization_filters", "realization_filter"),
-                        ("function_estimators", "function_estimator"),
+                        ("realization_aggregators", "realization_aggregator"),
                     ),
                 )
             )

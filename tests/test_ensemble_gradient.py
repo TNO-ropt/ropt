@@ -88,7 +88,7 @@ def test_gradient_estimation_skips_unweighted_and_failed_realizations() -> None:
 
 
 @pytest.mark.parametrize(
-    ("estimator", "pool_realizations"),
+    ("aggregator", "pool_realizations"),
     [("mean", False), ("stddev", False), ("mean", True)],
 )
 @pytest.mark.parametrize(
@@ -101,7 +101,7 @@ def test_gradient_estimation_skips_unweighted_and_failed_realizations() -> None:
     ],
 )
 def test_gradient_estimation_preserves_infinite_evaluations(
-    estimator: str,
+    aggregator: str,
     infinite_rows: str,
     infinite_value: float,
     *,
@@ -113,7 +113,7 @@ def test_gradient_estimation_preserves_infinite_evaluations(
             "objectives": {"weights": [0.5, 0.5]},
             "nonlinear_constraints": {"lower_bounds": [-10.0], "upper_bounds": [10.0]},
             "realizations": {"weights": [1.0, 1.0]},
-            "function_estimator": [{"method": estimator}],
+            "realization_aggregator": [{"method": aggregator}],
             "gradient": {
                 "number_of_perturbations": 2,
                 "pool_realizations": pool_realizations,

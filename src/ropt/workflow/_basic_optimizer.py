@@ -44,9 +44,12 @@ class BasicOptimizer:
     1. validates `config` into an [`EnOptContext`][ropt.context.EnOptContext],
        first moving a legacy `gradient.evaluation_policy` key to the
        `optimizer` section, renaming a legacy `gradient.merge_realizations`
-       key to `pool_realizations`, and renaming the legacy top-level
-       `realization_filters`, `function_estimators` and `samplers` keys to
-       their singular form;
+       key to `pool_realizations`, renaming the legacy top-level
+       `realization_filters` and `samplers` keys to their singular form,
+       and renaming the legacy `function_estimators` keys to
+       `realization_aggregator` at the top level and to
+       `realization_aggregators` in the `objectives` and
+       `nonlinear_constraints` sections;
     2. wraps the
        [`EvaluationBatchCallback`][ropt.workflow.EvaluationBatchCallback] to
        adapt the internal batches and check its return type;

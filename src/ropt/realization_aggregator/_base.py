@@ -1,4 +1,4 @@
-"""Abstract base class for function estimator implementations."""
+"""Abstract base class for realization aggregator implementations."""
 
 from __future__ import annotations
 
@@ -9,19 +9,19 @@ if TYPE_CHECKING:
     import numpy as np
     from numpy.typing import NDArray
 
-    from ropt.config import FunctionEstimatorConfig
+    from ropt.config import RealizationAggregatorConfig
     from ropt.plugins import MethodSpec
 
 
-class FunctionEstimator(ABC):
-    """Abstract base class for function estimator implementations.
+class RealizationAggregator(ABC):
+    """Abstract base class for realization aggregator implementations.
 
-    See [Function Estimators](../optimizer_setup/function_estimators.md) for examples
+    See [Realization Aggregators](../optimizer_setup/realization_aggregators.md) for examples
     and further guidance.
     """
 
     methods: ClassVar[MethodSpec]
-    """The estimator methods this class provides.
+    """The aggregator methods this class provides.
 
     Either a set of names, which the registry matches case-insensitively, or a
     predicate for classes that cannot enumerate them. Include `"default"` in the
@@ -29,14 +29,14 @@ class FunctionEstimator(ABC):
     """
 
     @abstractmethod
-    def __init__(self, estimator_config: FunctionEstimatorConfig) -> None:
-        """Create a new function estimator instance.
+    def __init__(self, aggregator_config: RealizationAggregatorConfig) -> None:
+        """Create a new realization aggregator instance.
 
         Store the configuration; keep initialization lightweight.
         Setup that depends on the optimization belongs in `init`.
 
         Args:
-            estimator_config: The estimator configuration.
+            aggregator_config: The aggregator configuration.
         """
 
     @abstractmethod
@@ -81,8 +81,8 @@ class FunctionEstimator(ABC):
         When `pool_realizations` is `False` (default), `gradient` has shape
         `(n_realizations, n_variables)` and must be combined using `weights`.
         When `True`, a single pooled gradient of shape `(n_variables,)` is
-        passed instead — suitable only for estimators that aggregate by a
-        simple weighted combination (for example the mean). Estimators that need each
+        passed instead — suitable only for aggregators that compute a
+        simple weighted combination (for example the mean). Aggregators that need each
         realization's own gradient (for example standard deviation, via the chain
         rule) are incompatible with pooling and should raise `ValueError` from
         `init`.

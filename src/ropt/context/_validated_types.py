@@ -8,12 +8,12 @@ from pydantic import BeforeValidator, PlainValidator
 from ropt.backend import Backend
 from ropt.config import (
     BackendConfig,
-    FunctionEstimatorConfig,
+    RealizationAggregatorConfig,
     RealizationFilterConfig,
     SamplerConfig,
 )
-from ropt.function_estimator import FunctionEstimator
 from ropt.plugins import PluginType, get_plugin
+from ropt.realization_aggregator import RealizationAggregator
 from ropt.realization_filter import RealizationFilter
 from ropt.sampler import Sampler
 
@@ -101,17 +101,17 @@ RealizationFilterInstances = Annotated[
 ]
 """Validate one realization filter or a sequence of realization filters."""
 
-FunctionEstimatorInstance = Annotated[
-    FunctionEstimator,
+RealizationAggregatorInstance = Annotated[
+    RealizationAggregator,
     PlainValidator(
         _make_validator(
-            "function_estimator", FunctionEstimatorConfig, FunctionEstimator
+            "realization_aggregator", RealizationAggregatorConfig, RealizationAggregator
         )
     ),
 ]
-"""Validate that the value is an instance of a FunctionEstimator."""
+"""Validate that the value is an instance of a RealizationAggregator."""
 
-FunctionEstimatorInstances = Annotated[
-    tuple[FunctionEstimatorInstance, ...], BeforeValidator(_convert_to_tuple)
+RealizationAggregatorInstances = Annotated[
+    tuple[RealizationAggregatorInstance, ...], BeforeValidator(_convert_to_tuple)
 ]
-"""Validate one function estimator or a sequence of function estimators."""
+"""Validate one realization aggregator or a sequence of realization aggregators."""
