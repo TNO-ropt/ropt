@@ -48,7 +48,7 @@ CONFIG = {
     "optimizer": {
         "evaluation_policy": "auto",    # "speculative" | "separate" | "auto"
     },
-    "samplers": [{"method": "scipy/default"}, {"method": "scipy/sobol"}],
+    "sampler": [{"method": "scipy/default"}, {"method": "scipy/sobol"}],
 }
 ```
 

@@ -43,7 +43,9 @@ class BasicOptimizer:
 
     1. validates `config` into an [`EnOptContext`][ropt.context.EnOptContext],
        first moving a legacy `gradient.evaluation_policy` key to the
-       `optimizer` section;
+       `optimizer` section, and renaming the legacy top-level
+       `realization_filters`, `function_estimators` and `samplers` keys to
+       their singular form;
     2. wraps the
        [`EvaluationBatchCallback`][ropt.workflow.EvaluationBatchCallback] to
        adapt the internal batches and check its return type;

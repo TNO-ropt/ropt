@@ -145,7 +145,7 @@ def main() -> None:
             "gradient": {
                 "number_of_perturbations": DIM,
             },
-            "samplers": [
+            "sampler": [
                 {"method": f"custom/{method}", "shared": shared},
             ],
         }

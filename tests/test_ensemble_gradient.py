@@ -113,7 +113,7 @@ def test_gradient_estimation_preserves_infinite_evaluations(
             "objectives": {"weights": [0.5, 0.5]},
             "nonlinear_constraints": {"lower_bounds": [-10.0], "upper_bounds": [10.0]},
             "realizations": {"weights": [1.0, 1.0]},
-            "function_estimators": [{"method": estimator}],
+            "function_estimator": [{"method": estimator}],
             "gradient": {
                 "number_of_perturbations": 2,
                 "merge_realizations": merge_realizations,

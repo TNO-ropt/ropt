@@ -72,3 +72,69 @@ def test_basic_optimizer_rejects_old_and_new_evaluation_policy() -> None:
         match=r"Use optimizer\.evaluation_policy instead of gradient\.evaluation_policy",
     ):
         BasicOptimizer(config, _evaluator)
+
+
+def _legacy_components() -> dict[str, Any]:
+    return {
+        "realizations": {"weights": [1.0, 1.0, 1.0]},
+        "objectives": {
+            "weights": [1.0, 1.0],
+            "realization_filters": [0, None],
+            "function_estimators": [0, 1],
+        },
+        "realization_filters": [
+            {"method": "cvar-objective", "options": {"sort": [0], "percentile": 0.5}}
+        ],
+        "function_estimators": [{"method": "mean"}, {"method": "stddev"}],
+        "samplers": [{"method": "scipy/uniform"}],
+    }
+
+
+def test_legacy_config_translation_renames_only_top_level_component_keys() -> None:
+    config = _config(**_legacy_components())
+    config["variables"]["samplers"] = [0, 0]
+    translated = translate_legacy_config(config)
+    for key in ("realization_filter", "function_estimator", "sampler"):
+        assert translated[key] == config[f"{key}s"]
+        assert f"{key}s" not in translated
+        assert key not in config
+    assert translated["objectives"] == _legacy_components()["objectives"]
+    assert translated["variables"]["samplers"] == [0, 0]
+
+
+def _run(config: dict[str, Any]) -> NDArray[np.float64]:
+    def _evaluator(
+        variables: NDArray[np.float64], context: EvaluationBatchContext
+    ) -> EvaluationBatchResult:
+        offsets = context.realizations[:, np.newaxis].astype(np.float64)
+        squares = np.sum(variables**2, axis=1, keepdims=True)
+        return EvaluationBatchResult(
+            objectives=np.hstack((squares + offsets, squares - offsets)),
+            constraints=None,
+        )
+
+    optimizer = BasicOptimizer(config, _evaluator)
+    optimizer.run(np.ones(2))
+    results = optimizer.results
+    assert results is not None
+    assert results.target_objective is not None
+    return np.append(results.variables, results.target_objective)
+
+
+def test_basic_optimizer_accepts_legacy_component_keys() -> None:
+    legacy = _config(optimizer={"max_functions": 3}, **_legacy_components())
+    canonical = translate_legacy_config(legacy)
+    default = _config(
+        optimizer={"max_functions": 3},
+        realizations={"weights": [1.0, 1.0, 1.0]},
+        objectives={"weights": [1.0, 1.0]},
+    )
+    assert np.array_equal(_run(legacy), _run(canonical))
+    assert not np.allclose(_run(legacy), _run(default))
+
+
+@pytest.mark.parametrize("key", ["realization_filter", "function_estimator", "sampler"])
+def test_basic_optimizer_rejects_old_and_new_component_keys(key: str) -> None:
+    config = _config(**{key: [], f"{key}s": []})
+    with pytest.raises(ValidationError, match=f"Use {key} instead of {key}s"):
+        BasicOptimizer(config, _evaluator)

@@ -29,7 +29,7 @@ CONFIG = {
         "weights": [1.0],
         "function_estimators": [0],   # objective uses estimator 0
     },
-    "function_estimators": [
+    "function_estimator": [
         {"method": "default/mean"},   # index 0
     ],
 }
@@ -41,7 +41,7 @@ receives the per-realization function and gradient arrays together with the
 current weights, and returns a single aggregated value. See [Sharing optimizer
 components by key](configuration.md#sharing-optimizer-components-by-key) for the
 indexing pattern, and
-[`function_estimators`](configuration_sections.md#function-estimators)
+[`function_estimator`](configuration_sections.md#function-estimator)
 for the fields of an estimator configuration.
 
 ## Standard-deviation estimator
@@ -49,7 +49,7 @@ for the fields of an estimator configuration.
 To optimize for low variability instead of low mean, use `stddev`:
 
 ```python
-"function_estimators": [
+"function_estimator": [
     {"method": "default/stddev"},
 ],
 "objectives": {"weights": [1.0], "function_estimators": [0]},
@@ -76,7 +76,7 @@ whose docstring documents the methods to implement, including how
 `merge_realizations` changes what `calculate_gradient` receives. Registering
 an estimator with the plugin system is only required when it should be
 selectable via [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig];
-otherwise, an instance can be passed directly in the `function_estimators`
+otherwise, an instance can be passed directly in the `function_estimator`
 section of the configuration.
 For unmerged gradients, `calculate_gradient` receives an array with shape
 `(n_realizations, n_variables)`; with merged realizations, it receives

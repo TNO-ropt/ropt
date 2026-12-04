@@ -14,8 +14,8 @@ top-level key becomes an instance of that section's configuration class:
 [`ObjectiveFunctionsConfig`][ropt.config.ObjectiveFunctionsConfig], and so on.
 Only `variables` is required; every other section has defaults.
 
-Three keys are different in kind. `samplers`, `realization_filters` and
-`function_estimators` do not hold settings but **components** — objects built by
+Three keys are different in kind. `sampler`, `realization_filter` and
+`function_estimator` do not hold settings but **components** — objects built by
 the plugin system, which the sections that use them refer to by key.
 
 Most of the rules below follow from this one step. Because the dictionary is
@@ -36,9 +36,9 @@ CONFIG = {
     "optimizer": {...},                        # optional
     "backend": {...},                          # optional
     "gradient": {...},                         # optional
-    "realization_filters": [...],              # optional, tuple
-    "function_estimators": [...],              # optional, tuple
-    "samplers": [...],                         # optional, tuple
+    "realization_filter": [...],               # optional, tuple
+    "function_estimator": [...],               # optional, tuple
+    "sampler": [...],                          # optional, tuple
     "names": {...},                            # optional, for labelled output
 }
 ```
@@ -86,9 +86,9 @@ kind:
 
 | Field                              | Component type                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `realization_filters`              | [`RealizationFilter`][ropt.realization_filter.RealizationFilter]                |
-| `function_estimators`              | [`FunctionEstimator`][ropt.function_estimator.FunctionEstimator]                |
-| `samplers`                         | [`Sampler`][ropt.sampler.Sampler]                                               |
+| `realization_filter`               | [`RealizationFilter`][ropt.realization_filter.RealizationFilter]                |
+| `function_estimator`               | [`FunctionEstimator`][ropt.function_estimator.FunctionEstimator]                |
+| `sampler`                          | [`Sampler`][ropt.sampler.Sampler]                                               |
 
 You usually specify each component with a small config dict; see
 [Providing optimizer components](#providing-optimizer-components) below.
@@ -100,7 +100,7 @@ so a list entry is reached by the integer that used to index it. For example,
 selects a sampler for each variable:
 
 ```python
-"samplers": [
+"sampler": [
     {"method": "scipy/default"},   # index 0
     {"method": "scipy/sobol"},     # index 1
 ],
@@ -114,7 +114,7 @@ The same thing written with names:
 
 ```python
 {
-    "samplers": {"coarse": {...}, "fine": {...}},
+    "sampler": {"coarse": {...}, "fine": {...}},
     "variables": {
         "samplers": ["coarse", "coarse", "fine", "fine"],
     },
@@ -147,7 +147,7 @@ the required object:
    the plugin system:
 
     ```python
-    "samplers": [
+    "sampler": [
         {"method": "scipy/default"},   # index 0  -> SciPySampler
         {"method": "scipy/sobol"},     # index 1  -> SciPySampler
     ],
@@ -168,8 +168,8 @@ the required object:
    the Python object yourself and want to provide it directly, without
    registering it as a plugin.
 
-The same pattern applies to `backend`, `function_estimators`, and
-`realization_filters`. You can mix these forms
+The same pattern applies to `backend`, `function_estimator`, and
+`realization_filter`. You can mix these forms
 freely — for example, a hand-built `Sampler` instance alongside a dict-configured
 one in the same tuple. The dict and config-object forms resolve the `method`
 through the plugin system, so the plugin must be registered; providing an object

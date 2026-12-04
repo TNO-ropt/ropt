@@ -138,7 +138,7 @@ def main() -> None:
         # or the nonlinear constraints that use them. Passing the instance
         # itself, `GeometricMean(FunctionEstimatorConfig(method="geometric"))`,
         # works too and needs no registration.
-        "function_estimators": [
+        "function_estimator": [
             {"method": "custom/geometric"},
         ],
         "objectives": {

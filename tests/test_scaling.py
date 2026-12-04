@@ -425,7 +425,7 @@ def _run(objectives: dict[str, Any], estimator: str) -> list[Results]:
             "variables": {"variable_count": 2, "perturbation_magnitudes": 0.01},
             "realizations": {"weights": [1.0, 2.0, 3.0]},
             "objectives": objectives,
-            "function_estimators": [{"method": estimator}],
+            "function_estimator": [{"method": estimator}],
         },
         np.array([0.5, 0.5]),
         _spread_evaluator,
@@ -479,9 +479,9 @@ def test_the_reported_aggregate_matches_the_reported_values(
     context = _context(
         realizations={"weights": [1.0, 2.0, 3.0]},
         objectives={"weights": [1.0]},
-        function_estimators=[{"method": estimator}],
+        function_estimator=[{"method": estimator}],
     )
-    aggregate = context.function_estimators[0]
+    aggregate = context.function_estimator[0]
     aggregate.init(merge_realizations=context.gradient.merge_realizations)
 
     for item in results:

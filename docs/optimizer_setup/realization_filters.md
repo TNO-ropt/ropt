@@ -25,7 +25,7 @@ CONFIG = {
         "weights": [1.0],
         "realization_filters": [0],   # objective uses filter 0
     },
-    "realization_filters": [
+    "realization_filter": [
         {
             "method": "default/cvar-objective",
             "options": {"sort": [0], "percentile": 0.3},
@@ -42,7 +42,7 @@ evaluation a filter returns per-realization weights that replace
 filters. An evaluation in which every realization failed is not filtered, and
 gives the same result as without a filter. See [Sharing optimizer components by
 key](configuration.md#sharing-optimizer-components-by-key) for the indexing
-pattern, and [`realization_filters`](configuration_sections.md#realization-filters)
+pattern, and [`realization_filter`](configuration_sections.md#realization-filter)
 for the fields of a filter configuration.
 
 See [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions]
@@ -64,7 +64,7 @@ whose abstract methods define what a filter must provide. A filter defined where
 an entry point cannot reach it — in a script or a notebook — is added with
 [`register_plugin`][ropt.plugins.register_plugin], after which it is
 selected by its `"plugin/method"` string exactly like an installed one. An
-instance can also be passed directly in the `realization_filters` section of
+instance can also be passed directly in the `realization_filter` section of
 the configuration, which needs no registration.
 
 The filter receives the configured realization weights as the keyword argument

@@ -66,7 +66,7 @@ shown separately.
             "perturbation_min_success": None,                 # default: equal to number_of_perturbations
             "merge_realizations": False,                      # default: estimate and average gradients
         },
-        "samplers": [
+        "sampler": [
             {
                 "method": "scipy/default",                    # default: standard normal N(0,1)
                 "options": {},
@@ -74,13 +74,13 @@ shown separately.
                                                              #          set of perturbations
             },
         ],
-        "function_estimators": [
+        "function_estimator": [
             {
                 "method": "default/default",                  # default: weighted average
                 "options": {},
             },
         ],
-        "realization_filters": [],                            # default: none configured
+        "realization_filter": [],                             # default: none configured
         "names": {},                                          # default: none configured
     }
     ```
@@ -115,8 +115,8 @@ shown separately.
         "function_estimators": "0",               # default: use first estimator
     }
 
-    # realization_filters entries (method is required):
-    "realization_filters": [
+    # realization_filter entries (method is required):
+    "realization_filter": [
         {
             "method": ...,                        # required: str ("plugin/method")
             "options": {},
@@ -134,9 +134,9 @@ separately installed plugins have their own method lists.
 | Section | `method` values | Options and capabilities | Usage |
 | --- | --- | --- | --- |
 | `backend` | `scipy/default`, `scipy/nelder-mead`, `scipy/powell`, `scipy/cg`, `scipy/bfgs`, `scipy/newton-cg`, `scipy/l-bfgs-b`, `scipy/tnc`, `scipy/cobyla`, `scipy/cobyqa`, `scipy/slsqp`, `scipy/trust-constr`, `scipy/differential_evolution` | [`SciPyBackend`][ropt.backend.scipy.SciPyBackend] | [Choosing an Optimizer](optimizer.md) |
-| `samplers` | `scipy/default`, `scipy/norm`, `scipy/truncnorm`, `scipy/uniform`, `scipy/sobol`, `scipy/halton`, `scipy/lhs` | [`SciPySampler`][ropt.sampler.scipy.SciPySampler] | [Selecting a sampler](samplers.md#selecting-a-sampler) |
-| `function_estimators` | `default/default`, `default/mean`, `default/stddev` | [`DefaultFunctionEstimator`][ropt.function_estimator.default.DefaultFunctionEstimator] | [Selecting an estimator](function_estimators.md#selecting-an-estimator) |
-| `realization_filters` | `default/cvar-objective`, `default/cvar-constraint` | [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions], [`CVaRConstraintOptions`][ropt.realization_filter.default.CVaRConstraintOptions] | [Selecting a filter](realization_filters.md#selecting-a-filter) |
+| `sampler` | `scipy/default`, `scipy/norm`, `scipy/truncnorm`, `scipy/uniform`, `scipy/sobol`, `scipy/halton`, `scipy/lhs` | [`SciPySampler`][ropt.sampler.scipy.SciPySampler] | [Selecting a sampler](samplers.md#selecting-a-sampler) |
+| `function_estimator` | `default/default`, `default/mean`, `default/stddev` | [`DefaultFunctionEstimator`][ropt.function_estimator.default.DefaultFunctionEstimator] | [Selecting an estimator](function_estimators.md#selecting-an-estimator) |
+| `realization_filter` | `default/cvar-objective`, `default/cvar-constraint` | [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions], [`CVaRConstraintOptions`][ropt.realization_filter.default.CVaRConstraintOptions] | [Selecting a filter](realization_filters.md#selecting-a-filter) |
 
 For backends, `scipy/default` selects `scipy/slsqp`; for samplers, it selects
 `scipy/norm`. The estimator `default/default` selects `default/mean`.
@@ -403,7 +403,7 @@ The `gradient` section has three fields:
 See [Stochastic Gradients](gradients.md) for how these settings affect the
 estimates and evaluation work.
 
-## `function_estimators` { #function-estimators }
+## `function_estimator` { #function-estimator }
 
 Validated into
 [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig].
@@ -421,7 +421,7 @@ Fields:
 See [Function Estimators](function_estimators.md) for the available methods
 and how to select one.
 
-## `realization_filters` { #realization-filters }
+## `realization_filter` { #realization-filter }
 
 Validated into
 [`RealizationFilterConfig`][ropt.config.RealizationFilterConfig].
@@ -439,7 +439,7 @@ Fields:
 See [Realization Filters](realization_filters.md) for available filters and
 how to select one.
 
-## `samplers` { #samplers }
+## `sampler` { #sampler }
 
 Validated into [`SamplerConfig`][ropt.config.SamplerConfig].
 

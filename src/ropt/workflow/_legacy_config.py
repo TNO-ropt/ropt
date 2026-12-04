@@ -12,7 +12,26 @@ from pydantic_core import InitErrorDetails, PydanticCustomError
 def translate_legacy_config(config: Mapping[str, Any]) -> dict[str, Any]:
     translated = dict(config)
     _move_evaluation_policy(translated)
+    # Only the top-level keys were renamed; the index fields in the sections
+    # keep their plural names.
+    for old, new in _RENAMED_KEYS:
+        _rename_key(translated, old, new)
     return translated
+
+
+_RENAMED_KEYS = (
+    ("realization_filters", "realization_filter"),
+    ("function_estimators", "function_estimator"),
+    ("samplers", "sampler"),
+)
+
+
+def _rename_key(config: dict[str, Any], old: str, new: str) -> None:
+    if old not in config:
+        return
+    if new in config:
+        _raise_conflict((old,), (new,))
+    config[new] = config.pop(old)
 
 
 def _move_evaluation_policy(config: dict[str, Any]) -> None:

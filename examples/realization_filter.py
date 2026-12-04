@@ -112,7 +112,7 @@ def main() -> None:
         # the nonlinear constraints that use them. Passing the instance itself,
         # `MedianFilter(RealizationFilterConfig(method="median"))`, works too
         # and needs no registration.
-        "realization_filters": [
+        "realization_filter": [
             {"method": "custom/median"},
         ],
         "objectives": {
