@@ -58,7 +58,7 @@ To optimize for low variability instead of low mean, use `stddev`:
 Note:
 
 - At least two realizations with non-zero weight are required.
-- The `stddev` method is incompatible with `gradient.merge_realizations = True`;
+- The `stddev` method is incompatible with `gradient.pool_realizations = True`;
   per-realization gradients must be available.
 - An infinite contributing function value gives an infinite standard deviation.
   The aggregated gradient is `+inf` if a contributing function value or gradient
@@ -73,13 +73,13 @@ Note:
 Custom estimators are plugins implementing the
 [`FunctionEstimator`][ropt.function_estimator.FunctionEstimator] base class,
 whose docstring documents the methods to implement, including how
-`merge_realizations` changes what `calculate_gradient` receives. Registering
+`pool_realizations` changes what `calculate_gradient` receives. Registering
 an estimator with the plugin system is only required when it should be
 selectable via [`FunctionEstimatorConfig`][ropt.config.FunctionEstimatorConfig];
 otherwise, an instance can be passed directly in the `function_estimator`
 section of the configuration.
-For unmerged gradients, `calculate_gradient` receives an array with shape
-`(n_realizations, n_variables)`; with merged realizations, it receives
+Without pooling, `calculate_gradient` receives an array with shape
+`(n_realizations, n_variables)`; with pooled realizations, it receives
 `(n_variables,)`.
 
 The runnable script is

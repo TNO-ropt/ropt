@@ -54,11 +54,15 @@ def test_basic_optimizer_moves_legacy_evaluation_policy(
 
 
 def test_legacy_config_translation_leaves_input_unchanged() -> None:
-    config = _config(gradient={"evaluation_policy": "separate"})
+    gradient = {"evaluation_policy": "separate", "merge_realizations": True}
+    config = _config(gradient=gradient)
     translated = translate_legacy_config(config)
-    assert config["gradient"] == {"evaluation_policy": "separate"}
+    assert config["gradient"] == {
+        "evaluation_policy": "separate",
+        "merge_realizations": True,
+    }
     assert "optimizer" not in config
-    assert translated["gradient"] == {}
+    assert translated["gradient"] == {"pool_realizations": True}
     assert translated["optimizer"] == {"evaluation_policy": "separate"}
 
 
@@ -137,4 +141,25 @@ def test_basic_optimizer_accepts_legacy_component_keys() -> None:
 def test_basic_optimizer_rejects_old_and_new_component_keys(key: str) -> None:
     config = _config(**{key: [], f"{key}s": []})
     with pytest.raises(ValidationError, match=f"Use {key} instead of {key}s"):
+        BasicOptimizer(config, _evaluator)
+
+
+def test_basic_optimizer_accepts_legacy_merge_realizations() -> None:
+    sections = {
+        "optimizer": {"max_functions": 3},
+        "realizations": {"weights": [1.0, 1.0, 1.0]},
+        "objectives": {"weights": [1.0, 1.0]},
+    }
+    legacy = _run(_config(gradient={"merge_realizations": True}, **sections))
+    pooled = _run(_config(gradient={"pool_realizations": True}, **sections))
+    assert np.array_equal(legacy, pooled)
+    assert not np.allclose(legacy, _run(_config(**sections)))
+
+
+def test_basic_optimizer_rejects_old_and_new_pool_realizations() -> None:
+    config = _config(gradient={"merge_realizations": True, "pool_realizations": True})
+    with pytest.raises(
+        ValidationError,
+        match=r"Use gradient\.pool_realizations instead of gradient\.merge_realizations",
+    ):
         BasicOptimizer(config, _evaluator)

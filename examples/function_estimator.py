@@ -54,19 +54,19 @@ class GeometricMean(FunctionEstimator):
         """
 
     @override
-    def init(self, *, merge_realizations: bool) -> None:
-        """Refuse gradients that arrive already merged.
+    def init(self, *, pool_realizations: bool) -> None:
+        """Refuse gradients that arrive already pooled.
 
         Args:
-            merge_realizations: Whether the gradients arrive merged.
+            pool_realizations: Whether the gradients arrive pooled.
 
         Raises:
-            ValueError: If the gradients arrive merged.
+            ValueError: If the gradients arrive pooled.
         """
-        # Merged gradients no longer carry the per-realization values the chain
+        # Pooled gradients no longer carry the per-realization values the chain
         # rule in `calculate_gradient` divides by.
-        if merge_realizations:
-            msg = "The geometric mean does not support merged gradients."
+        if pool_realizations:
+            msg = "The geometric mean does not support pooled gradients."
             raise ValueError(msg)
 
     @override

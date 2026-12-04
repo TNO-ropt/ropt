@@ -230,16 +230,16 @@ def test_constraint_info_violation_is_nan_only_for_a_nan_value(
     assert np.array_equal(info.nonlinear_violation, [violation], equal_nan=True)
 
 
-@pytest.mark.parametrize("merge_realizations", [False, True])
+@pytest.mark.parametrize("pool_realizations", [False, True])
 def test_gradient_is_nan_when_every_realization_failed(
-    evaluator: Any, *, merge_realizations: bool
+    evaluator: Any, *, pool_realizations: bool
 ) -> None:
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 2},
             "realizations": {"weights": [1.0, 1.0], "realization_min_success": 0},
             "nonlinear_constraints": {"lower_bounds": [0.0], "upper_bounds": [1.0]},
-            "gradient": {"merge_realizations": merge_realizations},
+            "gradient": {"pool_realizations": pool_realizations},
         }
     )
     failing = evaluator([lambda _0, _1: np.nan], [lambda _0, _1: np.nan])
@@ -262,9 +262,9 @@ def _failing_when_perturbed(
     return float((context.realization + 1) * variables[0])
 
 
-@pytest.mark.parametrize("merge_realizations", [False, True])
+@pytest.mark.parametrize("pool_realizations", [False, True])
 def test_filtered_gradient_is_nan_when_its_weighted_realizations_failed(
-    evaluator: Any, *, merge_realizations: bool
+    evaluator: Any, *, pool_realizations: bool
 ) -> None:
     # The filter weights only the last realization, which fails when perturbed.
     context = EnOptContext.model_validate(
@@ -278,7 +278,7 @@ def test_filtered_gradient_is_nan_when_its_weighted_realizations_failed(
                 }
             ],
             "realizations": {"weights": [1.0, 1.0, 1.0], "realization_min_success": 1},
-            "gradient": {"merge_realizations": merge_realizations},
+            "gradient": {"pool_realizations": pool_realizations},
         }
     )
     functions = evaluator([_failing_when_perturbed, _failing_when_perturbed])

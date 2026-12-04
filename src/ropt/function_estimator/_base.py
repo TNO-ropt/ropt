@@ -40,15 +40,15 @@ class FunctionEstimator(ABC):
         """
 
     @abstractmethod
-    def init(self, *, merge_realizations: bool) -> None:
+    def init(self, *, pool_realizations: bool) -> None:
         """Finalize initialization before the optimization starts.
 
         Called once after configuration is finalized. Use for validation
-        (for example compatibility with `merge_realizations`) and precomputation.
-        `merge_realizations` is described under `calculate_gradient`.
+        (for example compatibility with `pool_realizations`) and precomputation.
+        `pool_realizations` is described under `calculate_gradient`.
 
         Args:
-            merge_realizations: Whether gradients arrive merged across realizations.
+            pool_realizations: Whether gradients arrive pooled across realizations.
         """
 
     @abstractmethod
@@ -78,13 +78,13 @@ class FunctionEstimator(ABC):
     ) -> NDArray[np.float64]:
         """Aggregate gradients across realizations.
 
-        When `merge_realizations` is `False` (default), `gradient` has shape
+        When `pool_realizations` is `False` (default), `gradient` has shape
         `(n_realizations, n_variables)` and must be combined using `weights`.
-        When `True`, a single pre-merged gradient of shape `(n_variables,)` is
+        When `True`, a single pooled gradient of shape `(n_variables,)` is
         passed instead — suitable only for estimators that aggregate by a
         simple weighted combination (for example the mean). Estimators that need each
         realization's own gradient (for example standard deviation, via the chain
-        rule) are incompatible with merging and should raise `ValueError` from
+        rule) are incompatible with pooling and should raise `ValueError` from
         `init`.
 
         Args:

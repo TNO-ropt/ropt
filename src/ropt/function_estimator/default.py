@@ -39,9 +39,9 @@ class DefaultFunctionEstimator(FunctionEstimator):
             self._method = "mean"
 
     @override
-    def init(self, *, merge_realizations: bool) -> None:
+    def init(self, *, pool_realizations: bool) -> None:
         """Record whether the gradient keeps its realizations separate."""
-        self._merge_realizations = merge_realizations
+        self._pool_realizations = pool_realizations
 
     @override
     def calculate_function(
@@ -56,11 +56,11 @@ class DefaultFunctionEstimator(FunctionEstimator):
 
         Raises:
             ValueError: If the configured method is not supported, or `stddev`
-                        is combined with merged realizations.
+                        is combined with pooled realizations.
         """
-        if self._method == "stddev" and self._merge_realizations:
+        if self._method == "stddev" and self._pool_realizations:
             msg = (
-                "The stddev estimator does not support merging "
+                "The stddev estimator does not support pooling "
                 "realizations in the gradient."
             )
             raise ValueError(msg)
@@ -86,11 +86,11 @@ class DefaultFunctionEstimator(FunctionEstimator):
 
         Raises:
             ValueError: If the configured method is not supported, or `stddev`
-                        is combined with merged realizations.
+                        is combined with pooled realizations.
         """
-        if self._method == "stddev" and self._merge_realizations:
+        if self._method == "stddev" and self._pool_realizations:
             msg = (
-                "The stddev estimator does not support merging "
+                "The stddev estimator does not support pooling "
                 "realizations in the gradient."
             )
             raise ValueError(msg)
@@ -100,7 +100,7 @@ class DefaultFunctionEstimator(FunctionEstimator):
                 functions,
                 gradient,
                 weights,
-                merge_realizations=self._merge_realizations,
+                pool_realizations=self._pool_realizations,
             )
         if estimator_method == "stddev":
             return _calculate_gradient_stddev(functions, gradient, weights)
@@ -120,9 +120,9 @@ class DefaultFunctionEstimator(FunctionEstimator):
         gradient: NDArray[np.float64],
         weights: NDArray[np.float64],
         *,
-        merge_realizations: bool = False,
+        pool_realizations: bool = False,
     ) -> NDArray[np.float64]:
-        if merge_realizations:
+        if pool_realizations:
             return gradient
         # Preserve the reduction order with realization-first input.
         return np.dot(gradient.T, weights)  # type: ignore[no-any-return]

@@ -124,10 +124,10 @@ methods do not use these settings. The main choices are:
   the bounds, and how perturbed values outside the bounds are corrected.
 - **Number of perturbations:** more perturbations can improve the estimate but
   require more evaluations.
-- **Per-realization or merged estimates:** by default, a gradient is estimated
+- **Per-realization or pooled estimates:** by default, a gradient is estimated
   for each realization and the results are combined. With
-  `merge_realizations`, all realizations contribute to a single estimate, which
-  needs fewer perturbations.
+  `pool_realizations`, the perturbations of all realizations are pooled into a
+  single estimate, which needs fewer perturbations.
 - **Samplers:** how perturbations are drawn, and whether all realizations use
   the same perturbed values.
 - **Seed:** the same seed reproduces the same perturbations.

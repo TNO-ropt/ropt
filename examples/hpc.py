@@ -43,7 +43,7 @@ CONFIG: dict[str, Any] = {
     },
     "gradient": {
         "number_of_perturbations": 1,
-        "merge_realizations": True,
+        "pool_realizations": True,
     },
     "optimizer": {
         "max_batches": 8,

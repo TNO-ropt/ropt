@@ -586,7 +586,7 @@ class EnsembleEvaluator:
                 objective_weights, constraint_weights, failed_realizations
             )
             realization_gradients = self._gradient.estimate(data, weights)
-            if not self._gradient.merges_realizations:
+            if not self._gradient.pools_realizations:
                 scaled_estimates = self._convert_gradient_values(
                     realization_gradients,
                     mask,
@@ -681,11 +681,11 @@ class EnsembleEvaluator:
             data.functions[:, objectives],
             (
                 realization_gradients[objectives]
-                if self._gradient.merges_realizations
+                if self._gradient.pools_realizations
                 else realization_gradients[:, objectives, :]
             ),
             weights[:, objectives],
-            merge_realizations=self._gradient.merges_realizations,
+            pool_realizations=self._gradient.pools_realizations,
         )
         if self._context.nonlinear_constraints is not None:
             constraints = slice(objectives.stop, None)
@@ -695,11 +695,11 @@ class EnsembleEvaluator:
                 data.functions[:, constraints],
                 (
                     realization_gradients[constraints]
-                    if self._gradient.merges_realizations
+                    if self._gradient.pools_realizations
                     else realization_gradients[:, constraints, :]
                 ),
                 weights[:, constraints],
-                merge_realizations=self._gradient.merges_realizations,
+                pool_realizations=self._gradient.pools_realizations,
             )
         return gradients
 
@@ -833,9 +833,7 @@ class EnsembleEvaluator:
 
     def _init_function_estimators(self) -> tuple[FunctionEstimator, ...]:
         for function_estimator in self._context.function_estimator:
-            function_estimator.init(
-                merge_realizations=self._gradient.merges_realizations
-            )
+            function_estimator.init(pool_realizations=self._gradient.pools_realizations)
         return self._context.function_estimator
 
     def _init_samplers(self) -> None:
@@ -901,7 +899,7 @@ def _calculate_estimated_gradients(  # ruff: ignore[too-many-arguments]
     realization_gradients: NDArray[np.float64],
     weights: NDArray[np.float64],
     *,
-    merge_realizations: bool,
+    pool_realizations: bool,
 ) -> NDArray[np.float64]:
     gradients: NDArray[np.float64] = np.full(
         (functions.shape[-1], realization_gradients.shape[-1]),
@@ -921,7 +919,7 @@ def _calculate_estimated_gradients(  # ruff: ignore[too-many-arguments]
                 functions[:, idx],
                 (
                     realization_gradients[idx, :]
-                    if merge_realizations
+                    if pool_realizations
                     else realization_gradients[:, idx, :]
                 ),
                 weights[:, idx],

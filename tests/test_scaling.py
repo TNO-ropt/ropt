@@ -482,7 +482,7 @@ def test_the_reported_aggregate_matches_the_reported_values(
         function_estimator=[{"method": estimator}],
     )
     aggregate = context.function_estimator[0]
-    aggregate.init(merge_realizations=context.gradient.merge_realizations)
+    aggregate.init(pool_realizations=context.gradient.pool_realizations)
 
     for item in results:
         assert item.functions is not None

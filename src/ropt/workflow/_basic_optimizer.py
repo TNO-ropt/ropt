@@ -43,7 +43,8 @@ class BasicOptimizer:
 
     1. validates `config` into an [`EnOptContext`][ropt.context.EnOptContext],
        first moving a legacy `gradient.evaluation_policy` key to the
-       `optimizer` section, and renaming the legacy top-level
+       `optimizer` section, renaming a legacy `gradient.merge_realizations`
+       key to `pool_realizations`, and renaming the legacy top-level
        `realization_filters`, `function_estimators` and `samplers` keys to
        their singular form;
     2. wraps the

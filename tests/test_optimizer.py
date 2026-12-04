@@ -200,7 +200,7 @@ def test_failed_realizations_constraints(
 def test_single_perturbation(config: Any, eval_func: Any, external: str) -> None:
     config["gradient"] = {
         "number_of_perturbations": 1,
-        "merge_realizations": True,
+        "pool_realizations": True,
     }
 
     config["realizations"] = {"weights": 5 * [1]}

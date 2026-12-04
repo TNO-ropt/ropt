@@ -39,20 +39,20 @@ def config_fixture() -> dict[str, Any]:
     }
 
 
-def test_stddev_function_estimator_merge_error(
+def test_stddev_function_estimator_pool_error(
     config: Any, eval_func: Any, test_functions: Any
 ) -> None:
     # Add dummy functions, these will be estimated using stddev.
     test_functions += test_functions
 
-    config["gradient"]["merge_realizations"] = True
+    config["gradient"]["pool_realizations"] = True
     config["objectives"]["weights"].extend([0.75, 0.25])
     config["objectives"]["function_estimators"] = [0, 0, 1, 1]
     config["function_estimator"] = [{"method": "mean"}, {"method": "stddev"}]
     with pytest.raises(
         ValueError,
         match=(
-            "The stddev estimator does not support merging realizations in the gradient"
+            "The stddev estimator does not support pooling realizations in the gradient"
         ),
     ):
         optimize(config, initial_values, eval_func(test_functions))
@@ -114,7 +114,7 @@ def test_stddev_function_estimator(
 
 def _estimator(method: str) -> DefaultFunctionEstimator:
     estimator = DefaultFunctionEstimator(FunctionEstimatorConfig(method=method))
-    estimator.init(merge_realizations=False)
+    estimator.init(pool_realizations=False)
     return estimator
 
 
@@ -197,7 +197,7 @@ class CustomFunctionEstimator(FunctionEstimator):
         pass
 
     @override
-    def init(self, *, merge_realizations: bool) -> None:
+    def init(self, *, pool_realizations: bool) -> None:
         pass
 
     @override

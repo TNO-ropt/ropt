@@ -64,7 +64,7 @@ shown separately.
         "gradient": {
             "number_of_perturbations": 5,
             "perturbation_min_success": None,                 # default: equal to number_of_perturbations
-            "merge_realizations": False,                      # default: estimate and average gradients
+            "pool_realizations": False,                       # default: estimate and average gradients
         },
         "sampler": [
             {
@@ -397,8 +397,8 @@ The `gradient` section has three fields:
   (default: [`DEFAULT_NUMBER_OF_PERTURBATIONS`][ropt.config.constants.DEFAULT_NUMBER_OF_PERTURBATIONS]).
 - `perturbation_min_success`: minimum successful perturbations (default:
   `number_of_perturbations`).
-- `merge_realizations`: whether realizations are combined before estimating
-  the gradient (default: `False`).
+- `pool_realizations`: whether the perturbations of all realizations are pooled
+  into one gradient estimate (default: `False`).
 
 See [Stochastic Gradients](gradients.md) for how these settings affect the
 estimates and evaluation work.

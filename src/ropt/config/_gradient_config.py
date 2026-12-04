@@ -32,12 +32,12 @@ class GradientConfig(BaseModel):
     Attributes:
         number_of_perturbations:  Number of perturbations.
         perturbation_min_success: Minimum number of successful perturbations.
-        merge_realizations:       Merge realizations for the final gradient.
+        pool_realizations:        Pool all realizations into one gradient estimate.
     """
 
     number_of_perturbations: PositiveInt = DEFAULT_NUMBER_OF_PERTURBATIONS
     perturbation_min_success: PositiveInt | None = None
-    merge_realizations: bool = False
+    pool_realizations: bool = False
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,

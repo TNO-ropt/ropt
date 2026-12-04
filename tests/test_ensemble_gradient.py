@@ -88,7 +88,7 @@ def test_gradient_estimation_skips_unweighted_and_failed_realizations() -> None:
 
 
 @pytest.mark.parametrize(
-    ("estimator", "merge_realizations"),
+    ("estimator", "pool_realizations"),
     [("mean", False), ("stddev", False), ("mean", True)],
 )
 @pytest.mark.parametrize(
@@ -105,7 +105,7 @@ def test_gradient_estimation_preserves_infinite_evaluations(
     infinite_rows: str,
     infinite_value: float,
     *,
-    merge_realizations: bool,
+    pool_realizations: bool,
 ) -> None:
     context = EnOptContext.model_validate(
         {
@@ -116,7 +116,7 @@ def test_gradient_estimation_preserves_infinite_evaluations(
             "function_estimator": [{"method": estimator}],
             "gradient": {
                 "number_of_perturbations": 2,
-                "merge_realizations": merge_realizations,
+                "pool_realizations": pool_realizations,
             },
         }
     )
@@ -151,13 +151,11 @@ def test_gradient_estimation_preserves_infinite_evaluations(
     assert np.all(np.isfinite(result.gradients.objectives[1]))
 
 
-@pytest.mark.parametrize("merge_realizations", [False, True])
+@pytest.mark.parametrize("pool_realizations", [False, True])
 def test_gradient_estimation_excludes_infinite_zero_weight_values(
-    *, merge_realizations: bool
+    *, pool_realizations: bool
 ) -> None:
-    gradient = _StochasticGradient(
-        GradientConfig(merge_realizations=merge_realizations)
-    )
+    gradient = _StochasticGradient(GradientConfig(pool_realizations=pool_realizations))
     data = _GradientData(
         variables=np.zeros(2),
         functions=np.array([[1.0, 1.0], [np.inf, np.inf]]),
@@ -169,7 +167,7 @@ def test_gradient_estimation_excludes_infinite_zero_weight_values(
     estimates = gradient.estimate(data, np.array([[1.0, 0.5], [0.0, 0.5]]))
     expected = (
         [[1.0, 2.0], [np.inf, np.inf]]
-        if merge_realizations
+        if pool_realizations
         else [[[1.0, 2.0], [3.0, 4.0]], [[0.0, 0.0], [np.inf, np.inf]]]
     )
     np.testing.assert_array_equal(estimates, expected)

@@ -12,6 +12,9 @@ from pydantic_core import InitErrorDetails, PydanticCustomError
 def translate_legacy_config(config: Mapping[str, Any]) -> dict[str, Any]:
     translated = dict(config)
     _move_evaluation_policy(translated)
+    _rename_section_key(
+        translated, "gradient", "merge_realizations", "pool_realizations"
+    )
     # Only the top-level keys were renamed; the index fields in the sections
     # keep their plural names.
     for old, new in _RENAMED_KEYS:
@@ -32,6 +35,19 @@ def _rename_key(config: dict[str, Any], old: str, new: str) -> None:
     if new in config:
         _raise_conflict((old,), (new,))
     config[new] = config.pop(old)
+
+
+def _rename_section_key(
+    config: dict[str, Any], section: str, old: str, new: str
+) -> None:
+    values = config.get(section)
+    if not isinstance(values, Mapping) or old not in values:
+        return
+    if new in values:
+        _raise_conflict((section, old), (section, new))
+    values = dict(values)
+    values[new] = values.pop(old)
+    config[section] = values
 
 
 def _move_evaluation_policy(config: dict[str, Any]) -> None:

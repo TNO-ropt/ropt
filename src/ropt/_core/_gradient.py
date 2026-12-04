@@ -116,7 +116,7 @@ def _estimate_gradients(
     return gradients
 
 
-def _estimate_merged_gradient(
+def _estimate_pooled_gradient(
     delta_variables: NDArray[np.float64],
     delta_functions: NDArray[np.float64],
     weights: NDArray[np.float64],
@@ -171,8 +171,8 @@ class _StochasticGradient:
         self._context = context
 
     @property
-    def merges_realizations(self) -> bool:
-        return self._config.merge_realizations
+    def pools_realizations(self) -> bool:
+        return self._config.pool_realizations
 
     def perturbed_variables(
         self, variables: NDArray[np.float64]
@@ -201,10 +201,10 @@ class _StochasticGradient:
             out=np.full_like(data.perturbed_functions, np.inf),
             where=~infinite[:, np.newaxis, :],
         )
-        if self.merges_realizations:
+        if self.pools_realizations:
             return np.stack(
                 [
-                    _estimate_merged_gradient(
+                    _estimate_pooled_gradient(
                         delta_variables, delta_functions[..., idx], weights[:, idx]
                     )
                     for idx in range(delta_functions.shape[-1])
