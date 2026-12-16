@@ -216,10 +216,11 @@ def _get_cvar_weights_from_percentile(
 
     p_max = 1.0 / indices.size
     n_var = int(percentile * indices.size)
-    p_var = percentile - n_var * p_max
+    # Multiplying by the rounded reciprocal can give an extra row non-zero weight.
+    p_var = percentile - n_var / indices.size
 
     weights = np.zeros(values.size)
     weights[indices[:n_var]] = p_max
-    if n_var < indices.size:
+    if p_var > 0.0:
         weights[indices[n_var]] = p_var
     return weights

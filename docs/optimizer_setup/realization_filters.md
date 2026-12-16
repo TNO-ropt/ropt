@@ -121,6 +121,9 @@ The `cvar-objective` method:
 5. Failed realizations (NaN values) and realizations with zero configured weight
    are excluded from both the ranking and the count of valid realizations.
 
+With 10 valid realizations, `percentile = 0.3` gives exactly three realizations
+a weight of `0.1` each. At `percentile = 0.35`, the fourth receives `0.05`.
+
 The magnitudes of positive configured realization weights are not used by either
 CVaR variant.
 

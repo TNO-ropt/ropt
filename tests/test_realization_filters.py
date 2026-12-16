@@ -76,6 +76,18 @@ def test__get_cvar_weights_from_percentile(
     assert np.allclose(estimated_weights, weights)
 
 
+@pytest.mark.parametrize(
+    ("count", "percentile", "expected"), [(10, 0.3, 3), (6, 5 / 6, 5)]
+)
+def test_cvar_filter_does_not_add_a_realization_at_an_exact_boundary(
+    count: int, percentile: float, expected: int
+) -> None:
+    weights = _get_cvar_weights_from_percentile(
+        np.arange(count, dtype=np.float64), np.zeros(count, dtype=np.bool_), percentile
+    )
+    assert np.count_nonzero(weights) == expected
+
+
 def test_cvar_filter_ranks_an_infinite_objective_worst() -> None:
     context = EnOptContext.model_validate(
         {
