@@ -2789,10 +2789,10 @@ constraints, or both.</p>
 <p>Filters are listed at the top level of the configuration and referenced from the
 objectives or nonlinear constraints that use them, so different objectives can be
 filtered differently. This one optimizes the conditional expectation of the worst
-30% of 10 realizations:</p>
+40% of 10 realizations:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">CONFIG</span> <span class="o">=</span> <span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"variables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"variable_count"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"perturbation_magnitudes"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">},</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="s2">"realizations"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span><span class="p">},</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="s2">"realizations"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"realization_min_success"</span><span class="p">:</span> <span class="mi">4</span><span class="p">},</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">"objectives"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">"realization_filters"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span>   <span class="c1"># objective uses filter 0</span>
@@ -2800,7 +2800,7 @@ filtered differently. This one optimizes the conditional expectation of the wors
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"realization_filter"</span><span class="p">:</span> <span class="p">[</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="p">{</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"default/cvar-objective"</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            <span class="s2">"options"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"sort"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"percentile"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            <span class="s2">"options"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"sort"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"percentile"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">},</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="p">},</span>
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="p">],</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="s2">"gradient"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"number_of_perturbations"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
@@ -2810,19 +2810,28 @@ filtered differently. This one optimizes the conditional expectation of the wors
 evaluation a filter returns per-realization weights that replace
 <code>realizations.weights</code> for that evaluation. A function whose filter entry is
 <code>None</code> keeps its configured realization weights, even when other functions use
-filters. An evaluation in which every realization failed is not filtered, and
-gives the same result as without a filter. See <a href="../configuration/#sharing-optimizer-components-by-index">Sharing optimizer components by
+filters. See <a href="../configuration/#sharing-optimizer-components-by-index">Sharing optimizer components by
 index</a> for the indexing
 pattern, and <a href="../configuration_sections/#realization-filter"><code>realization_filter</code></a>
 for the fields of a filter configuration.</p>
+<p>For each function evaluation, <code>realization_min_success</code> applies to the
+realizations with non-zero weights for that function after filtering. If every
+realization with a non-zero configured weight fails, the filter is skipped.</p>
 <p>See <a class="autorefs autorefs-internal" title="            ropt.realization_filter.default.CVaRObjectiveOptions" href="../../reference/realization_filter/#ropt.realization_filter.default.CVaRObjectiveOptions"><code>CVaRObjectiveOptions</code></a>
 for the parameters. The corresponding constraint variant is
 <a class="autorefs autorefs-internal" title="            ropt.realization_filter.default.CVaRConstraintOptions" href="../../reference/realization_filter/#ropt.realization_filter.default.CVaRConstraintOptions"><code>CVaRConstraintOptions</code></a>.</p>
 <h2 id="interaction-with-evaluation_policy">Interaction with <code>evaluation_policy</code></h2>
-<p>Filters that disable some realizations only deliver savings on the gradient
-side when the optimizer requests gradients separately from functions. Set
-<code>optimizer.evaluation_policy = "separate"</code> (see
-<a href="../gradients/">Stochastic Gradients</a>) to maximize that benefit.</p>
+<p>With <code>optimizer.evaluation_policy = "separate"</code>, the filter weights are known
+before the gradient evaluation. Realizations with zero weight for every
+objective and constraint are skipped and do not count as successes. In a
+<a href="../gradients/#evaluation-policy">combined batch</a>, the perturbations are
+evaluated for all realizations with non-zero configured weights.</p>
+<p>In the example above, if all 10 realizations succeed in the function
+evaluation, the filter selects four. The default minimum of 10 would make both
+the function and gradient evaluations fail because each requires ten
+successful contributors. Setting
+<a href="../configuration_sections/#realizations"><code>realization_min_success</code></a> to <code>4</code>
+requires at least four successes for each filtered function and gradient.</p>
 <h2 id="writing-a-custom-filter">Writing a custom filter</h2>
 <p>Custom filters are plugins implementing the
 <a class="autorefs autorefs-internal" title="            ropt.realization_filter.RealizationFilter" href="../../reference/realization_filter/#ropt.realization_filter.RealizationFilter"><code>RealizationFilter</code></a> base class,
@@ -2871,6 +2880,8 @@ registers it, and selects it from the configuration as <code>"custom/median"</co
 <li>Failed realizations (NaN values) and realizations with zero configured weight
    are excluded from both the ranking and the count of valid realizations.</li>
 </ol>
+<p>With 10 valid realizations, <code>percentile = 0.3</code> gives exactly three realizations
+a weight of <code>0.1</code> each. At <code>percentile = 0.35</code>, the fourth receives <code>0.05</code>.</p>
 <p>The magnitudes of positive configured realization weights are not used by either
 CVaR variant.</p>
 <p>The <code>cvar-constraint</code> variant applies the same steps to a single constraint

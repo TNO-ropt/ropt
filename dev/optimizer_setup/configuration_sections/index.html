@@ -3238,7 +3238,7 @@ shown separately.</p>
 </span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="s2">"nonlinear_constraints"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                        <span class="c1"># default: no nonlinear constraints</span>
 </span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="s2">"realizations"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span>                                 <span class="c1"># default: single realization, weight 1.0</span>
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="s2">"realization_min_success"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                  <span class="c1"># default: equal to number of realizations</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="s2">"realization_min_success"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                  <span class="c1"># default: number of non-zero configured weights</span>
 </span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="p">},</span>
 </span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="s2">"max_batches"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>                              <span class="c1"># default: no limit</span>
@@ -3516,11 +3516,18 @@ and its effect.</p>
 <p>Validated into <a class="autorefs autorefs-internal" title="            RealizationsConfig" href="../../reference/config/#ropt.config.RealizationsConfig"><code>RealizationsConfig</code></a>.</p>
 <p><code>weights</code> has one entry per realization and determines the ensemble size.
 Weights default to <code>[1.0]</code>, are normalized to sum to one, must be non-negative,
-and must not all be zero. <code>realization_min_success</code> defaults to the ensemble
-size, so every realization must succeed. Setting it to zero allows all-failed
-evaluations to produce <code>NaN</code> values, which are passed to the optimizer; use this
-only with an optimizer that accepts <code>NaN</code>. See <a href="../../getting_started/ensemble/">Ensemble-Based
-Optimization</a> and <a href="../../running/failures/">Failures and
+and must not all be zero.</p>
+<p><code>realization_min_success</code> sets the minimum number of successful realizations
+for each function or gradient evaluation. By default (<code>None</code>), it equals the
+number of non-zero configured weights. A <a href="../realization_filters/">realization filter</a>
+does not lower this minimum. If a separate gradient evaluation skips realizations
+and fewer than the required number remain, the gradient evaluation fails.</p>
+<p>An explicit minimum is not reduced. For example, with <code>weights = [1, 1, 0]</code>,
+the default is <code>2</code>. A minimum of <code>3</code> makes every function evaluation fail,
+even if both evaluated realizations succeed. Setting the minimum to zero
+allows all-failed evaluations to produce <code>NaN</code> values, which are passed to
+the optimizer; use this only with an optimizer that accepts <code>NaN</code>. See
+<a href="../../getting_started/ensemble/">Ensemble-Based Optimization</a> and <a href="../../running/failures/">Failures and
 Aborts</a>.</p>
 <h2 id="optimizer"><code>optimizer</code></h2>
 <p>Validated into <a class="autorefs autorefs-internal" title="            OptimizerConfig" href="../../reference/config/#ropt.config.OptimizerConfig"><code>OptimizerConfig</code></a>.</p>

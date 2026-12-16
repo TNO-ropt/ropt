@@ -4399,8 +4399,6 @@ descriptions and usage examples.</p>
 <code>realizations</code> section of the configuration.</p>
 <p>See <a href="../../optimizer_setup/configuration_sections/#realizations">Configuration Reference</a>
 for field descriptions and defaults.</p>
-<p><code>realization_min_success</code> defaults to the number of realizations, so a
-single failure ends the optimization.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -4431,7 +4429,9 @@ single failure ends the optimization.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Minimum number of successful realizations.</p>
+                <p>Minimum number of successful realizations.
+                     Defaults to the number of non-zero configured
+                     weights.</p>
               </div>
             </td>
           </tr>

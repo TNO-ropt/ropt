@@ -3022,14 +3022,17 @@ methods do not use these settings. The main choices are:</p>
 <a href="../optimizer/#gradient-based-or-gradient-free">Gradient-based or gradient-free</a>.</p>
 <h2 id="what-happens-when-evaluations-fail">What happens when evaluations fail?</h2>
 <p>An evaluation function indicates a failed realization by returning <code>NaN</code>. By
-default, every realization and every perturbation must succeed. Two settings
-allow some failures:</p>
+default, every realization with a non-zero configured weight must succeed in
+a function evaluation, and every perturbation must succeed for a realization
+gradient. Two settings allow some failures:</p>
 <ul>
 <li><code>gradient.perturbation_min_success</code> sets how many perturbations of a
   realization must succeed. If fewer succeed, that realization counts as failed
   for the gradient.</li>
 <li><code>realizations.realization_min_success</code> sets how many realizations must
-  succeed. Failed realizations are excluded from the combined value.</li>
+  succeed in each function or gradient evaluation. A realization filter does
+  not lower this minimum. Failed realizations are excluded from the combined
+  value.</li>
 </ul>
 <p>If fewer realizations succeed than required, the optimization ends with the
 exit code <code>TOO_FEW_REALIZATIONS</code>. See

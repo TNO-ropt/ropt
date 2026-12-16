@@ -3124,8 +3124,8 @@ labels in the config's <code>names</code> section.</p>
 <code>ropt</code> treats <code>NaN</code> as a failed realization and keeps going, as long as enough
 realizations succeed. How many is enough is set by
 <a href="../../optimizer_setup/configuration_sections/#realizations"><code>realization_min_success</code></a>,
-which defaults to <em>all</em> of them, so a single <code>NaN</code> ends the optimization with
-<code>TOO_FEW_REALIZATIONS</code> unless you lower it.</p>
+which defaults to the number of non-zero configured weights. A single <code>NaN</code>
+therefore ends the optimization with <code>TOO_FEW_REALIZATIONS</code> unless you lower it.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Do not return <code>NaN</code> when an evaluation fails because of a Python exception,

@@ -3033,10 +3033,11 @@ crashes), the gradient can still be computed when at least
 <code>perturbation_min_success</code> rows succeeded. Combine with the <code>realization_min_success</code> field of
 <a class="autorefs autorefs-internal" title="            RealizationsConfig" href="../../reference/config/#ropt.config.RealizationsConfig"><code>RealizationsConfig</code></a>
 to also tolerate failed realizations.</p>
-<p>A <a href="../realization_filters/">realization filter</a> can give weight to only some
-realizations. If all of these fail in the gradient evaluation, the gradient of
-each objective or constraint that uses the filter is NaN, also when other
-realizations succeed.</p>
+<p>A <a href="../realization_filters/">realization filter</a> can reduce the number of
+realizations evaluated for a separate gradient, but not the required minimum.
+The minimum applies to each objective and constraint gradient. If fewer than
+the required number of realizations with non-zero weight succeed for any one
+of them, the gradient evaluation fails with <code>TOO_FEW_REALIZATIONS</code>.</p>
 <p>An infinite function value does not count as a failed evaluation. If an objective
 or constraint has an infinite unperturbed or perturbed value in a contributing
 realization, its stochastic gradient estimate is <code>+inf</code> for every free variable,
