@@ -71,6 +71,10 @@ gradient values, but functionality to report or store any of these values must
 be added by the user. Optional functionality to assist with this is included
 with `ropt`.
 
+[How an Optimization Runs](getting_started/how_it_runs.md) shows in a diagram
+how the optimization algorithm, `ropt` and your evaluation function work
+together, and how results reach your program.
+
 `ropt` separates two concerns. The **optimizer setup** describes *what* to
 solve: the variables, objectives, constraints, and the components that drive the
 optimization. It is covered in the

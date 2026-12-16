@@ -123,10 +123,11 @@ optimization as implemented by `ropt`.
     [Stochastic Gradients](gradients.md).
 
 **Batch**
-:   A group of one or more variable vectors evaluated together in a single call
-    to the evaluation function. These may include
-    points in optimization space that the optimizer is exploring, or perturbed
-    points for gradient calculations.
+:   A group of calls to the evaluation function that `ropt` makes together, each
+    for one variable vector and one realization. The variable vectors may
+    include points in optimization space that the optimizer is exploring, or
+    perturbed points for gradient calculations. See
+    [How an Optimization Runs](../getting_started/how_it_runs.md).
 
 **Iteration**
 :   One step of the optimization algorithm. Depending on the algorithm, an

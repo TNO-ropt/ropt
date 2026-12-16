@@ -46,6 +46,7 @@ calculated analytically, and estimates them using stochastic methods.
 realizations into overall function and gradient values, and keeps track of
 intermediate and final results. Calculating the functions themselves — for
 example, running a simulation — is left to code that you provide.
+[How an Optimization Runs](how_it_runs.md) shows these steps in a diagram.
 
 Most optimization problems only need a single optimization with one method. Some
 are solved by combining several optimizations, possibly with different
