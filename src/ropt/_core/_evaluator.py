@@ -501,6 +501,8 @@ class EnsembleEvaluator:
         constraint_weights: NDArray[np.float64] | None,
         failed_realizations: NDArray[np.bool_],
     ) -> tuple[Functions, NDArray[np.float64]]:
+        minimum_success = self._context.realizations.realization_min_success
+        assert minimum_success is not None
         # Individual objective and constraint functions are calculated from the
         # realizations using one or more realization aggregators:
         if np.all(failed_realizations):
@@ -527,6 +529,7 @@ class EnsembleEvaluator:
                     else objective_weights
                 ),
                 failed_realizations,
+                minimum_success=minimum_success,
             )
             if constraints is not None:
                 assert self._context.nonlinear_constraints is not None
@@ -540,6 +543,7 @@ class EnsembleEvaluator:
                         else constraint_weights
                     ),
                     failed_realizations,
+                    minimum_success=minimum_success,
                 )
 
             objectives = scale(
@@ -672,6 +676,8 @@ class EnsembleEvaluator:
         realization_gradients: NDArray[np.float64],
         weights: NDArray[np.float64],
     ) -> NDArray[np.float64]:
+        minimum_success = self._context.realizations.realization_min_success
+        assert minimum_success is not None
         gradients = np.full(
             (data.functions.shape[-1], data.variables.shape[-1]),
             np.nan,
@@ -689,6 +695,7 @@ class EnsembleEvaluator:
             ),
             weights[:, objectives],
             pool_realizations=self._gradient.pools_realizations,
+            minimum_success=minimum_success,
         )
         if self._context.nonlinear_constraints is not None:
             constraints = slice(objectives.stop, None)
@@ -703,6 +710,7 @@ class EnsembleEvaluator:
                 ),
                 weights[:, constraints],
                 pool_realizations=self._gradient.pools_realizations,
+                minimum_success=minimum_success,
             )
         return gradients
 
@@ -865,12 +873,14 @@ def _join_functions(
     return np.concatenate((objectives, constraints), axis=-1)
 
 
-def _calculate_aggregated_functions(
+def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]
     realization_aggregators: tuple[RealizationAggregator, ...],
     aggregator_indices: tuple[int | None, ...] | None,
     functions: NDArray[np.float64],
     realization_weights: NDArray[np.float64],
     failed_realizations: NDArray[np.bool_],
+    *,
+    minimum_success: int,
 ) -> NDArray[np.float64]:
     result: NDArray[np.float64] = np.full(functions.shape[-1], np.nan, dtype=np.float64)
 
@@ -887,6 +897,8 @@ def _calculate_aggregated_functions(
         for idx in np.where(mask)[0]:
             weights = realization_weights[:, idx]
             weights = np.where(failed_realizations, 0.0, weights)
+            if np.count_nonzero(weights) < minimum_success:
+                raise TooFewRealizations
             weights /= weights.sum()
             result[idx] = aggregator.calculate_function(functions[:, idx], weights)
 
@@ -901,6 +913,7 @@ def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
     weights: NDArray[np.float64],
     *,
     pool_realizations: bool,
+    minimum_success: int,
 ) -> NDArray[np.float64]:
     gradients: NDArray[np.float64] = np.full(
         (functions.shape[-1], realization_gradients.shape[-1]),
@@ -914,6 +927,8 @@ def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
     for index, aggregator in enumerate(realization_aggregators):
         mask = np.array([item == index for item in aggregator_indices])
         for idx in np.where(mask)[0]:
+            if np.count_nonzero(weights[:, idx]) < minimum_success:
+                raise TooFewRealizations
             if not np.any(weights[:, idx]):
                 continue
             gradients[idx, ...] = aggregator.calculate_gradient(

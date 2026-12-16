@@ -597,7 +597,10 @@ def test_mixed_filters_preserve_unfiltered_realization_weights(
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 1},
-            "realizations": {"weights": [1.0, 3.0]},
+            "realizations": {
+                "weights": [1.0, 3.0],
+                "realization_min_success": 1,
+            },
             "objectives": {
                 "weights": [0.5, 0.5],
                 "realization_filters": (
@@ -671,7 +674,10 @@ def test_cvar_filter_excludes_unevaluated_realizations(
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 1},
-            "realizations": {"weights": [1.0, 0.0, 1.0]},
+            "realizations": {
+                "weights": [1.0, 0.0, 1.0],
+                "realization_min_success": 1,
+            },
             "objectives": {"realization_filters": [0]},
             "nonlinear_constraints": {
                 "lower_bounds": [-np.inf],

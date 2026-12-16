@@ -44,9 +44,9 @@ index](configuration.md#sharing-optimizer-components-by-index) for the indexing
 pattern, and [`realization_filter`](configuration_sections.md#realization-filter)
 for the fields of a filter configuration.
 
-For function evaluations, the success count uses the configured weights, not
-the filter weights. If every realization with a non-zero configured weight
-fails, the filter is skipped.
+For each function evaluation, `realization_min_success` applies to the
+realizations with non-zero weights for that function after filtering. If every
+realization with a non-zero configured weight fails, the filter is skipped.
 
 See [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions]
 for the parameters. The corresponding constraint variant is
@@ -61,11 +61,11 @@ objective and constraint are skipped and do not count as successes. In a
 evaluated for all realizations with non-zero configured weights.
 
 In the example above, if all 10 realizations succeed in the function
-evaluation, the filter selects four for a separate gradient evaluation.
-The default minimum of 10 would make the gradient evaluation fail. Setting
+evaluation, the filter selects four. The default minimum of 10 would make both
+the function and gradient evaluations fail because each requires ten
+successful contributors. Setting
 [`realization_min_success`](configuration_sections.md#realizations) to `4`
-requires at least four successes for the function and all four for the
-gradient.
+requires at least four successes for each filtered function and gradient.
 
 ## Writing a custom filter
 

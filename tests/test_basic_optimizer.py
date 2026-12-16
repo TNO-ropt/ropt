@@ -80,7 +80,10 @@ def test_basic_optimizer_rejects_old_and_new_evaluation_policy() -> None:
 
 def _legacy_components() -> dict[str, Any]:
     return {
-        "realizations": {"weights": [1.0, 1.0, 1.0]},
+        "realizations": {
+            "weights": [1.0, 1.0, 1.0],
+            "realization_min_success": 2,
+        },
         "objectives": {
             "weights": [1.0, 1.0],
             "realization_filters": [0, None],

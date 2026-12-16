@@ -127,8 +127,9 @@ to also tolerate failed realizations.
 
 A [realization filter](realization_filters.md) can reduce the number of
 realizations evaluated for a separate gradient, but not the required minimum.
-If the minimum is met but all realizations with non-zero weight for one
-objective or constraint fail, its gradient is NaN.
+The minimum applies to each objective and constraint gradient. If fewer than
+the required number of realizations with non-zero weight succeed for any one
+of them, the gradient evaluation fails with `TOO_FEW_REALIZATIONS`.
 
 An infinite function value does not count as a failed evaluation. If an objective
 or constraint has an infinite unperturbed or perturbed value in a contributing

@@ -186,7 +186,10 @@ def test_gradient_estimates_distinguish_zero_weights_from_failures(
                 "upper_bounds": [10.0],
                 "scales": [4.0],
             },
-            "realizations": {"weights": [1.0, 0.0, 1.0, 1.0]},
+            "realizations": {
+                "weights": [1.0, 0.0, 1.0, 1.0],
+                "realization_min_success": 1,
+            },
             "gradient": {"number_of_perturbations": 2},
         }
     )

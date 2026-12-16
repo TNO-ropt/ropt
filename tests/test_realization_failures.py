@@ -87,11 +87,15 @@ def test_function_minimum_success_counts_only_nonzero_configured_weights(
 
 
 @pytest.mark.parametrize(
-    ("minimum_success", "failed_realization", "successes"),
+    ("minimum_success", "failed_realization", "expected"),
     [
-        pytest.param(1, 2, 0, id="selected-realization-fails"),
-        pytest.param(2, None, 1, id="filter-leaves-fewer-than-explicit-minimum"),
-        pytest.param(None, None, 1, id="filter-leaves-fewer-than-configured-count"),
+        pytest.param(1, 2, (0, True), id="selected-realization-fails"),
+        pytest.param(
+            2, None, (1, False), id="filter-leaves-fewer-than-explicit-minimum"
+        ),
+        pytest.param(
+            None, None, (1, False), id="filter-leaves-fewer-than-configured-count"
+        ),
     ],
 )
 def test_filtered_gradient_respects_minimum_success(
@@ -99,8 +103,9 @@ def test_filtered_gradient_respects_minimum_success(
     caplog: pytest.LogCaptureFixture,
     minimum_success: int | None,
     failed_realization: int | None,
-    successes: int,
+    expected: tuple[int, bool],
 ) -> None:
+    successes, function_succeeds = expected
     caplog.set_level(logging.INFO, logger="ropt.core")
 
     def _objective(
@@ -138,7 +143,7 @@ def test_filtered_gradient_respects_minimum_success(
         np.zeros(1), compute_functions=False, compute_gradients=True
     )
     assert isinstance(functions, FunctionResults)
-    assert functions.functions is not None
+    assert (functions.functions is not None) == function_succeeds
     assert isinstance(gradient, GradientResults)
     np.testing.assert_array_equal(
         gradient.realizations.evaluated_realizations, [False, False, True]
@@ -376,10 +381,11 @@ def _failing_when_perturbed(
 
 
 @pytest.mark.parametrize("pool_realizations", [False, True])
-def test_filtered_gradient_is_nan_when_its_weighted_realizations_failed(
+def test_filtered_gradient_fails_when_too_few_weighted_realizations_succeed(
     evaluator: Any, *, pool_realizations: bool
 ) -> None:
-    # The filter weights only the last realization, which fails when perturbed.
+    # The filtered objective uses only the last realization, which fails when
+    # perturbed. The unfiltered objective still has enough successful rows.
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 1},
@@ -395,13 +401,82 @@ def test_filtered_gradient_is_nan_when_its_weighted_realizations_failed(
         }
     )
     functions = evaluator([_failing_when_perturbed, _failing_when_perturbed])
-    _, gradient = EnsembleEvaluator(context, functions).calculate(
+    function, gradient = EnsembleEvaluator(context, functions).calculate(
         np.ones(1), compute_functions=True, compute_gradients=True
     )
+    assert isinstance(function, FunctionResults)
+    assert function.functions is not None
     assert isinstance(gradient, GradientResults)
-    assert gradient.gradients is not None
-    assert np.all(np.isnan(gradient.gradients.objectives[0]))
-    assert np.all(np.isfinite(gradient.gradients.objectives[1]))
+    assert gradient.gradients is None
+
+
+def test_filtered_function_fails_when_filter_selects_fewer_than_minimum(
+    evaluator: Any,
+) -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"weights": [1.0, 1.0], "realization_filters": [0, None]},
+            "realization_filter": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 1 / 3},
+                }
+            ],
+            "realizations": {"weights": [1.0, 1.0, 1.0], "realization_min_success": 2},
+        }
+    )
+    functions = evaluator(
+        [
+            lambda variables, context: float(context.realization + variables[0]),
+            lambda variables, context: float(context.realization + variables[0]),
+        ]
+    )
+    (result,) = EnsembleEvaluator(context, functions).calculate(
+        np.ones(1), compute_functions=True, compute_gradients=False
+    )
+    assert isinstance(result, FunctionResults)
+    assert result.functions is None
+
+
+def test_filtered_gradient_requires_minimum_success_per_objective(
+    evaluator: Any,
+) -> None:
+    def _objective(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> float:
+        if context.realization == 2 and context.perturbation >= 0:
+            return np.nan
+        return float(context.realization + variables[0])
+
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"weights": [1.0, 1.0], "realization_filters": [0, None]},
+            "realization_filter": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 0.75},
+                }
+            ],
+            "realizations": {
+                "weights": [1.0, 1.0, 1.0, 1.0],
+                "realization_min_success": 3,
+            },
+            "gradient": {
+                "number_of_perturbations": 2,
+                "perturbation_min_success": 1,
+            },
+        }
+    )
+    functions = evaluator([_objective, _objective])
+    function, gradient = EnsembleEvaluator(context, functions).calculate(
+        np.ones(1), compute_functions=True, compute_gradients=True
+    )
+    assert isinstance(function, FunctionResults)
+    assert function.functions is not None
+    assert isinstance(gradient, GradientResults)
+    assert gradient.gradients is None
 
 
 def _estimate(item: FunctionResults | GradientResults) -> object:
