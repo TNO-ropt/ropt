@@ -403,7 +403,7 @@ The runnable script
 optimizes a noisy objective. Before each batch, it draws one noise value per
 realization and passes them to the evaluations. The callback draws the noise
 and adds it to `event.metadata`. It reads the number of realizations from
-`event.context`:
+`event.context`, the run's [`EnOptContext`][ropt.context.EnOptContext]:
 
 ```python
 --8<-- "examples/callback_metadata.py:draw_noise"

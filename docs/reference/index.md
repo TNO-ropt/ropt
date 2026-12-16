@@ -34,6 +34,7 @@ For runnable programs by task, see the [Examples index](../getting_started/examp
 | Collecting results with handlers | [Handler API](api.md#handlers) | [Built-in handlers](../results/handlers.md#built-in-handlers) |
 | Table columns and exports | [Available table fields](../results/handlers.md#available-fields), [column dictionaries to copy](../results/handlers.md#column-dicts-to-copy) | [Exporting results](../results/results.md#exporting-results) |
 | Events and event metadata | [Event API](events.md) | [Passing values from event handlers](../running/running.md#passing-values-to-evaluations-from-event-handlers) |
+| Configuration carried by events | [`EnOptContext`][ropt.context.EnOptContext] | [Reading the configuration from an event](../results/handlers.md#reading-the-configuration-from-an-event) |
 | Exit codes and exceptions | [Exit-code table](../results/exit_codes.md), [exception classes](exceptions.md) | [Failures and Aborts](../running/failures.md) |
 
 ## Utilities and extensions

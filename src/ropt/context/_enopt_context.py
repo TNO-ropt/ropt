@@ -69,11 +69,11 @@ class EnOptContext(BaseModel):
         serialized field values; persist the raw input dictionaries instead.
 
     Attributes:
-        variables:                       Variable settings.
-        objectives:                      Objective function settings.
-        linear_constraints:              Optional linear constraint settings.
+        variables:                       Variable settings, with scaled bounds and perturbation magnitudes.
+        objectives:                      Objective function settings, with normalized weights.
+        linear_constraints:              Optional linear constraint settings, rewritten for the scaled variables.
         nonlinear_constraints:           Optional nonlinear constraint settings.
-        realizations:                    Ensemble realization settings.
+        realizations:                    Ensemble realization settings, with normalized weights.
         optimizer:                       Optimizer settings.
         backend:                         Backend plugin instance that runs the optimization algorithm.
         gradient:                        Gradient estimation settings.

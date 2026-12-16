@@ -24,6 +24,11 @@ than during it; because the result is a set of objects rather than the dict you 
 objects are frozen; and because components are shared rather than copied, they
 are addressed by index.
 
+The validated sections and components are held together in one
+[`EnOptContext`][ropt.context.EnOptContext] object. Event handlers receive it as
+`event.context`; see [Reading the configuration from an
+event](../results/handlers.md#reading-the-configuration-from-an-event).
+
 ## Top-level layout
 
 ```python
@@ -205,11 +210,16 @@ process](optimizer.md#external-backend).
 
 ### Immutability
 
-The objects the dictionary is validated into are frozen, so a setting cannot be
-changed once an optimization has started. Validation also does work that a later
-change would not repeat: bounds, perturbation magnitudes and linear constraints
-are scaled at that point. To change a setting, modify the dictionary and start a
-new optimization.
+The section objects the dictionary is validated into are frozen, and their
+arrays are read-only. Assigning a field of the
+[`EnOptContext`][ropt.context.EnOptContext] that holds them raises no error,
+but the assignment is not validated. Do not change a setting once an
+optimization has started: validation also does work that a later change would
+not repeat. Bounds, perturbation
+magnitudes and linear constraints are scaled at that point, as described in
+[Reading the configuration from an
+event](../results/handlers.md#reading-the-configuration-from-an-event). To
+change a setting, modify the dictionary and start a new optimization.
 
 !!! warning
 

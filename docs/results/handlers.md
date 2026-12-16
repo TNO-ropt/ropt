@@ -23,8 +23,11 @@ Handlers that store results expose them through `handler["results"]` (and, for
 
 Handlers receive [`EnOptEvent`][ropt.events.EnOptEvent] objects for the event
 types they subscribe to. An event identifies what happened and carries the
-configuration and any associated results. Some events, such as the start of
-an optimization, contain no results.
+validated configuration, an [`EnOptContext`][ropt.context.EnOptContext], and
+any associated results. Some events, such as the start of an optimization,
+contain no results. [Reading the configuration from an
+event](#reading-the-configuration-from-an-event) describes what the
+configuration holds.
 
 `HistoryHandler`, `ResultsHandler` and `DataFrameHandler` subscribe to
 `FINISHED_EVALUATION` events and process the
@@ -585,7 +588,8 @@ print(counter.count)
 ```
 
 An [`EnOptEvent`][ropt.events.EnOptEvent] carries the `event_type` that
-triggered it and a `results` tuple, which holds the
+triggered it, the `context` of the optimization or evaluation that emitted it,
+and a `results` tuple, which holds the
 [`Results`][ropt.results.Results] objects of a `FINISHED_EVALUATION` and is
 empty for the other types. Calling `event.stop()` ends the optimization that
 emitted the event at the next evaluation boundary, with exit code `STOPPED`.
@@ -625,6 +629,97 @@ write once the optimizations have finished.
     but possibly stale value. To follow an optimization as it goes, use the
     handler's own `_handle_event`, or a result callback, rather than polling
     another handler's state.
+
+### Reading the configuration from an event
+
+`event.context` is the [`EnOptContext`][ropt.context.EnOptContext] built from
+the configuration dictionary when the optimization or evaluation started. Every
+event of one call carries the same object. Its fields are the section objects
+described in [Configuration](../optimizer_setup/configuration.md), such as
+`context.variables` and `context.realizations`, and `context.names` holds the
+names given in the configuration. The `backend`, `sampler`,
+`realization_filter` and `realization_aggregator` fields hold the plugin objects
+that the run uses, not their settings.
+
+This handler prints the realization weights and the lower variable bounds when
+the optimization starts:
+
+```python
+from ropt.enums import EnOptEventType
+from ropt.events import EnOptEvent
+from ropt import EventHandler, optimize
+
+
+class ShowSetup(EventHandler):
+    @property
+    def event_types(self):
+        return {EnOptEventType.START_OPTIMIZER}
+
+    def _handle_event(self, event: EnOptEvent) -> None:
+        context = event.context
+        variables = context.variables
+        print("Realization weights:", context.realizations.weights)
+        print("Lower bounds, stored:", variables.lower_bounds)
+        print(
+            "Lower bounds, configured:",
+            variables.scales * variables.lower_bounds + variables.offsets,
+        )
+
+
+config = {
+    "variables": {
+        "variable_count": 2,
+        "lower_bounds": [0.0, -10.0],
+        "upper_bounds": [10.0, 10.0],
+        "scales": [10.0, 5.0],
+        "offsets": [0.0, 1.0],
+    },
+    "realizations": {"weights": [1.0, 3.0]},
+}
+
+
+def objective(variables, context):
+    return (variables[0] - 3.0) ** 2 + (variables[1] - 2.0) ** 2
+
+
+optimize(config, [1.0, 1.0], objective, handlers=[ShowSetup()])
+```
+
+It prints:
+
+```text
+Realization weights: [0.25 0.75]
+Lower bounds, stored: [ 0.  -2.2]
+Lower bounds, configured: [  0. -10.]
+```
+
+As the output shows, some fields do not hold the configured values, because
+validation changes them:
+
+- Variable bounds and perturbation magnitudes are scaled. The variable `scales`
+  and `offsets` keep their configured values, so `scales * lower_bounds +
+  offsets` gives the configured lower bounds; see
+  [Scaling](../optimizer_setup/variables.md#scaling).
+- Linear constraint coefficients and bounds are rewritten for the scaled
+  variables, and each constraint is divided by its scale. The `scales` field
+  holds the scales used, including the estimated factor if `auto_scale` is set.
+- Objective and realization weights are normalized to sum to one.
+
+The scales of the objectives and nonlinear constraints are given by methods.
+[`get_objective_scales`][ropt.context.EnOptContext.get_objective_scales] and
+[`get_constraint_scales`][ropt.context.EnOptContext.get_constraint_scales]
+return the scales in use. If `auto_scale` is set, these include a factor that is
+estimated once, from the first batch of evaluations, so they differ between
+`START_OPTIMIZER` and the end of the first batch. The `scales` fields of
+`context.objectives` and `context.nonlinear_constraints` keep the configured
+values. In the same way,
+[`get_nonlinear_constraint_bounds`][ropt.context.EnOptContext.get_nonlinear_constraint_bounds]
+returns scaled bounds, while the bound fields of `context.nonlinear_constraints`
+keep the configured values.
+
+!!! warning "Treat the context as read-only"
+    The section objects are frozen and their arrays are read-only, but assigning
+    to a field of the context itself raises no error and is not validated.
 
 ## Handlers and separate processes
 
