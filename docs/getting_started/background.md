@@ -11,8 +11,8 @@ h_k(\mathbf{x}) = 0, \quad \quad k=1, \ldots, K \\
 
 Here, $f(\mathbf{x})$ is deterministic: for a given $\mathbf{x}$ it always
 returns the same value. In practice, however, $f(\mathbf{x})$ often depends on
-uncertain parameters drawn from some — possibly unknown — probability
-distribution. In that case, a single evaluation of $f(\mathbf{x})$ is one
+uncertain parameters drawn from a probability distribution that may be
+unknown. In that case, a single evaluation of $f(\mathbf{x})$ is one
 member of a larger set of possible functions.
 
 Ensemble-based robust optimization optimizes such a set, or *ensemble*, of
@@ -32,25 +32,25 @@ based on the standard deviation of the $f_i$, or use only the
 worst-performing realizations at each iteration.
 
 In practice, evaluating $f_i(\mathbf{x})$ is often expensive, and calculating
-its gradient analytically can be difficult or impossible — for instance when
+its gradient analytically can be difficult or impossible, for instance when
 $f_i(\mathbf{x})$ comes from a long numerical simulation of a physical
 process.
 
 `ropt` builds on standard optimization algorithms, such as those in the
 [SciPy](https://www.scipy.org) package. These algorithms work iteratively,
-evaluating the objective function — and usually its gradient — many times
+evaluating the objective function, and usually its gradient, many times
 over the course of the optimization. `ropt` assumes that gradients cannot be
 calculated analytically, and estimates them using stochastic methods.
 
 `ropt` sets up and runs the optimization algorithm, combines the individual
 realizations into overall function and gradient values, and keeps track of
-intermediate and final results. Calculating the functions themselves — for
-example, running a simulation — is left to code that you provide.
+intermediate and final results. You provide the code that calculates the
+functions, for example by running a simulation.
 [How an Optimization Runs](how_it_runs.md) shows these steps in a diagram.
 
 Most optimization problems only need a single optimization with one method. Some
 are solved by combining several optimizations, possibly with different
-algorithms — for example, when a problem mixes continuous and discrete
+algorithms. For example, when a problem mixes continuous and discrete
 variables, each kind could be handled by its own method. `ropt` supports this:
 several optimizations can be combined sequentially, in parallel, or nested
 within each other.

@@ -28,7 +28,7 @@ statistic, such as the mean, over the ensemble.
 - Running several optimizations at the same time, each with its own
   configuration, start point and evaluation function.
 - Support for nested optimization: an evaluation function can run an
-  optimization of its own — for example to optimize a sub-set of the
+  optimization of its own, for example to optimize a sub-set of the
   variables as part of a black-box function.
 - Evaluation of the functions in parallel: on background threads, in worker
   processes, as separate processes on the local machine, or as jobs on an HPC

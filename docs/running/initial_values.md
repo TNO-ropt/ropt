@@ -1,9 +1,9 @@
 # Reusing Results at the Starting Point
 
-An optimization begins by evaluating its start point. If those evaluations have
-already been performed — by an earlier optimization, or by one that was
-interrupted after them — pass them to [`optimize`][ropt.optimize] as `f0` and
-`g0` and they are not performed again.
+An optimization begins by evaluating its start point. If an earlier optimization
+already evaluated that point, pass the results to [`optimize`][ropt.optimize]
+as `f0` and `g0` to avoid repeating the evaluations. This also works if the
+earlier optimization was interrupted after those evaluations.
 
 !!! note
 
@@ -49,11 +49,11 @@ optimize(
 ```
 
 The five-realization ensemble needs 25 evaluations at that point: one per
-realization, and one per realization for each of the four perturbations. Ten of
-them — the two recorded realizations, unperturbed and at each perturbation —
-come from `f0` and `g0`, and the second optimization evaluates the remaining
-fifteen. The first two per-realization objectives are the values the first
-optimization returned:
+realization, and one per realization for each of the four perturbations.
+`f0` and `g0` supply ten evaluations: the two recorded realizations at the
+unperturbed point and at each perturbation. The second optimization performs
+the remaining fifteen. The first two per-realization objectives are the values
+the first optimization returned:
 
 ```
 per-realization objectives at the restart point: [64.0004475  56.66862051 63.84798703 58.60943629 58.6053663 ]
@@ -108,9 +108,9 @@ construction, since `x0` is the `variables` of the result passed as `f0`.
 ## Realizations and perturbations that were not recorded
 
 `evaluated_realizations` says which realizations the recorded optimization
-computed. One that it skipped — because its weight was zero, or because it did not
-exist yet — is evaluated by the new optimization, and the rest are taken from the
-record. The same holds per perturbation: an optimization configured with more
+computed. The new optimization reuses those values and evaluates any
+realizations that previously had zero weight or did not yet exist.
+The same holds per perturbation: an optimization configured with more
 perturbations than were recorded evaluates the additional ones and reuses the
 rest.
 

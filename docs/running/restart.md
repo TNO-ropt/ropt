@@ -14,7 +14,7 @@ best point the previous optimization found.
 
 ## Why restart?
 
-A single optimization can stop before truly converging — for example
+A single optimization can stop before truly converging, for example
 because it hit its iteration limit while still improving. Restarting
 runs [`optimize`][ropt.optimize] again, using the previous result as the
 new start point. Since
@@ -58,8 +58,8 @@ for _ in range(RESTARTS):
     f0, g0 = result.results, result.gradient
 ```
 
-`result.results.variables` is the best point the optimization found — feeding
-it back in as `x0` is the entire restart mechanism. After the loop, `reported`
+`result.results.variables` is the best point the optimization found. To restart,
+pass it back as `x0`. After the loop, `reported`
 holds every evaluation from every restart, not just the last one:
 
 ```python

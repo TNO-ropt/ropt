@@ -60,9 +60,9 @@ side when the optimizer requests gradients separately from functions. Set
 
 Custom filters are plugins implementing the
 [`RealizationFilter`][ropt.realization_filter.RealizationFilter] base class,
-whose abstract methods define what a filter must provide. A filter defined where
-an entry point cannot reach it — in a script or a notebook — is added with
-[`register_plugin`][ropt.plugins.register_plugin], after which it is
+whose abstract methods define what a filter must provide. If an entry point
+cannot reach your filter (for example, in a script or notebook), add it with
+[`register_plugin`][ropt.plugins.register_plugin]. It is then
 selected by its `"plugin/method"` string exactly like an installed one. An
 instance can also be passed directly in the `realization_filter` section of
 the configuration, which needs no registration.

@@ -24,11 +24,11 @@ code.name     # 'MAX_FUNCTIONS_REACHED'
 str(code)     # '2'
 ```
 
-An optimization either **stops** or is **aborted**. It stops when a condition on
-the optimization is met — the optimizer converged, a budget ran out, a
+An optimization either **stops** or is **aborted**. It stops when a stated
+criterion is met. For example, the optimizer converges, a budget runs out, or a
 [result callback](../running/running.md#stopping-early-from-the-callback)
-returned `True` — so it ends at a point that satisfied a stated criterion, and
-returns its result with the code. It is aborted when something ends it
+returns `True`. The optimization then returns its result with the exit code.
+It is aborted when something ends it
 regardless of its state, and it then raises
 [`AbortedError`][ropt.exceptions.AbortedError], whose `exit_code` attribute
 holds the code:
@@ -83,7 +83,6 @@ recorded, whatever the code the optimization ended with, and an optimization
 that stops early still returns the best result it had reached before that. An
 optimization can therefore report `FINISHED` and still have nothing on
 `results`, because only a result satisfying every constraint to within
-`constraint_tolerance` can be returned as the best one — `1e-10` unless you pass
-another, and it applies to the bounds and the linear constraints as well as the
-nonlinear ones. See
+`constraint_tolerance` can be returned as the best one. The tolerance defaults
+to `1e-10` and applies to bounds, linear constraints and nonlinear constraints. See
 [When something goes wrong](../running/running.md#when-something-goes-wrong).

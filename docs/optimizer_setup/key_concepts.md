@@ -2,7 +2,7 @@
 
 !!! note
 
-    This section describes how an optimization is **set up** — its variables,
+    This section describes how an optimization is **set up**: its variables,
     objectives, constraints, and the components that drive it. The examples here
     run their setup so you can see it work, but the setup itself is independent
     of how you run an optimization: that is covered in
@@ -38,7 +38,7 @@ Several parts of an optimization are pluggable: you select them in the
 configuration and `ropt` configures them for you. Four kinds of component can be
 chosen this way:
 
-- **Optimization backends** provide the optimization algorithms — the *methods*
+- **Optimization backends** provide the algorithms (called *methods*) that
   the optimizer runs. The built-in backend wraps [SciPy](https://www.scipy.org);
   other backends add algorithms from external packages.
 - **Samplers** generate the perturbations used to estimate stochastic gradients.
@@ -49,10 +49,10 @@ chosen this way:
 
 A component is always an **object**. You can provide it in one of two ways:
 
-- **Yourself** — construct the object (an instance of a built-in class or of your
+- **Yourself**: construct the object (an instance of a built-in class or of your
   own subclass) and pass it to the configuration directly. This applies when a
   component needs custom Python logic.
-- **Through the plugin system** — let `ropt` build the object for you. You refer
+- **Through the plugin system**: let `ropt` build the object for you. You refer
   to the plugin by a short `method` string, such as `"slsqp"`, or by a
   configuration object; `ropt` looks up the plugin and configures the component,
   applying any options you pass. This is the common case.
@@ -81,7 +81,7 @@ both standard optimization terminology and conventions specific to ensemble-base
 optimization as implemented by `ropt`.
 
 **Variable vector**
-:   A single point $\mathbf{x}$ in the optimization space — the set of values
+:   A single point $\mathbf{x}$ in the optimization space: the set of values
     the optimizer is trying to improve. See [Variables](variables.md) for
     continuous and integer-valued variables.
 

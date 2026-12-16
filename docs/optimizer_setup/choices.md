@@ -6,9 +6,9 @@ quantities are scaled, how gradients are estimated, and which algorithm to use.
 This page surveys those choices and links to the detailed guides. For the
 smallest complete optimization, see the [Quickstart](../getting_started/quickstart.md).
 
-This page covers what is optimized and how the optimizer works. Where the
-evaluations run — evaluation pools, sessions, parallel and multiple
-optimizations — is covered in [Running Optimizations](../running/running.md).
+This page covers what is optimized and how the optimizer works.
+[Running Optimizations](../running/running.md) covers where evaluations run,
+including evaluation pools, sessions, parallel execution and multiple optimizations.
 
 ## What can the optimizer change?
 

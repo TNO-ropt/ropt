@@ -1,8 +1,8 @@
 # Objectives
 
 An optimizer needs a single number to minimize. When a problem has more than one
-quantity to optimize — a cost and a risk, a yield and an emission — `ropt`
-forms that number for you, as a weighted sum of the objectives you declare.
+quantity to optimize (for example, cost and risk or yield and emissions),
+`ropt` forms that number as a weighted sum of the objectives you declare.
 
 This page covers how many objectives there are, how they are weighted, which
 direction each is optimized in, and how scaling interacts with the weights. For
@@ -80,7 +80,7 @@ constant leaves the optimum where it is. With several it does, because changing
 one scale changes the balance between them and moves the optimum with it.
 
 The consequence is that two objectives differing by orders of magnitude are not
-balanced by their weights alone — the larger one dominates whatever the weights
+balanced by their weights alone. The larger one dominates whatever the weights
 say, because it contributes far more to the sum:
 
 ```python
@@ -89,7 +89,7 @@ say, because it contributes far more to the sum:
 
 Setting `auto_scale` instead estimates a *single* factor from the first batch,
 which brings the weighted total near one while preserving the objectives'
-relative magnitudes — so it does not rebalance them, and does not move the
+relative magnitudes, so it does not rebalance them, and does not move the
 optimum.
 
 !!! warning "A rescaled optimization reports a different objective"

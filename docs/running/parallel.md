@@ -32,11 +32,11 @@ Where an evaluation runs depends on the type of pool used:
 flowchart TB
     subgraph proc["your program (one process)"]
         main(["your code<br/>(main thread)"])
-        seq["no pool —<br/>one eval at a time"]
-        th["thread_pool —<br/>worker threads<br/>(share memory)"]
+        seq["no pool<br/>one eval at a time"]
+        th["thread_pool<br/>worker threads<br/>(share memory)"]
     end
-    wp["process_pool —<br/>a few reused processes<br/>(data copied)"]
-    clu["hpc_pool —<br/>cluster jobs<br/>(data copied)"]
+    wp["process_pool<br/>a few reused processes<br/>(data copied)"]
+    clu["hpc_pool<br/>cluster jobs<br/>(data copied)"]
     main --> seq
     main --> th
     main --> wp
@@ -55,10 +55,10 @@ choose. Throughout this page, **your program** means that process.
     A **process** is a running program with its own private memory. A **thread**
     is a worker inside a process, and all threads in a process share that memory.
     Threads are cheap and share data for free, but Python runs only one thread's
-    *Python* code at a time. Work that **waits** — for a file, a network reply,
-    an external tool — overlaps freely, because a waiting thread is not running
-    Python code; and so does work a library performs outside Python, as `numpy`
-    does while it works on an array. What is stuck one-at-a-time is arithmetic
+    *Python* code at a time. While one thread **waits** for a file, a network
+    reply or an external tool, it runs no Python code, so other threads can run.
+    Work that a library performs outside Python, such as `numpy` operations
+    on an array, can also overlap. What is stuck one-at-a-time is arithmetic
     written in Python itself. Separate **processes** each have their own
     interpreter and always run truly in parallel, but they do not share memory,
     so data has to be copied between them, and starting one takes noticeably
@@ -124,15 +124,15 @@ with session() as s:
     result = optimize(config, x0, objective, pool=s.thread_pool(workers=4))
 ```
 
-Use it when each evaluation spends most of its time **waiting** — starting an
-external program, reading a file, calling a network service. While one waits,
-the others run.
+Use it when each evaluation spends most of its time **waiting** for an
+external program, a file read or a response from a network service. While
+one waits, the others run.
 
 Threads share one Python interpreter, so arithmetic written in Python itself
 does not get faster on more threads. Array libraries are a different matter:
 `numpy` and its kin do their work outside Python and let the other threads run
 meanwhile. "My objective computes" is therefore not on its own a reason to reach
-past this pool — see [Which pool should I use?](#which-pool).
+past this pool. See [Which pool should I use?](#which-pool).
 
 ### Evaluating in worker processes { #process-pool }
 
@@ -166,8 +166,8 @@ that a thread pool would not have given more cheaply.
     Optimizations](multiple_runs.md) for concurrent runs.
 
 The objective and its data are **copied** to the workers, so they must be
-serializable. An objective defined at module level — or in the script you ran,
-which each worker re-imports — works as is; a lambda, a closure, or a
+serializable. An objective defined at module level or in the script you ran
+works as is (each worker re-imports the script). A lambda, a closure or a
 function defined in a notebook cell needs the `cloudpickle` extra (see
 [Installation](../getting_started/installation.md#optional-extras)). Results can
 only come **back** through the return value; see
@@ -232,9 +232,9 @@ reading your own code rather than by measuring:
 
 !!! question "Does your objective read or write anything outside its arguments and its return value?"
 
-    Global variables, a cache, a logger, an open file or database handle, an
-    event handler, a counter it increments — anything at all that outlives one
-    call.
+    Consider anything that outlives one call: global variables, a cache, a
+    logger, an open file or database handle, an event handler or a counter
+    the objective increments.
 
     - **No.** Every pool works. Choose on speed alone, and you can swap
       between them freely later.
@@ -251,7 +251,7 @@ Once that is settled, the choice is about speed, and about what
 | Pool | Where evaluations run | Data | Speeds up heavy Python? | Use when |
 | --- | --- | --- | --- | --- |
 | none | your program, one at a time | shared | no | evaluations are fast |
-| `thread_pool` | background threads, one process | shared | no — one interpreter | each evaluation mostly **waits** (external tool, I/O), or spends its time in `numpy` |
+| `thread_pool` | background threads, one process | shared | no (one interpreter) | each evaluation mostly **waits** (external tool, I/O), or spends its time in `numpy` |
 | `process_pool` | a few reused processes | copied | yes | each evaluation runs heavy **Python code**, or needs a process of its own |
 | `hpc_pool` | jobs on a cluster | copied | yes | each evaluation is a big **cluster job** |
 
@@ -275,9 +275,10 @@ Once that is settled, the choice is about speed, and about what
     3. If it does not, set `OMP_NUM_THREADS=1` (see below) and time it again.
     4. Only then move to processes.
 
-    Directional guidance is fine as orientation — waiting on an external program
-    almost always scales, arithmetic written in Python never does, array-heavy
-    work depends — but treat it as a place to start, and decide on the timings.
+    Work that waits on an external program almost always scales with more
+    threads. Arithmetic written in Python never does. Results vary for
+    array-heavy work. Use these guidelines as a starting point and base your
+    choice on the timings.
 
 ??? tip "If more workers makes it *slower*"
     `numpy`, `scipy` and similar are already multi-threaded underneath, through
@@ -287,7 +288,7 @@ Once that is settled, the choice is about speed, and about what
     and everything slows down.
 
     The symptom is misleading, because it reads as "parallelism does
-    not help here" and pushes people towards processes — where the identical
+    not help here" and pushes people towards processes, where the identical
     problem is waiting one layer down.
 
     The fix is to give each evaluation one core's worth of library threads,
@@ -310,11 +311,11 @@ or handler created in the process that starts the outer optimization, run the
 then run in the same process as those objects.
 
 The inner optimization must use a **different** pool from the one running its
-outer evaluation. An inner optimization waits for its own evaluations to finish,
-so using the same pool would wait for the workers it is itself occupying — a
-deadlock as soon as they are all busy, which is the normal case, since an
-optimization fills its pool with one work item per realization. Rather than
-hang, the pool refuses work submitted by the evaluation itself with a
+outer evaluation. An inner optimization waits for its own evaluations to finish.
+With the same pool, it would have to wait for workers occupied by the outer
+evaluations. This would cause a deadlock when all workers are busy, as they
+usually are because an optimization submits one work item per realization.
+Rather than hang, the pool refuses work submitted by the evaluation itself with a
 [`WorkflowError`][ropt.exceptions.WorkflowError]. A thread that the evaluation
 starts is not recognized as a worker, so work submitted from it is not refused
 and can still deadlock the pool. Give the inner optimization its own pool, or
@@ -442,7 +443,7 @@ with session() as s:
     result = run(partial(expensive, data), pool=s.process_pool(workers=4))
 ```
 
-`run` takes **zero-argument** callables — bind arguments with
+`run` takes **zero-argument** callables. Bind arguments with
 `functools.partial` or use an object method. Pass a **sequence** of callables to
 run them concurrently and get a tuple of results in order; they may be entirely
 different functions:
@@ -497,7 +498,7 @@ running work with each pool, including how to stop it early.
     - **Worker budgets multiply, with no way around it.** A pool cannot be
       carried into a worker process, so a callable that needs one builds its
       own. Four callables that each build a ten-worker pool put **forty**
-      workers on the machine in four independent groups — and they do not share
+      workers on the machine in four independent groups, and they do not share
       their effort: one with twenty pieces of work still runs ten at a time
       while another group sits idle. The machine carries forty workers, and
       never forty working on the same thing. Where evaluations stay in your
@@ -506,17 +507,17 @@ running work with each pool, including how to stop it early.
 
     So `run` on a process or HPC pool fits a piece of work that is
     genuinely self-contained and returns its answer as a return value. When
-    several pieces must be coordinated — counted, collected, or held to one
-    budget — keep them in your own process instead.
+    you need to coordinate several pieces of work (for example, to count them,
+    collect them or enforce a shared budget), keep them in your own process instead.
 
 !!! warning "Calling `run` from a handler holds up the optimizations feeding it"
     A handler runs on the thread driving the optimization, so it can call `run`
     with a pool. While it waits, it holds its own lock, so every other optimization
     waiting on that handler waits too.
 
-    A callable given to `run` that reaches back into the same handler — by
-    starting an optimization that carries it in `handlers=` — fails differently
-    per pool. With a thread pool it blocks: the handler waits for the call, and the
+    If a callable given to `run` starts an optimization with the same handler
+    in `handlers=`, the failure depends on the pool. With a thread pool it
+    blocks: the handler waits for the call, and the
     call waits for the lock the handler holds. With a process pool it
     raises an [`ExecutionError`][ropt.exceptions.ExecutionError], since a
     handler holds a lock and cannot be serialized. See
@@ -543,16 +544,16 @@ pool = s.hpc_pool(workers=10, workdir="/scratch/my-run", queue="long", cores=4)
 ```
 
 `queue` names a queue **defined in the configuration**, which is not necessarily
-your scheduler's partition name — it selects a configured entry, and that
-entry's script determines which partition the job lands on. Ask your site which
+your scheduler's partition name. The selected entry's script determines
+which partition the job lands on. Ask your site which
 queues exist, or read them off the configuration.
 
 When the configuration defines several clusters, `cluster` picks one:
 
 - Give `cluster` to select it directly; adding `queue` requires that queue to
   exist on it.
-- Give only `queue` and the cluster providing it is found automatically, which
-  needs exactly one cluster to provide it — no match, or several, is an error.
+- Give only `queue` to select the cluster automatically. Exactly one cluster
+  must provide that queue. No matches or multiple matches cause an error.
 - Give neither and the configuration's own defaults apply.
 
 `config_path` points at a configuration other than the installed one.
@@ -628,16 +629,16 @@ pool = s.hpc_pool(
 
 For `account` to have any effect the script must reference it. A variable a
 script never mentions is ignored, and one the script mentions but nobody
-supplies renders as empty — so a misspelling on either side drops the directive
+supplies renders as empty, so a misspelling on either side drops the directive
 silently rather than failing. Entries that are `None` are dropped, so omitting a
 key and passing `None` mean the same thing. A name the pool sets itself,
 such as `cores` or `queue`, is rejected rather than allowed to override it.
 
 With a configuration, resource requests are **clamped** to the selected queue's
 limits rather than rejected: asking for more cores than the queue allows quietly
-gets you the queue's maximum. `cores` is held to the queue's minimum and
-maximum, `run_time_max` to its maximum — and takes that maximum when you give no
-value at all — and `memory_max` to its maximum, but only when you pass a number.
+gets you the queue's maximum. Both the minimum and maximum apply to `cores`.
+The queue's time limit is both the maximum and the default for `run_time_max`.
+The memory limit applies to `memory_max` only when you pass a number.
 A memory string such as `"4G"` is passed to the submission script unchanged.
 
 ### Submitting with your own template
@@ -645,13 +646,12 @@ A memory string such as `"4G"` is passed to the submission script unchanged.
 A `template` is the script that gets run on the cluster, written by you
 instead of taken from a configuration. Since there is no configuration to say
 what kind of cluster this is, `scheduler` names the queueing system to
-submit to — that is what determines whether it runs `sbatch` or `bsub`. It defaults
-to `"slurm"`.
+submit to. It determines whether to run `sbatch` or `bsub` and defaults to
+`"slurm"`.
 
 Nothing else is resolved for you: **the queue is not an argument here**, it has
 to be written into the script, along with everything else the scheduler needs.
-For Slurm that looks like this — other systems use entirely different
-directives:
+Other systems use different directives. For Slurm the script looks like this:
 
 ```python
 TEMPLATE = """\
@@ -681,9 +681,9 @@ The script is a [Jinja](https://jinja.palletsprojects.com/en/stable/templates/)
 template, rendered by `pysqa` through the `jinja2` package. `{{name}}`
 inserts a value and `{% if name %}...{% endif %}` leaves a line out when none was
 given, which is how the memory directive above disappears unless `memory_max` is
-set. The values available are the arguments described above — `job_name`,
-`output`, `working_directory`, `cores`, `memory_max`, `run_time_max`, `command`
-— plus whatever you pass in `submit_options`.
+set. The template can use the arguments described above (`job_name`, `output`,
+`working_directory`, `cores`, `memory_max`, `run_time_max` and `command`)
+as well as any values you pass in `submit_options`.
 
 Two of them carry the job: `{{command}}` is your evaluation and the
 script does nothing without it, and `{{output}}` is the file ropt reads back to

@@ -16,7 +16,7 @@ from ropt import optimize
 
 You give [`optimize`][ropt.optimize] three things:
 
-- a **config** dictionary that describes the problem — its variables,
+- a **config** dictionary that describes the problem: its variables,
   objectives, constraints and components, covered in [Optimizer
   Setup](../optimizer_setup/key_concepts.md),
 - a **start point** (the first set of variable values),
@@ -84,22 +84,22 @@ def objective(variables: np.ndarray, context: EvaluationFunctionContext) -> floa
 - `context` is an
   [`EvaluationFunctionContext`][ropt.EvaluationFunctionContext]
   that identifies *which* evaluation this is:
-    - `context.realization` — the realization number, for a problem with an
+    - `context.realization`: the realization number, for a problem with an
       ensemble of realizations; `optimize` then minimizes a robust objective
       over all of them. See [Ensemble-Based
       Optimization](../getting_started/ensemble.md).
-    - `context.perturbation` — the perturbation number, counted from 0, for an
+    - `context.perturbation`: the perturbation number, counted from 0, for an
       evaluation at a perturbed point; `-1` for a function evaluation. `ropt`
       evaluates perturbed points to estimate a
       [gradient](../optimizer_setup/gradients.md).
-    - `context.function_id` — the function evaluation number within the batch,
+    - `context.function_id`: the function evaluation number within the batch,
       counted from 0; `-1` for an evaluation at a perturbed point.
-    - `context.batch_id` — a unique, increasing identifier for the evaluation
+    - `context.batch_id`: a unique, increasing identifier for the evaluation
       batch. When multiple optimizations run in the same process, IDs may not
       start at 0 or be consecutive.
-    - `context.row_idx` — the position of the evaluation within its batch,
+    - `context.row_idx`: the position of the evaluation within its batch,
       counted from 0.
-    - `context.metadata` — the metadata for this batch, including any
+    - `context.metadata`: the metadata for this batch, including any
       changes made by [`START_EVALUATION` handlers](#passing-values-to-evaluations-from-event-handlers),
       or an empty dictionary when none was supplied (see
       [Attaching metadata](#attaching-metadata)).
@@ -109,7 +109,7 @@ There are three ways to return them:
 
 - a **single number** when there is one objective and no nonlinear constraints;
 - a **numpy vector** or a **sequence** of numbers when there are several
-  objectives or nonlinear constraints — put the objectives first, then the
+  objectives or nonlinear constraints, with the objectives first, then the
   constraints;
 - an [`EvaluationFunctionResult`][ropt.EvaluationFunctionResult]
   when you also want to attach `metadata`; it holds `objectives`, `constraints`
@@ -123,7 +123,7 @@ If a realization fails to compute, return `float("nan")` or `numpy.nan` for it.
 `ropt` treats `NaN` as a failed realization and keeps going, as long as enough
 realizations succeed. How many is enough is set by
 [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations),
-which defaults to *all* of them — so a single `NaN` ends the optimization with
+which defaults to *all* of them, so a single `NaN` ends the optimization with
 `TOO_FEW_REALIZATIONS` unless you lower it.
 
 !!! warning
@@ -183,8 +183,7 @@ if outcome.results is not None:
 ```
 
 `outcome.results` is `None` when the optimization produced no valid result: too few
-realizations
-succeeded, or no result ever satisfied the constraints — see
+realizations succeeded, or no result ever satisfied the constraints. See
 [When something goes wrong](#when-something-goes-wrong). One check therefore
 covers every field.
 
@@ -247,7 +246,7 @@ from ropt import ExitCode
 
 def stop_if_good_enough(result):
     if result.target_objective is not None and result.target_objective < 1e-6:
-        return True  # good enough — stop this optimization
+        return True  # Stop this optimization once the result is good enough.
     return None
 
 
@@ -318,7 +317,7 @@ the callback ends the run.
 You can attach arbitrary **metadata** to an optimization or evaluation, from two
 sources:
 
-- **Run defaults** — pass a `metadata` dict to `optimize`, `evaluate`, or
+- **Run defaults**: pass a `metadata` dict to `optimize`, `evaluate`, or
   `evaluate_batch`. `ropt` copies these values at run start and uses them as
   defaults for each batch, which is one way to tag an optimization:
 
@@ -334,7 +333,7 @@ sources:
   throughout the run. With several optimizations at once, a run identifier
   distinguishes them; see [Give each optimization an ID](multiple_runs.md).
 
-- **Per evaluation** — return an
+- **Per evaluation**: return an
   [`EvaluationFunctionResult`][ropt.EvaluationFunctionResult]
   from the evaluation function with a `metadata` field. For a function
   evaluation, this value is stored per realization, next to the objective
@@ -358,7 +357,7 @@ sources:
 
   A key does not have to be set on every evaluation. Missing entries get
   `np.nan` for numeric values and `None` otherwise, so a numeric column with
-  missing entries is widened to `float64` — numpy has no integer NaN. A key
+  missing entries is widened to `float64` because NumPy has no integer NaN. A key
   set on every evaluation keeps its natural dtype, and mixing strings and
   non-strings under one key raises a `ValueError`.
 
@@ -482,9 +481,9 @@ which evaluates a single vector and then a matrix of them.
 ## When something goes wrong
 
 Not every problem is an exception. An optimization that cannot make progress
-still returns normally, and indicates why in `outcome.exit_code` —
-`TOO_FEW_REALIZATIONS` when not enough realizations produced a value, for
-instance. An optimization that is aborted, for instance because another
+still returns normally and indicates why in `outcome.exit_code`. For example,
+`TOO_FEW_REALIZATIONS` means that not enough realizations produced a value.
+An optimization that is aborted, for instance because another
 function given to the same `run` call raised, raises
 [`AbortedError`][ropt.exceptions.AbortedError] instead (see
 [Failures and Aborts](failures.md)).
@@ -520,7 +519,7 @@ What *is* raised falls into three groups:
       work it started is forcefully stopped before it finishes.
 
 - **Exceptions from your own evaluation function** are not caught. They travel
-  back from wherever the evaluation ran — including a worker thread or process —
+  back from wherever the evaluation ran, including a worker thread or process,
   and are re-raised from the `optimize` call. Return `float("nan")` or
   `numpy.nan` instead if a failed realization should be tolerated rather than
   fatal.
@@ -552,9 +551,9 @@ from `ropt`:
 from ropt import ExitCode
 ```
 
-The enumerations that name configuration values —
-[`VariableType`][ropt.enums.VariableType] and
-[`BoundaryType`][ropt.enums.BoundaryType] — are in
+The enumerations that name configuration values
+([`VariableType`][ropt.enums.VariableType] and
+[`BoundaryType`][ropt.enums.BoundaryType]) are in
 [`ropt.enums`][ropt.enums]. Their members are strings, so a configuration
 accepts either the member or the value it equals:
 

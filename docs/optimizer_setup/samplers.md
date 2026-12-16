@@ -39,7 +39,7 @@ configuration.
 
 ## Sample scaling
 
-Samplers produce **unscaled** perturbations — values with a characteristic
+Samplers produce **unscaled** perturbations, values with a characteristic
 magnitude of approximately one. During gradient estimation these samples are
 multiplied element-wise by the `perturbation_magnitudes` defined in
 [`VariablesConfig`][ropt.config.VariablesConfig].
@@ -76,7 +76,7 @@ sampler defined in a script or a notebook is made selectable with
 The runnable script is
 [examples/sampler.py](https://github.com/TNO-ropt/ropt/blob/main/examples/sampler.py),
 which perturbs one variable at a time. With one perturbation per variable and a
-unit step, the gradient estimate is a forward finite difference — which shows
+unit step, the gradient estimate is a forward finite difference, which shows
 that perturbations need not be random at all. Its second method scales each step
 by a random factor instead, and the two optimizations differ in `shared` to show
 where that flag changes the samples.

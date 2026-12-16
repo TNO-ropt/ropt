@@ -27,7 +27,7 @@ than the event itself. See [Writing your own handler](handlers.md#writing-your-o
 for the event types and how to handle them.
 
 Each [`Results`][ropt.results.Results] object represents the outcome of the
-calculation for a **single variable vector** — that is, the objective and
+calculation for a **single variable vector**, that is, the objective and
 gradient values computed at one point in variable space. However, the optimizer
 may request evaluations at multiple variable vectors in a single batch (for
 example, multiple perturbations or multiple candidates in a gradient-free
@@ -36,9 +36,9 @@ objects, one per variable vector evaluated in that batch.
 
 Two concrete subclasses exist:
 
-- [`FunctionResults`][ropt.results.FunctionResults] — objective and constraint
+- [`FunctionResults`][ropt.results.FunctionResults]: objective and constraint
   values for a batch.
-- [`GradientResults`][ropt.results.GradientResults] — gradient estimates for
+- [`GradientResults`][ropt.results.GradientResults]: gradient estimates for
   the objective and constraints.
 
 ### Fields of function and gradient results { #what-each-field-holds }
@@ -51,22 +51,22 @@ data in [`ResultField`][ropt.results.ResultField] objects. For example, a
 
 #### `FunctionResults` fields
 
-- **`variables`** — the variable vector that was evaluated.
-- **`target_objective`** — the single weighted scalar the optimizer minimizes
+- **`variables`**: the variable vector that was evaluated.
+- **`target_objective`**: the single weighted scalar the optimizer minimizes
   (0-D array), or `None` if no aggregate could be formed. Always in the domain
   the optimizer works in; see [Scaling of results](#scaling-of-results).
-- **`evaluations`** ([`FunctionEvaluations`][ropt.results.FunctionEvaluations])
-  — the raw per-realization values returned by the evaluator:
+- **`evaluations`** ([`FunctionEvaluations`][ropt.results.FunctionEvaluations]):
+  the raw per-realization values returned by the evaluator:
     - `objectives`: objective values per realization.
     - `constraints`: constraint values per realization (only present when
       nonlinear constraints are configured).
     - `metadata`: optional dict of per-realization metadata arrays.
-- **`functions`** ([`Functions`][ropt.results.Functions]) — aggregated values
+- **`functions`** ([`Functions`][ropt.results.Functions]): aggregated values
   derived from the per-realization evaluations (or `None` if too few
   realizations succeeded):
     - `objectives`: individual objective values.
     - `constraints`: individual constraint values (if configured).
-- **`realizations`** ([`Realizations`][ropt.results.Realizations]) — ensemble
+- **`realizations`** ([`Realizations`][ropt.results.Realizations]): ensemble
   metadata:
     - `evaluated_realizations`: boolean array indicating which realizations were
       evaluated.
@@ -77,7 +77,7 @@ data in [`ResultField`][ropt.results.ResultField] objects. For example, a
     - `constraint_weights`: per-realization constraint weights, or `None` unless
       nonlinear constraints and a realization filter are both configured and at
       least one realization succeeded.
-- **`constraint_info`** ([`ConstraintInfo`][ropt.results.ConstraintInfo]) —
+- **`constraint_info`** ([`ConstraintInfo`][ropt.results.ConstraintInfo]):
   constraint bound information. Present when bounds or constraints are defined.
   Contains two kinds of data for each constraint type (bound, linear, and
   nonlinear):
@@ -96,22 +96,22 @@ data in [`ResultField`][ropt.results.ResultField] objects. For example, a
 
 #### `GradientResults` fields
 
-- **`variables`** — the unperturbed variable vector.
-- **`perturbed_variables`** — perturbed variable values.
-- **`target_gradient`** — the gradient the optimizer descends, or `None` if
+- **`variables`**: the unperturbed variable vector.
+- **`perturbed_variables`**: perturbed variable values.
+- **`target_gradient`**: the gradient the optimizer descends, or `None` if
   estimation failed. Always in the domain the optimizer works in.
-- **`evaluations`** ([`GradientEvaluations`][ropt.results.GradientEvaluations])
-  — the raw per-perturbation values returned by the evaluator:
+- **`evaluations`** ([`GradientEvaluations`][ropt.results.GradientEvaluations]):
+  the raw per-perturbation values returned by the evaluator:
     - `perturbed_objectives`: objective values for each perturbation.
     - `perturbed_constraints`: constraint values for each perturbation (if
       configured).
     - `metadata`: optional dict of per-realization/perturbation metadata
       arrays.
-- **`gradients`** ([`Gradients`][ropt.results.Gradients]) — aggregated gradient
+- **`gradients`** ([`Gradients`][ropt.results.Gradients]): aggregated gradient
   values (or `None` if estimation failed):
     - `objectives`: per-objective gradients.
     - `constraints`: per-constraint gradients (if configured).
-- **`realizations`** ([`Realizations`][ropt.results.Realizations]) — same
+- **`realizations`** ([`Realizations`][ropt.results.Realizations]): same
   structure as for `FunctionResults` (see above).
 
 The shape and meaning of each array dimension are listed under
@@ -125,7 +125,8 @@ Every [`Results`][ropt.results.Results] object carries:
 - **`batch_id`**: an integer identifying the evaluation batch
   (potentially generated by the evaluator).
 - **`metadata`**: a dictionary of additional information generated during
-  optimization. Not interpreted by `ropt` — useful for reporting and analysis.
+  optimization. You can use it for reporting and analysis. `ropt` does not
+  interpret it.
 - **`names`**: a mapping from dimension names to label tuples. Keys are
   [`AxisName`][ropt.enums.AxisName] values, or the name of a metadata key that
   adds a [user-defined dimension](#user-defined-axes). These labels are used
@@ -222,7 +223,7 @@ $n_l$ of linear constraints, $n_r$ of realizations and $n_p$ of perturbations.
 
     `target_objective`: the single weighted value the optimizer minimizes.
 
-    - Shape $()$ — a 0-D array with no dimensions.
+    - Shape $()$ (a 0-D array with no dimensions).
 
 === "Objectives"
 
@@ -453,7 +454,7 @@ compared between optimizations.
 
 Results carry two independent kinds of metadata, neither interpreted by `ropt`:
 
-- **Result metadata** — the `metadata` dict on every
+- **Result metadata**: the `metadata` dict on every
   [`Results`][ropt.results.Results] object. Pass defaults as `metadata=` to
   [`optimize`][ropt.optimize], [`evaluate`][ropt.evaluate], or
   [`evaluate_batch`][ropt.evaluate_batch], for example `{"run_id": 7}` to
@@ -462,7 +463,7 @@ Results carry two independent kinds of metadata, neither interpreted by `ropt`:
   can add or override values for one batch. The evaluation function receives
   the effective values as `context.metadata`, and each result records an
   independent copy. Later updates do not change earlier results.
-- **Per-realization metadata** — the `metadata` dict on the `evaluations` field,
+- **Per-realization metadata**: the `metadata` dict on the `evaluations` field,
   with one array entry per realization. It is produced by the objective when it
   returns an
   [`EvaluationFunctionResult`][ropt.EvaluationFunctionResult]
@@ -589,7 +590,7 @@ By default, each dimension of an exported field becomes a row label.
 For example, `objectives` in
 [`FunctionEvaluations`][ropt.results.FunctionEvaluations] has dimensions
 identified by `REALIZATION` and `OBJECTIVE`, so exporting it keeps both in the
-row labels — now with the configured names:
+row labels, now with the configured names:
 
 ```python
 df = result.to_pandas(["evaluations.objectives"])
@@ -814,8 +815,8 @@ batch_id  realization  evaluations.objectives,val  evaluations.objectives,cost
 !!! note
 
     Because polars keeps the keys as real columns, it can join fields that vary
-    at different granularities — for example a per-batch gradient with
-    per-perturbation evaluations — by repeating the coarser values across the
-    finer rows. Pandas cannot align such fields and returns them as disjoint
-    blocks of rows padded with missing values instead. Only polars produces a
+    at different granularities by repeating the coarser values across the
+    finer rows. For example, it can join a per-batch gradient with
+    per-perturbation evaluations. Pandas cannot align such fields and instead
+    returns disjoint blocks of rows padded with missing values. Only polars produces a
     single table that mixes granularities.

@@ -8,8 +8,8 @@ session has an abort scope of its own, which is the current scope in its
 `abort()` aborts it.
 
 A call without a pool is nested in the current scope where it is made, which in
-the `with` block is the scope of the session. Any number of pools — and any
-number of sessions — can be open at once.
+the `with` block is the scope of the session. Any number of pools and sessions
+can be open at once.
 """
 
 from __future__ import annotations
@@ -70,12 +70,12 @@ class Session:
 
     A session may be opened inside another, and pools from different sessions
     never interact; a session opened inside another session's `with` block, or
-    inside a call made there, is aborted with it. A session is single use —
-    once closed it cannot be reopened.
+    inside a call made there, is aborted with it. A session is single use:
+    once closed, it cannot be reopened.
 
     [`abort`][ropt.Session.abort] aborts the calls given its pools or made in
-    its `with` block, which is what a caller on another thread — a signal handler,
-    a user interface — calls to bring them down.
+    its `with` block. You can call it from another thread, a signal handler
+    or a user interface.
     """
 
     def __init__(self) -> None:

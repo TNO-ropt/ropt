@@ -85,9 +85,9 @@ This sets the magnitudes to `[5.0, 1.0]`, or 5% of each variable's bound width.
 After a perturbed value is computed, it may fall outside the variable bounds.
 `boundary_types` controls the correction strategy:
 
-- `"none"` — leave as-is.
-- `"truncate"` — clamp to the nearest bound.
-- `"mirror"` — reflect through the violated bound.
+- `"none"`: leave as-is.
+- `"truncate"`: clamp to the nearest bound.
+- `"mirror"`: reflect through the violated bound.
 
 These are the values of [`BoundaryType`][ropt.enums.BoundaryType], whose
 members may be written in their place.
@@ -147,12 +147,12 @@ The `evaluation_policy` field of the `optimizer` section
 ([`OptimizerConfig.evaluation_policy`][ropt.config.OptimizerConfig]) picks one
 of:
 
-- `"auto"` — compute objectives and gradients strictly when the backend requests
+- `"auto"`: compute objectives and gradients strictly when the backend requests
   them. The default, and the policy that performs the fewest evaluations.
-- `"speculative"` — also compute the gradient whenever an objective is
+- `"speculative"`: also compute the gradient whenever an objective is
   requested. Improves load balancing on HPC clusters when gradient evaluations
   are likely to be needed soon.
-- `"separate"` — never combine function and gradient evaluations into a single
+- `"separate"`: never combine function and gradient evaluations into a single
   batch. The functions are evaluated first, so a
   [realization filter](realization_filters.md) can set the weight of some
   realizations to zero before the gradient is evaluated. The gradient evaluation

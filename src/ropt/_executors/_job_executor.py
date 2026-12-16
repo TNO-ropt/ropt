@@ -313,9 +313,9 @@ class JobExecutorBase(ExecutorBase):
     """Runs work items as separate processes that communicate through files.
 
     Subclasses decide what a job is: how one is started, how to tell which are
-    still running, and how to cancel one. Everything between those three
-    answers — the file layout, the worker cap, starting and collecting,
-    cancellation — lives here.
+    still running, and how to cancel one. This base class defines the file
+    layout, enforces the worker limit and coordinates job submission, result
+    collection and cancellation.
     """
 
     # Names this kind of job in log messages, and the thing that runs them.

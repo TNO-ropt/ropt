@@ -49,16 +49,17 @@ none. An optimization that stops part-way therefore still returns what it had
 reached. See [When something goes wrong](../running/running.md#when-something-goes-wrong).
 
 **`FINISHED` does not mean a limit was reached.** It is the exit code
-for every optimization the backend ended by itself — because it converged, or
-because it reached `max_iterations` or `convergence_tolerance`. Those two live in
+for every optimization the backend ended by itself, whether it converged or
+reached `max_iterations` or `convergence_tolerance`. Those two live in
 the `backend` section and are enforced by the algorithm rather than counted by
 `ropt`, so an optimization can stop far short of `max_functions`, and the exit
 code does not distinguish which of the three applied. Only `MAX_FUNCTIONS_REACHED` and
 `MAX_BATCHES_REACHED` correspond to a limit `ropt` enforced itself.
 
 **A broken worker pool is an error, not a failed realization.** When the pool
-itself fails — a worker process is killed, a cluster job never writes its result
-— the optimization stops with an [`ExecutionError`][ropt.exceptions.ExecutionError] giving
+itself fails (for example, a worker process is killed or a cluster job never
+writes its result), the optimization stops with an
+[`ExecutionError`][ropt.exceptions.ExecutionError] giving
 the reason the first lost evaluation gave. It is not absorbed as a `NaN`,
 because a result computed over the workers that survived is indistinguishable
 from one computed over the whole ensemble.
@@ -76,7 +77,7 @@ from one computed over the whole ensemble.
 **Outside your process, your objective works on a copy.** On a
 [process pool](../running/parallel.md#process-pool) or an HPC pool,
 your evaluation function is sent to a worker together with the data it uses. Anything
-it writes there — a global, a cache, a list it appends to — is thrown away when
+it writes there (to a global, a cache or a list, for example) is discarded when
 the worker finishes. Return what you need instead; see
 [Handlers and separate processes](../results/handlers.md#handlers-and-separate-processes).
 
@@ -88,8 +89,8 @@ evaluation function is called from several threads at once and has to tolerate
 that. See [Running Multiple Optimizations](../running/multiple_runs.md).
 
 **Metadata is copied with `copy.deepcopy`.** Every result gets its own copy of
-the `metadata` you passed, so keep it to plain data — numbers, strings, lists,
-arrays. A lock, an open file, or a database connection cannot be copied and
+the `metadata` you passed, so keep it to plain data such as numbers, strings,
+lists and arrays. A lock, an open file, or a database connection cannot be copied and
 raises a `TypeError` in the middle of the optimization.
 
 **An exception from your objective is not turned into a failed realization.** It
@@ -111,7 +112,7 @@ fails](../running/parallel.md#when-an-evaluation-fails).
 **An optimization evaluates with the pool it was given, and no other.**
 Nothing is picked up from the surrounding code. An optimization started with
 [`optimize`][ropt.optimize] without a pool evaluates inside your own program, on
-the thread that called it — even if a pool exists next to it.
+the thread that called it, even if a pool exists next to it.
 
 **Threads cannot be interrupted.** Evaluations with a thread pool run to
 completion even after Ctrl-C, because Python cannot interrupt a thread from

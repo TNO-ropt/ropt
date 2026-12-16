@@ -122,13 +122,12 @@ class EvaluationStatus(IntEnum):
 class ExitCode(IntEnum):
     """Enumerates the reasons a task ends.
 
-    An optimization either **stops** or is **aborted**. It stops when a
-    condition on the optimization is met — the optimizer converged, a budget
-    ran out, a handler decided the results were good enough — so it ends at a
-    point that satisfied a stated criterion, and its result carries the code. A
-    task of any kind is aborted when something ends it regardless of its state,
-    and it then raises [`AbortedError`][ropt.exceptions.AbortedError], which
-    carries the code.
+    An optimization either **stops** or is **aborted**. It stops when a stated
+    criterion is met. For example, the optimizer converges, a budget runs out,
+    or a handler stops the optimization because the results are good enough.
+    The result carries the exit code. A task of any kind is aborted when
+    something ends it regardless of its state. It then raises
+    [`AbortedError`][ropt.exceptions.AbortedError], which carries the code.
 
     Each member carries a short description in
     [`message`][ropt.enums.ExitCode.message], for reporting.

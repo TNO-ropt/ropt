@@ -62,8 +62,8 @@ class RealizationAggregator(ABC):
         to account for them.
 
         Args:
-            functions: Shape `(n_realizations,)` — per-realization values.
-            weights:   Shape `(n_realizations,)` — realization weights.
+            functions: Per-realization values of shape `(n_realizations,)`.
+            weights:   Realization weights of shape `(n_realizations,)`.
 
         Returns:
             Aggregated value (scalar or 1-D array).
@@ -81,16 +81,16 @@ class RealizationAggregator(ABC):
         When `pool_realizations` is `False` (default), `gradient` has shape
         `(n_realizations, n_variables)` and must be combined using `weights`.
         When `True`, a single pooled gradient of shape `(n_variables,)` is
-        passed instead — suitable only for aggregators that compute a
-        simple weighted combination (for example the mean). Aggregators that need each
+        passed instead. This works only for aggregators that compute a simple
+        weighted combination (for example the mean). Aggregators that need each
         realization's own gradient (for example standard deviation, via the chain
         rule) are incompatible with pooling and should raise `ValueError` from
         `init`.
 
         Args:
-            functions: Shape `(n_realizations,)` — the per-realization values.
+            functions: Per-realization values of shape `(n_realizations,)`.
             gradient:  Shape `(n_realizations, n_variables)`, or `(n_variables,)`.
-            weights:   Shape `(n_realizations,)` — realization weights.
+            weights:   Realization weights of shape `(n_realizations,)`.
 
         Returns:
             1-D array of shape `(n_variables,)`.

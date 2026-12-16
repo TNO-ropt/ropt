@@ -192,9 +192,9 @@ def current_abort_scope() -> AbortScope | None:
 def aborting() -> bool:
     """Return whether the call that runs the calling code is being aborted.
 
-    Code that a call runs — an evaluation function, an event handler, a report
-    callback, or a function given to [`run`][ropt.run] — can call this
-    to stop early once that call is aborted. In the `with` block of a session it
+    An evaluation function, an event handler, a report callback or a function
+    given to [`run`][ropt.run] can use this check to stop early if the enclosing
+    call is aborted. In the `with` block of a session it
     returns whether the session is aborted. It returns `False` outside any call
     and session block, which includes the jobs of an HPC pool. In the worker
     processes of a process pool it turns `True` within a fraction of a second

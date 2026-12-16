@@ -1,7 +1,7 @@
 # Nested Optimization
 
 Some problems split naturally into two layers: a few variables that are awkward
-for one method — integers, say, or switches — and the rest, which a gradient
+for one method (such as integers or switches) and the rest, which a gradient
 method handles well. **Nested optimization** solves them in two loops. An outer
 optimization varies the awkward variables, and every outer evaluation runs a
 complete inner optimization over the remaining ones, returning the best value it
@@ -16,17 +16,16 @@ reached.
     by changing a single line.
 
 Nothing in `ropt` is dedicated to this: the outer evaluation function
-calls [`optimize`][ropt.optimize] itself. What needs care is the plumbing
-around it — which
-variables each layer owns, which pool each layer evaluates on, and how to
-get the results out.
+calls [`optimize`][ropt.optimize] itself. You choose which variables each
+layer controls, which pool it uses for evaluations and how to retrieve the
+results.
 
 ```mermaid
 flowchart TB
     subgraph proc["your process"]
         direction LR
         outer["outer optimize<br/>(integer variables)"]
-        subgraph touter["outer thread_pool — 2 threads"]
+        subgraph touter["outer thread_pool (2 threads)"]
             direction TB
             in1["outer eval →<br/>inner optimize"]
             in2["outer eval →<br/>inner optimize"]
@@ -37,7 +36,7 @@ flowchart TB
         in1 -.->|"results"| grp
         in2 -.->|"results"| grp
     end
-    subgraph pinner["inner process_pool — 2 workers"]
+    subgraph pinner["inner process_pool (2 workers)"]
         direction TB
         w1["worker"]
         w2["worker"]
@@ -67,8 +66,7 @@ change. The `mask` field does this, and the two masks are complements:
 A masked-out variable keeps the value it was given and is not passed to the
 optimizer, so the inner optimization treats the outer variables as constants and
 the outer optimization never touches the inner ones. The two layers can otherwise
-be
-configured completely differently — here the outer is integer-valued and
+use different configurations. Here the outer optimization is integer-valued and
 gradient-free, while the inner is continuous and uses an ensemble of five
 realizations. See [`variables`](../optimizer_setup/configuration_sections.md#variables)
 for the field, and
@@ -135,9 +133,8 @@ objects; with a process pool they would arrive as copies, which `ropt`
 refuses. The inner pool is a **process** pool, which is where the real
 work goes.
 
-That is also where a cluster belongs. Swapping the inner pool for an
-[`hpc_pool`][ropt.Session.hpc_pool] is the whole change — the inner
-evaluations become cluster jobs, and the layer above is untouched:
+To run the inner evaluations as cluster jobs, replace the inner pool with an
+[`hpc_pool`][ropt.Session.hpc_pool]. The outer optimization stays unchanged:
 
 ```python
 inner_pool = s.hpc_pool(workers=50, workdir="/scratch/my-run")
@@ -158,7 +155,7 @@ optimization's realizations compete for those workers. See
 
 Handing the inner optimization the pool it is already running on would deadlock,
 and
-`ropt` refuses it rather than hanging — see
+`ropt` refuses it rather than hanging. See
 [Pools inside an evaluation](parallel.md#pools-inside-an-evaluation) for
 why.
 

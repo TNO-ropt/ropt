@@ -53,17 +53,17 @@ Running this finds variables close to `[1, 1]`.
 
 Every `ropt` optimization needs three things:
 
-1. **A config dictionary** — it describes the problem. Here we set only the
+1. **A config dictionary** describes the problem. Here we set only the
    minimum: how many variables there are, and a small `perturbation_magnitudes`
    value that `ropt` uses to estimate gradients. See
    [Optimization Choices](../optimizer_setup/choices.md) surveys the main
    decisions, including scaling, constraints, ensemble treatment and methods.
    See [Configuration Reference](../optimizer_setup/configuration_sections.md)
    for the full list of settings.
-2. **An evaluation function** — a Python function that takes a set of variable
+2. **An evaluation function** is a Python function that takes a set of variable
    values and returns the number to minimize. See
    [Running Optimizations](../running/running.md#the-evaluation-function).
-3. **A start point** — the variable values to start from.
+3. **A start point** specifies the initial variable values.
 
 [`optimize`][ropt.optimize] combines these three, runs the optimization, and
 returns an [`OptimizationResult`][ropt.OptimizationResult]. Its `results` field

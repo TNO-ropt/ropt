@@ -29,8 +29,8 @@ which are enough for most basic optimization tasks.
 ??? info "Why `cloudpickle`?"
 
     Some ways of running evaluations do not call your function inside your own
-    program: they start separate processes — on your own machine, or as jobs on
-    an HPC cluster — and run it there. Your function and its data must be copied
+    program. They run it in separate processes on your own machine or as jobs
+    on an HPC cluster. Your function and its data must be copied
     into those processes, which Python does with its standard `pickle` module.
     `pickle` copies a function by storing its name, so the other process can
     only rebuild functions and classes that are defined at the top level of a

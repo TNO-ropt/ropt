@@ -1,8 +1,8 @@
 # Choosing an Optimizer
 
-Every optimization needs an algorithm and a criterion for stopping. `ropt`
-supplies a default for both — SciPy's SLSQP, running until it converges — so
-neither has to be configured for a first optimization. This page covers what to
+Every optimization needs an algorithm and a criterion for stopping. By default,
+`ropt` runs SciPy's SLSQP until it converges. You need not configure either
+setting for a first optimization. This page covers what to
 change when the default is not appropriate.
 
 The two settings live in different places: **`backend` selects and configures
@@ -74,8 +74,8 @@ descriptors are redirected; see
 [Logging while the optimizer is running](../running/logging.md#logging-during-an-optimization).
 
 This is useful when a backend cannot safely share a process with the rest of
-your program — for example one that crashes the interpreter, leaks memory,
-keeps state between optimizations, or links against native libraries that clash
+your program. For example, a backend might crash the interpreter, leak memory,
+keep state between optimizations or link against native libraries that clash
 with your other dependencies.
 
 It is also the answer for a backend that **cannot run alongside anything else in
@@ -87,7 +87,7 @@ the whole process, so it breaks another optimization's relative output path, and
 any file your evaluation function opens by relative name, just as surely. Each
 backend states in its own documentation whether this applies to it; where it
 does, `external/` is what lets it run alongside anything else, because the state
-it needs is then its own. This matters as soon as optimizations overlap — see
+it needs is then its own. This matters as soon as optimizations overlap. See
 [Running Multiple Optimizations](../running/multiple_runs.md).
 
 Two details differ from the other backends:
@@ -142,8 +142,8 @@ sections**:
 
 The division follows who enforces the limit. `ropt` counts batches and function
 evaluations itself, so those belong to `optimizer`. Iterations and convergence
-are the algorithm's own criteria — their exact meaning depends on the method,
-and not every backend supports them — so they belong to `backend`.
+are the algorithm's own criteria, so they belong to `backend`. Their exact
+meaning depends on the method, and not every backend supports them.
 
 ```python
 CONFIG = {
@@ -186,7 +186,7 @@ Backends can report their own progress, which is disabled by default:
 `verbose` determines whether output is produced at all. Where it goes is separate:
 `optimizer.stdout` and `optimizer.stderr` capture it to files, resolved against
 `optimizer.output_dir`. Capture rewires process-global state, so only one
-optimization at a time can use it — leave those unset on optimizations that
+optimization at a time can use it. Leave both settings unset on optimizations that
 overlap. See
 [`optimizer`](configuration_sections.md#optimizer) for the details.
 

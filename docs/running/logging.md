@@ -2,8 +2,8 @@
 
 `ropt` reports its progress through Python's standard
 [`logging`](https://docs.python.org/3/library/logging.html) module. Switching it
-on takes one line and needs no code of your own. To *collect* what an
-optimization produces — to keep results, tabulate them, or stop it early — use
+on takes one line and needs no code of your own. To *collect* results,
+tabulate them or stop an optimization early, use
 [result handlers](../results/handlers.md) instead.
 
 ## Turning it on
@@ -48,7 +48,7 @@ it had.
 
 **The reason for stopping** is stated before the optimization ends, and the
 closing line
-names the [`ExitCode`][ropt.enums.ExitCode] it finished with — the same one
+names the [`ExitCode`][ropt.enums.ExitCode] it finished with, the same one
 `result.exit_code` reports. See
 [When something goes wrong](running.md#when-something-goes-wrong) for what each
 reason means.
@@ -79,8 +79,8 @@ raises, or is named by the exit code the optimization ends with. See
 
 ## Sending the output somewhere else
 
-`logging.basicConfig()` writes to the console. To send `ropt`'s output somewhere
-of its own — a file, a window, a queue — give the `ropt` logger a destination and
+`logging.basicConfig()` writes to the console. To send `ropt`'s output to a
+separate file, window or queue, give the `ropt` logger a destination and
 stop its output from reaching the rest of your program's logging:
 
 ```python
@@ -97,7 +97,7 @@ ropt_logger.propagate = False
 
 The last line is what separates `ropt` from the rest of your program. Without
 it, the output reaches this file *and* whatever the rest of your application
-does with logging — so if you also called `logging.basicConfig()`, every line
+does with logging, so if you also called `logging.basicConfig()`, every line
 appears twice.
 
 ## While the optimizer is running { #logging-during-an-optimization }
@@ -155,7 +155,6 @@ threads can still be captured.
 
     `DEBUG` traces the mechanism: one line per optimizer callback, per
     dispatched batch and per cluster job, plus the configuration the
-    optimization started from. It is verbose — a gradient-based method
-    requests functions and gradients separately on most iterations, and each
-    request is a line —
-    but it is what to attach to a bug report.
+    optimization started from. The output can be long because a gradient-based
+    method requests functions and gradients separately on most iterations, and
+    each request produces a line. Attach this output to a bug report.

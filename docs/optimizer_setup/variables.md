@@ -1,9 +1,9 @@
 # Variables
 
 The variable vector is the one thing every configuration must define: the values
-the optimizer is allowed to change. `variable_count` sets how many there are,
-and everything else about them — bounds, types, which are held fixed, and the
-units the optimizer works in — is optional.
+the optimizer is allowed to change. `variable_count` sets how many there are.
+All other settings are optional: bounds, types, which variables are held fixed,
+and the units the optimizer works in.
 
 ```python
 CONFIG = {
@@ -103,7 +103,7 @@ transformation details.
 
 ## Perturbations
 
-The remaining fields of the section — `perturbation_magnitudes`,
-`boundary_types`, `samplers` and `seed` — describe how variables are perturbed
+The remaining fields (`perturbation_magnitudes`, `boundary_types`, `samplers`
+and `seed`) describe how variables are perturbed
 when a gradient is estimated, rather than the variables themselves. They are
 covered in [Stochastic Gradients](gradients.md) and [Samplers](samplers.md).

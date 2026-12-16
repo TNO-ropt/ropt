@@ -97,11 +97,11 @@ class Sampler(ABC):
             element-wise by the `perturbation_magnitudes` defined in the
             [`VariablesConfig`][ropt.config.VariablesConfig].
 
-            Samples with a characteristic scale of approximately one — drawn,
-            for example, from a distribution with a standard deviation of 1, or
-            uniformly from `[-1, 1]` — let the
-            `perturbation_magnitudes` control the effective size of the
-            perturbations applied to the variables directly.
+            When samples have a characteristic scale of approximately one,
+            `perturbation_magnitudes` directly controls the effective size of
+            the perturbations applied to the variables. For example, draw
+            samples from a distribution with a standard deviation of 1 or
+            uniformly from `[-1, 1]`.
 
         Args:
             realization_count:  The number of realizations in the ensemble.

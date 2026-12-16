@@ -1,9 +1,8 @@
 """Defines a class for running evaluations as local processes.
 
-A local job is what [`JobExecutorBase`][] calls a job: this module supplies the
-three answers it needs — how to start one, how to tell which are still running,
-and how to cancel one — for the case where the machine running `ropt` is also
-the machine running the work.
+This module implements the job operations of [`JobExecutorBase`][] for jobs
+on the machine running `ropt`. It starts jobs, checks which are still running
+and cancels jobs.
 
 It sits between the process pool and the cluster: like a cluster job, each
 evaluation gets an interpreter of its own that can be killed outright and whose

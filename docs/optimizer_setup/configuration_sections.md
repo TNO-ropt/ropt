@@ -504,7 +504,7 @@ and 2 objectives:
 }
 ```
 
-You only need to provide labels for dimensions you want named — unlabelled
+You only need to provide labels for dimensions you want named. Unlabelled
 dimensions default to integer indices. See
 [Working with Results](../results/results.md) for how these labels appear in
 exported DataFrames.

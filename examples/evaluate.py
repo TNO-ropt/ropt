@@ -1,8 +1,8 @@
 """Evaluate variable vectors without optimizing, via `evaluate`/`evaluate_batch`.
 
 `evaluate` runs a single vector; `evaluate_batch` runs the rows of a matrix and
-returns one result per row. Neither runs an optimizer — they just compute the
-objective (and any constraints) for the vectors you supply.
+returns one result per row. Both compute the objective and any constraints
+for the vectors you supply without running an optimizer.
 """
 
 from typing import Any

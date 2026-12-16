@@ -17,7 +17,7 @@ imported or registered by hand.
     also accepts an already-constructed object, so a `Sampler` subclass can be
     passed straight into the configuration (see [Providing optimizer
     components](../optimizer_setup/configuration.md#providing-optimizer-components)).
-    Write a plugin when the component should be selectable by name — typically
+    Write a plugin when the component should be selectable by name, typically
     when you ship it in a package for others to configure.
 
 ## The plugin areas
@@ -36,7 +36,7 @@ and its own base class:
 
 Subclass the base class of the area and add one class attribute:
 
-- **`methods`** — the method names the class provides, as a set. The names are
+- **`methods`**: the method names the class provides, as a set. The names are
   matched case-insensitively, so they may be written in any case. Include
   `"default"` if the class has a standard choice, so that
   `"my_package/default"` selects it; leave it out if it does not, and the name
@@ -44,12 +44,12 @@ Subclass the base class of the area and add one class attribute:
 
 Two things are optional:
 
-- **`discoverable`** — set it to `False` to keep the plugin from being matched
+- **`discoverable`**: set it to `False` to keep the plugin from being matched
   when a configuration gives a bare method name without a plugin prefix. The
   built-in [`external`][ropt.backend.external.ExternalBackend] backend does
   this, because its method names belong to the backend it delegates to. The
   default is `True`.
-- **`methods` as a predicate** — a class that cannot enumerate what it supports
+- **`methods` as a predicate**: a class that cannot enumerate what it supports
   may instead set `methods` to a function taking a method name and returning a
   `bool`. Use this only when the names are not knowable in advance, for example
   when they are resolved against another installed package. A predicate receives
@@ -182,11 +182,10 @@ documentation table for them. The built-in SciPy backend uses it; see
 
 ## What a backend may not change
 
-A backend runs in the caller's process, alongside whatever else is in it —
-including other optimizations, since
-[`run`][ropt.run] can start several at once, each on a worker thread of a
-pool, with its own configuration. Anything a backend changes *per process*
-is therefore shared with unrelated optimizations, and cannot carry
+A backend shares the caller's process with other work, including other
+optimizations. [`run`][ropt.run] can start several at once, each on a worker
+thread of a pool, with its own configuration. Anything a backend changes
+*per process* is therefore shared with unrelated optimizations and cannot carry
 per-optimization settings.
 
 So while an optimization is in progress a backend must not change the working
@@ -195,9 +194,9 @@ and 2. Where the optimizer produces a log, configure the library to write it to
 a named file, which is per optimization, or to produce no output.
 
 Not every library allows this, and `ropt` does not work around the ones that do
-not. Such a backend must instead **state this in its own
-documentation**: that it needs exclusive process state — a working directory, a
-fixed file name, or state kept in the library between calls. What that rules out
+not. Such a backend must **state in its own documentation** that it needs
+exclusive process state, such as a working directory, a fixed file name or
+state kept in the library between calls. What that rules out
 is not "one at a time" but "anything at all at the same time": a changed working
 directory breaks another optimization in the process whatever backend it uses,
 and the user's evaluation function with it. Say that the backend cannot run
@@ -228,17 +227,17 @@ that `None` calls for opposite actions in different libraries: SciPy prints
 nothing unless asked, so it must be switched on, while NOMAD reports by default,
 so it is left alone.
 
-Set the corresponding option only if the user has not set it themselves —
-`setdefault` for a dictionary, or a check before appending for a list — so that
-a specific option such as `DISPLAY_DEGREE 3` takes precedence over the generic
+Set the corresponding option only if the user has not already set it. Use
+`setdefault` for a dictionary, or check before appending to a list. This lets
+a specific option such as `DISPLAY_DEGREE 3` take precedence over the generic
 flag instead of conflicting with it.
 
 ## Declaring native output { #declaring-native-output }
 
 `ropt` captures the optimizer's output by swapping `sys.stdout` and
-`sys.stderr` for the duration of the optimization. That catches anything printed
-from Python — which is most optimizers, including everything in SciPy except
-`tnc`.
+`sys.stderr` for the duration of the optimization. This captures anything
+printed from Python. Most optimizers print this way, including all the SciPy
+methods except `tnc`.
 A compiled optimizer, though, commonly writes to file descriptors 1 and 2
 directly, and never touches `sys.stdout` at all. So does a process the backend
 starts, such as a solver run as a separate program: it writes to the descriptors
@@ -257,7 +256,7 @@ class MyBackend(Backend):
 ```
 
 The answer may differ per method, in which case return it based on the
-configured method — the built-in SciPy backend returns `self._method == "tnc"`.
+configured method. The built-in SciPy backend returns `self._method == "tnc"`.
 The built-in [`external`][ropt.backend.external.ExternalBackend] backend always
 returns `True`, because it runs the optimizer in a child process.
 Declaring it for the whole backend when only some methods need it costs only a

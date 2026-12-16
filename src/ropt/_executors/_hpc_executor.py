@@ -1,9 +1,9 @@
 """Defines a class for running evaluations on a HPC cluster.
 
-A cluster job is what [`JobExecutorBase`][] calls a job: this module supplies the
-three answers it needs — how to submit one through `pysqa`, how to ask the
-scheduler which are still queued or running, and how to cancel one — plus the
-cluster-specific configuration that goes with them.
+This module implements the job operations of [`JobExecutorBase`][] for a
+cluster. It submits jobs through `pysqa`, queries the scheduler for queued
+and running jobs, and cancels jobs. It also provides the cluster-specific
+configuration for these operations.
 """
 
 from __future__ import annotations
@@ -86,12 +86,12 @@ class HPCExecutor(JobExecutorBase):
     ) -> None:
         """Initialize the HPC executor.
 
-        There are two ways to say how jobs are submitted, and they are mutually
-        exclusive. Either a `pysqa` configuration supplies the clusters, the
-        queues and their submission scripts — the normal case on an installed
-        cluster, where only `queue` need be given — or a `template` supplies the
-        submission script directly, in which case nothing is configured and
-        `scheduler` names the queueing system.
+        Choose one of two mutually exclusive ways to submit jobs. A `pysqa`
+        configuration supplies the clusters, queues and submission scripts.
+        On a cluster with this configuration installed, you normally only
+        need to specify `queue`. Alternatively, supply the submission script
+        directly as a `template` and name the queueing system with `scheduler`.
+        In that case no configuration is used.
 
         `workdir` must be an existing absolute path, and concurrently running
         executors need distinct ones: work item files are never overwritten. A
@@ -109,10 +109,11 @@ class HPCExecutor(JobExecutorBase):
         needs, the partition included.
 
         With a configuration, `cores` is clamped to the queue's minimum and
-        maximum, `run_time_max` to its maximum and defaults to it when not
-        given, and a numeric `memory_max` to its maximum — a string such as
-        `"4G"` is passed through unchanged. Entries of `submit_options` that are
-        `None` are dropped, so omitting a key and passing `None` mean the same
+        maximum. `run_time_max` is capped at the queue's maximum and defaults
+        to it. A numeric `memory_max` is capped at the queue's memory limit.
+        A string such as `"4G"` passes through unchanged. Entries of
+        `submit_options` that are `None` are dropped, so omitting a key and
+        passing `None` mean the same
         thing; a name the executor sets itself is rejected. A work item that
         failed keeps its captured output even under `cleanup`, which is the only
         record of why.

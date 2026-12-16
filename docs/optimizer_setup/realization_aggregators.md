@@ -9,9 +9,9 @@ optimizer, for example by taking their weighted mean.
 `ropt.realization_aggregator.default` module that provides two methods:
 
 - **`mean`** (or **`default`**): weighted average of realization values and
-  gradients — the standard approach for expected-value optimization.
+  gradients, the standard approach for expected-value optimization.
 - **`stddev`**: weighted standard deviation of realization values with
-  chain-rule gradients — useful when the optimization target is variability
+  chain-rule gradients, useful when the optimization target is variability
   rather than the mean.
 
 ## Selecting an aggregator

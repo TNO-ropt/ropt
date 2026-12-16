@@ -62,10 +62,11 @@ Unlike a result callback, a handler can be reused across several
 
 `ropt` ships a few ready-to-use handlers, all imported from `ropt`:
 
-- **[`HistoryHandler`][ropt.HistoryHandler]** — keeps every result, as used above.
-- **[`ResultsHandler`][ropt.ResultsHandler]** — keeps only one result: the best seen so far
-  (default), or the most recent.
-- **[`DataFrameHandler`][ropt.DataFrameHandler]** — collects results into a `pandas` or `polars` table.
+- **[`HistoryHandler`][ropt.HistoryHandler]** keeps every result, as used above.
+- **[`ResultsHandler`][ropt.ResultsHandler]** keeps only one result: the best
+  seen so far (default), or the most recent.
+- **[`DataFrameHandler`][ropt.DataFrameHandler]** collects results into a
+  `pandas` or `polars` table.
 
 See [Result handlers](../results/handlers.md) for the full
 list, and for what a handler shared between concurrent optimizations guarantees.

@@ -87,9 +87,9 @@ There are two independent levels of concurrency here:
 - **The function evaluations** inside those optimizations use the pool
   passed to each `optimize` call, and the pool determines how they are
   parallelized. With `thread_pool(workers=1)` the optimizations still progress
-  together, but their evaluations are executed one at a time. A larger pool —
-  `thread_pool(workers=n)`, or a process or HPC pool — runs several
-  evaluations at once.
+  together, but their evaluations are executed one at a time. A pool with
+  several workers runs several evaluations at once. This can be a thread pool
+  (`thread_pool(workers=n)`), a process pool or an HPC pool.
 
 Without an evaluation pool, each optimization calls the evaluation function
 directly on the worker running that optimization. If `run` uses a thread pool,

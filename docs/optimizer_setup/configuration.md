@@ -15,8 +15,8 @@ top-level key becomes an instance of that section's configuration class:
 Only `variables` is required; every other section has defaults.
 
 Three keys are different in kind. `sampler`, `realization_filter` and
-`realization_aggregator` do not hold settings but **components** — objects
-built by the plugin system, which the sections that use them refer to by index.
+`realization_aggregator` hold **components** rather than settings. The plugin
+system builds these objects, and the sections that use them refer to them by index.
 
 Most of the rules below follow from this one step. Because the dictionary is
 converted once, validation and coercion happen before the optimization rather
@@ -61,7 +61,7 @@ All configuration dictionaries are validated using
 [Pydantic](https://docs.pydantic.dev/). Inputs are automatically coerced to the
 expected types when possible. For example, you can pass a `list` wherever a
 `tuple` is expected, or a plain `list` of numbers wherever a NumPy array is
-required — Pydantic will handle the conversion during validation.
+required. Pydantic handles the conversion during validation.
 
 Some values are also adjusted during validation. For instance, the `weights`
 fields in `objectives` and `realizations` are normalized to sum to 1:
@@ -137,7 +137,7 @@ provide a config dict and let the plugin system build it. Each tuple element
 accepts any of three equivalent forms, and a Pydantic validator converts it to
 the required object:
 
-1. **A plain `dict`** — *the usual case*. Give a small dictionary with a `method`
+1. **A plain `dict`** (*the usual case*). Give a small dictionary with a `method`
    field (and optional `options`), and `ropt` builds the object for you through
    the plugin system:
 
@@ -153,11 +153,10 @@ the required object:
     discovery) and builds the object, applying any `options`.
 
 2. **A typed config object**, for example
-   [`SamplerConfig`][ropt.config.SamplerConfig]. This is the same as the dict
-   form — the dict is validated into exactly this object — but lets you build it
-   explicitly in Python.
+   [`SamplerConfig`][ropt.config.SamplerConfig]. You build the object explicitly
+   in Python. Validating the equivalent dict produces the same object.
 
-3. **An already-constructed object** — *advanced*. Pass an instance of a built-in
+3. **An already-constructed object** (*advanced*). Pass an instance of a built-in
    class (for example a `SciPySampler` from `ropt.sampler.scipy`) or of your own
    `Sampler` subclass, and it is used as-is. This is mainly for when you write
    the Python object yourself and want to provide it directly, without
@@ -175,9 +174,9 @@ A dict is always read as one component, so a dict of several components
 fails validation.
 
 The same pattern applies to `backend`, `realization_aggregator`, and
-`realization_filter`. You can mix these forms
-freely — for example, a hand-built `Sampler` instance alongside a dict-configured
-one in the same tuple. The dict and config-object forms resolve the `method`
+`realization_filter`. You can mix these forms freely. For example, a tuple
+can contain both a hand-built `Sampler` instance and one configured with a
+dict. The dict and config-object forms resolve the `method`
 through the plugin system, so the plugin must be registered; providing an object
 directly does not.
 
@@ -185,10 +184,10 @@ directly does not.
 
 All `method` fields use the same naming convention:
 
-- **`"plugin/method"`** — *explicit*: use method `method` from the plugin named
+- **`"plugin/method"`** (*explicit*): use method `method` from the plugin named
   `plugin`. For example, `"scipy/default"` selects the `default` method from
   the `scipy` plugin.
-- **`"method"`** — *implicit*: omit the plugin name and let `ropt` search all
+- **`"method"`** (*implicit*): omit the plugin name and let `ropt` search all
   registered plugins for one that supports `method`. This is convenient when
   only one plugin provides the method, but ambiguous if multiple plugins expose
   the same name. The name `"default"` cannot be used this way, since more than

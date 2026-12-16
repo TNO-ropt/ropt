@@ -5,10 +5,10 @@ These are useful for verifying your environment or building dynamic
 configurations.
 
 [`get_plugin_name`][ropt.plugins.get_plugin_name] looks up which plugin
-provides a given method. It takes the plugin area and a method string — the same
-`"plugin/method"` or `"method"` strings used in the configuration (see
-[Configuration](../optimizer_setup/configuration.md#method-strings)) — and
-returns the plugin name, or `None` if no plugin supports the method:
+provides a given method. It takes the plugin area and a method string in the
+same format as the [configuration](../optimizer_setup/configuration.md#method-strings):
+`"plugin/method"` or `"method"`. It returns the plugin name, or `None` if no
+plugin supports the method:
 
 ```python
 from ropt.plugins import get_plugin_name

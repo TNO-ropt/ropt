@@ -29,7 +29,7 @@ anything else that waits stops responding to Ctrl-C too.
 
 ## What causes it
 
-Ctrl-C raises `SIGINT`, which CPython turns into a `KeyboardInterrupt` — but
+Ctrl-C raises `SIGINT`, which CPython turns into a `KeyboardInterrupt`, but
 only once the interrupted thread is back in the interpreter. A thread parked in
 `Queue.get`, `Event.wait`, `Thread.join`, `Future.result` or `Lock.acquire` is
 not there while it waits, and whether the signal breaks that wait depends on a
@@ -57,7 +57,7 @@ the workaround is needed only if an imported package still changes the setting.
 
 `SA_RESTART` is process-global state that belongs to your program. A library
 that quietly changes it does so for every other part of that program,
-including parts that deliberately installed the handler in question — and it
+including parts that deliberately installed the handler in question, and it
 cannot put the flag back afterwards without restoring the very problem it was
 called to fix.
 

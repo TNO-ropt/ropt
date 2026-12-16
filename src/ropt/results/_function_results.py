@@ -82,7 +82,7 @@ class FunctionResults(Results):
 
         `target_objective`: The single weighted value the optimizer minimizes:
 
-        - Shape: $()$ — a zero-dimensional array.
+        - Shape: $()$ (a zero-dimensional array).
         - Axis types: none.
 
     Attributes:

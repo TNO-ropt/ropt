@@ -8,7 +8,7 @@ set is a **realization**. The full runnable script is
 [examples/ensemble.py](https://github.com/TNO-ropt/ropt/blob/main/examples/ensemble.py).
 
 `ropt` optimizes the realizations together by combining them into a single
-**robust objective** — by default a weighted average over the realizations.
+**robust objective**. By default, this is a weighted average over the realizations.
 Minimizing the average yields a solution that performs well across the whole set
 rather than for one particular case. We minimize the Rosenbrock function,
 generalized to a sum of $n$ terms over $n + 1$ variables, with coefficients that
@@ -72,7 +72,7 @@ the realization it is computing. `ropt` combines the per-realization values into
 the robust objective.
 
 Returning a single number is the simplest case. A function with multiple
-objectives, or with constraints, returns a sequence instead — the objectives
+objectives, or with constraints, returns a sequence instead: the objectives
 first, then the constraints; see
 [Constraints](../optimizer_setup/constraints.md).
 
@@ -89,8 +89,8 @@ computed.
 
 The callback belongs to one optimization and sees one evaluation at a time. See
 [Using a result callback](handlers.md#using-a-result-callback) for what you can
-do with it. To keep the results rather than just look at them — or to collect
-them across several optimizations — use a handler instead; see
+do with it. To keep the results rather than just look at them, or to collect
+them across several optimizations, use a handler instead; see
 [Using handlers](handlers.md#using-handlers).
 
 ## 5. Run it
@@ -118,14 +118,14 @@ robust objective, which is what it optimizes.
   [`ExitCode`][ropt.enums.ExitCode] enumeration).
 - `result.results` is the best evaluation of the optimization, a
   [`FunctionResults`][ropt.results.FunctionResults] carrying every value that
-  evaluation produced — the same object a handler receives. It is `None` if the
-  optimization produced no valid result, so one check covers every value read
-  from it.
+  evaluation produced. This is the same object a handler receives.
+  `result.results` is `None` if the optimization produced no valid result,
+  so one check covers every value read from it.
 - `result.results.variables` is the best set of variables found, and
   `result.results.target_objective` the robust objective value there.
 
-That evaluation carries much more than those two values — the per-realization
-objectives, the aggregates, the ensemble weights; see
+That evaluation also includes the per-realization objectives, the aggregates
+and the ensemble weights. See
 [Working with Results](../results/results.md).
 
 ## See also

@@ -5,14 +5,14 @@ distinguishes three kinds, and they differ in *who computes them*:
 
 | Kind | Declared | Computed by |
 | --- | --- | --- |
-| **Bounds** | `variables.lower_bounds` / `upper_bounds` | nobody — the optimizer never leaves the box |
+| **Bounds** | `variables.lower_bounds` / `upper_bounds` | no separate calculation (the optimizer stays within the bounds) |
 | **Linear** | `linear_constraints` | `ropt`, from the coefficients you give |
 | **Nonlinear** | `nonlinear_constraints` | your evaluation function, once per realization |
 
 Bounds and linear constraints are deterministic: they are fully described by the
-configuration, so `ropt` can evaluate them itself. A nonlinear constraint is not
-— it is computed alongside the objective, which means it can be as expensive as
-the objective and, in an ensemble, can differ between realizations.
+configuration, so `ropt` can evaluate them itself. In contrast, your evaluation
+function computes nonlinear constraints alongside the objective. They can be as
+expensive as the objective and, in an ensemble, can differ between realizations.
 
 The runnable script for this page is
 [examples/constrained.py](https://github.com/TNO-ropt/ropt/blob/main/examples/constrained.py).
@@ -36,7 +36,7 @@ Both live in the configuration, next to the variables:
 
 Bounds keep every variable in $[-5, 5]$. The `nonlinear_constraints` section
 declares *how many* nonlinear constraints there are and what range each value
-must fall in — here a single constraint that must stay at or below $-1$. Use
+must fall in. Here the single constraint must stay at or below $-1$. Use
 `-np.inf` or `np.inf` for a one-sided constraint, and equal lower and upper
 bounds for an equality.
 
@@ -87,7 +87,7 @@ tolerance.
 `result.results` is only ever the best
 **feasible** evaluation; if none satisfied the constraints to within the
 tolerance, the optimization returns `None` instead of a best result. A tolerance
-that is too tight is a common reason for an empty result — see
+that is too tight is a common reason for an empty result. See
 [Troubleshooting](../troubleshooting/index.md).
 
 To watch feasibility as the optimization proceeds, read `constraint_info` from
@@ -105,7 +105,7 @@ To inspect the scaled violations used by `constraint_tolerance`, read
 
 A linear constraint is a row of coefficients applied to the variable vector,
 with bounds on the result. It never reaches your evaluation function. Equal
-lower and upper bounds make it an equality — this one forces the fourth and
+lower and upper bounds make it an equality. This one forces the fourth and
 fifth variables to be equal:
 
 ```python

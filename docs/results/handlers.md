@@ -2,7 +2,7 @@
 
 An [`optimize`][ropt.optimize] call returns only the best result. A
 **handler** lets you collect or react to *every* result instead: it is an object
-that observes an optimization and processes its results as they arrive — keeping
+that observes an optimization and processes its results as they arrive, keeping
 them, tabulating them, or invoking a callback.
 
 Attach a handler to an optimization with the `handlers` argument:
@@ -74,7 +74,8 @@ In general the first does not imply the second. The
 estimates is always at the point of the function evaluation it was constructed
 from, so for this gradient the second test always passes. `handler["gradient"]`
 is `None` while that gradient has not arrived, and stays `None` for a point
-where no gradient was computed — the best point of an optimization often is one.
+where no gradient was computed. This is often the case for the best point of
+an optimization.
 
 
 ### `DataFrameHandler`
@@ -385,7 +386,7 @@ Other methods:
 
 !!! tip "Write the tables to a file as they update"
     `set_callback` fires on every update, so it is a convenient hook for saving
-    the tables — to watch progress live or to write a final report. Pandas'
+    the tables to watch progress live or to write a final report. Pandas'
     `to_string()` gives aligned, human-readable columns with no extra
     dependencies; use `to_csv()` for machine-readable data:
 
@@ -558,9 +559,9 @@ own, or keeping a summary that none of the built-ins keeps.
 
 Subclass [`EventHandler`][ropt.EventHandler] and implement two members:
 
-- `event_types` — the [`EnOptEventType`][ropt.enums.EnOptEventType] values this
+- `event_types`: the [`EnOptEventType`][ropt.enums.EnOptEventType] values this
   handler wants to receive. An event of any other type never reaches it.
-- `_handle_event(event)` — called with each
+- `_handle_event(event)`: called with each
   [`EnOptEvent`][ropt.events.EnOptEvent] of those types.
 
 ```python
@@ -725,16 +726,15 @@ keep the configured values.
 
 With a thread pool (or with no pool) your objective and your handlers run
 in the **same process** and share memory: a handler can see anything the
-objective left behind — a global it set, a list it appended to, an object it
-mutated.
+objective left behind, such as a global it set, a list it appended to or an
+object it mutated.
 
 A process or HPC pool breaks that. The objective runs in a **separate
 worker process**, while the optimizer, your handlers, and the rest of your
 program stay
 in the **main process**. They cannot share memory. The objective's *only* way to
-send information back is through what it **returns** — the objective and
-constraint values, and the result's `metadata` — all copied back to the main
-process:
+send information back is through what it **returns**. The objective values,
+constraint values and the result's `metadata` are copied back to the main process:
 
 ```mermaid
 flowchart LR
@@ -751,8 +751,8 @@ flowchart LR
 ```
 
 ??? info "How data is copied between processes"
-    To move work and results between processes, `ropt` **serializes** them —
-    turns the objects into bytes and rebuilds them on the other side. Both a
+    To move work and results between processes, `ropt` **serializes** them:
+    it converts the objects to bytes and rebuilds them in the other process. Both a
     process pool and an HPC pool use Python's standard `pickle` by default, so
     an objective defined at module level works as is; a lambda, a closure, or a
     notebook-defined objective needs the optional `cloudpickle` extra. Most
@@ -765,13 +765,13 @@ flowchart LR
 
     Serialization is only the mechanism `ropt` uses today; the essential
     requirement is that the data can be *moved from one process to the other*,
-    so a future version could use a different transport — for example one that
+    so a future version could use a different transport, for example one that
     works over a network.
 
-Handlers see those returned results and nothing else. Anything the objective did
-only in memory — setting a module global, appending to a shared list, updating an
-object — happened **inside the worker** and is discarded when it finishes; your
-handlers and your main program never see it.
+Handlers see only the returned results. Changes to memory **inside the worker**
+are discarded when it finishes. For example, if the objective sets a module
+global, appends to a shared list or updates an object, neither your handlers
+nor your main program see the change.
 
 So to get extra information from an evaluation to a handler (or to a later part
 of your program), **return it** instead of stashing it in shared state: attach it
