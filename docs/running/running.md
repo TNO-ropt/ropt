@@ -123,8 +123,8 @@ If a realization fails to compute, return `float("nan")` or `numpy.nan` for it.
 `ropt` treats `NaN` as a failed realization and keeps going, as long as enough
 realizations succeed. How many is enough is set by
 [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations),
-which defaults to *all* of them, so a single `NaN` ends the optimization with
-`TOO_FEW_REALIZATIONS` unless you lower it.
+which defaults to the number of non-zero configured weights. A single `NaN`
+therefore ends the optimization with `TOO_FEW_REALIZATIONS` unless you lower it.
 
 !!! warning
     Do not return `NaN` when an evaluation fails because of a Python exception,

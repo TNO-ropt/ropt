@@ -241,24 +241,25 @@ class EnsembleEvaluator:
         failed_realizations = _get_failed_function_realizations(
             f_eval_results.objectives
         )
+        failed_realizations |= ~realizations_to_evaluate
+        successful_realizations = int(np.count_nonzero(~failed_realizations))
         _logger.info(
             "Function evaluation: %d/%d realizations succeeded",
-            int(np.count_nonzero(~failed_realizations)),
-            int(failed_realizations.size),
+            successful_realizations,
+            int(np.count_nonzero(realizations_to_evaluate)),
         )
-        assert self._context.realizations.realization_min_success is not None
+        minimum_success = self._context.realizations.realization_min_success
+        assert minimum_success is not None
         objective_weights: NDArray[np.float64] | None = None
         constraint_weights: NDArray[np.float64] | None = None
         scaled_functions: Functions | None = None
         target_objective: NDArray[np.float64] | None = None
         try:
-            objective_weights, constraint_weights = (
-                self._calculate_filtered_realization_weights(f_eval_results)
-            )
-            if (
-                np.count_nonzero(~failed_realizations)
-                >= self._context.realizations.realization_min_success
-            ):
+            if successful_realizations > 0:
+                objective_weights, constraint_weights = (
+                    self._calculate_filtered_realization_weights(f_eval_results)
+                )
+            if successful_realizations >= minimum_success:
                 scaled_functions, target_objective = self._compute_functions(
                     f_eval_results.objectives,
                     f_eval_results.constraints,
@@ -373,12 +374,15 @@ class EnsembleEvaluator:
         )
 
         failed_realizations = self._gradient.failed_realizations(data)
+        failed_realizations |= ~realizations_to_evaluate
+        successful_realizations = int(np.count_nonzero(~failed_realizations))
         _logger.info(
             "Gradient evaluation: %d/%d realizations succeeded",
-            int(np.count_nonzero(~failed_realizations)),
-            int(failed_realizations.size),
+            successful_realizations,
+            int(np.count_nonzero(realizations_to_evaluate)),
         )
-        assert self._context.realizations.realization_min_success is not None
+        minimum_success = self._context.realizations.realization_min_success
+        assert minimum_success is not None
         calculation = _GradientCalculation(
             scaled_aggregates=None,
             target_gradient=None,
@@ -388,8 +392,7 @@ class EnsembleEvaluator:
         # A failed function evaluation may lack the weights its gradient needs.
         if (
             function_results.functions is not None
-            and np.count_nonzero(~failed_realizations)
-            >= self._context.realizations.realization_min_success
+            and successful_realizations >= minimum_success
         ):
             # Some realization aggregators cannot aggregate too few realizations.
             with suppress(TooFewRealizations):
@@ -758,10 +761,6 @@ class EnsembleEvaluator:
         constraint_weights: NDArray[np.float64] | None = None
 
         objectives = evaluator_results.objectives
-        assert objectives is not None
-        if np.all(_get_failed_function_realizations(objectives)):
-            # Nothing to weight, and the evaluation's values do not depend on weights.
-            return None, None
         constraints = evaluator_results.constraints
 
         objective_filters = self._context.objectives.realization_filters

@@ -42,6 +42,7 @@ def config_fixture() -> dict[str, Any]:
         },
         "realizations": {
             "weights": 5 * [1.0],
+            "realization_min_success": 2,  # CVaR selects 40% for separate gradients.
         },
         "variables": {
             "variable_count": 3,
@@ -793,7 +794,7 @@ def test_realization_filter_is_skipped_when_every_realization_failed(
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 1},
-            "realizations": {"weights": [1.0, 1.0], "realization_min_success": 0},
+            "realizations": {"weights": [1.0, 1.0, 0.0], "realization_min_success": 0},
             "objectives": {"weights": [1.0], "realization_filters": [0]},
             "realization_filter": [
                 {

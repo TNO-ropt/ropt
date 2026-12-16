@@ -21,12 +21,11 @@ class RealizationsConfig(BaseModel):
     See [Configuration Reference](../optimizer_setup/configuration_sections.md#realizations)
     for field descriptions and defaults.
 
-    `realization_min_success` defaults to the number of realizations, so a
-    single failure ends the optimization.
-
     Attributes:
         weights:                 Weights for the realizations (default: 1.0).
         realization_min_success: Minimum number of successful realizations.
+                                 Defaults to the number of non-zero configured
+                                 weights.
     """
 
     weights: Array1D = np.array(1.0)
@@ -43,8 +42,8 @@ class RealizationsConfig(BaseModel):
     def _broadcast_normalize_and_check(self) -> Self:
         weights = normalize(self.weights)
         realization_min_success = self.realization_min_success
-        if realization_min_success is None or realization_min_success > weights.size:
-            realization_min_success = weights.size
+        if realization_min_success is None:
+            realization_min_success = int(np.count_nonzero(weights))
         update_fields(
             self,
             weights=weights,

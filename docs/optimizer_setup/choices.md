@@ -143,14 +143,17 @@ See [Stochastic Gradients](gradients.md),
 ## What happens when evaluations fail?
 
 An evaluation function indicates a failed realization by returning `NaN`. By
-default, every realization and every perturbation must succeed. Two settings
-allow some failures:
+default, every realization with a non-zero configured weight must succeed in
+a function evaluation, and every perturbation must succeed for a realization
+gradient. Two settings allow some failures:
 
 - `gradient.perturbation_min_success` sets how many perturbations of a
   realization must succeed. If fewer succeed, that realization counts as failed
   for the gradient.
 - `realizations.realization_min_success` sets how many realizations must
-  succeed. Failed realizations are excluded from the combined value.
+  succeed in each function or gradient evaluation. A realization filter does
+  not lower this minimum. Failed realizations are excluded from the combined
+  value.
 
 If fewer realizations succeed than required, the optimization ends with the
 exit code `TOO_FEW_REALIZATIONS`. See

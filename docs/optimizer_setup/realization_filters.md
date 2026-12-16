@@ -15,12 +15,12 @@ constraints, or both.
 Filters are listed at the top level of the configuration and referenced from the
 objectives or nonlinear constraints that use them, so different objectives can be
 filtered differently. This one optimizes the conditional expectation of the worst
-30% of 10 realizations:
+40% of 10 realizations:
 
 ```python
 CONFIG = {
     "variables": {"variable_count": 5, "perturbation_magnitudes": 1e-6},
-    "realizations": {"weights": [1.0] * 10},
+    "realizations": {"weights": [1.0] * 10, "realization_min_success": 4},
     "objectives": {
         "weights": [1.0],
         "realization_filters": [0],   # objective uses filter 0
@@ -28,7 +28,7 @@ CONFIG = {
     "realization_filter": [
         {
             "method": "default/cvar-objective",
-            "options": {"sort": [0], "percentile": 0.3},
+            "options": {"sort": [0], "percentile": 0.4},
         },
     ],
     "gradient": {"number_of_perturbations": 5},
@@ -39,11 +39,14 @@ Omit both fields to leave every realization at its configured weight. At each
 evaluation a filter returns per-realization weights that replace
 `realizations.weights` for that evaluation. A function whose filter entry is
 `None` keeps its configured realization weights, even when other functions use
-filters. An evaluation in which every realization failed is not filtered, and
-gives the same result as without a filter. See [Sharing optimizer components by
+filters. See [Sharing optimizer components by
 index](configuration.md#sharing-optimizer-components-by-index) for the indexing
 pattern, and [`realization_filter`](configuration_sections.md#realization-filter)
 for the fields of a filter configuration.
+
+For function evaluations, the success count uses the configured weights, not
+the filter weights. If every realization with a non-zero configured weight
+fails, the filter is skipped.
 
 See [`CVaRObjectiveOptions`][ropt.realization_filter.default.CVaRObjectiveOptions]
 for the parameters. The corresponding constraint variant is
@@ -51,10 +54,18 @@ for the parameters. The corresponding constraint variant is
 
 ## Interaction with `evaluation_policy`
 
-Filters that disable some realizations only deliver savings on the gradient
-side when the optimizer requests gradients separately from functions. Set
-`optimizer.evaluation_policy = "separate"` (see
-[Stochastic Gradients](gradients.md)) to maximize that benefit.
+With `optimizer.evaluation_policy = "separate"`, the filter weights are known
+before the gradient evaluation. Realizations with zero weight for every
+objective and constraint are skipped and do not count as successes. In a
+[combined batch](gradients.md#evaluation-policy), the perturbations are
+evaluated for all realizations with non-zero configured weights.
+
+In the example above, if all 10 realizations succeed in the function
+evaluation, the filter selects four for a separate gradient evaluation.
+The default minimum of 10 would make the gradient evaluation fail. Setting
+[`realization_min_success`](configuration_sections.md#realizations) to `4`
+requires at least four successes for the function and all four for the
+gradient.
 
 ## Writing a custom filter
 

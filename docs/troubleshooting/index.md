@@ -28,8 +28,9 @@ return.
 
 **`NaN` means "this realization failed", and one failure is already too many.**
 [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations)
-defaults to *all* realizations, so a single `NaN` ends the optimization with
-`TOO_FEW_REALIZATIONS`. If some realizations are allowed to fail, set it lower:
+defaults to the number of non-zero configured weights, so a single `NaN` ends
+the optimization with `TOO_FEW_REALIZATIONS`. If some realizations are allowed
+to fail, set it lower:
 
 ```python
 config = {
@@ -67,7 +68,7 @@ from one computed over the whole ensemble.
 | What you see | Most likely cause |
 | --- | --- |
 | `result.results` is `None`, but `exit_code` is `FINISHED` | No evaluation satisfied the constraints to within `constraint_tolerance` (default `1e-10`; bounds and linear constraints count too), so there is no best feasible result to return. The evaluations are still in the handlers. Raise the tolerance, or check that the constraints can be satisfied at all. |
-| `TOO_FEW_REALIZATIONS` although only one realization failed | [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations) defaults to all of them. Lower it. |
+| `TOO_FEW_REALIZATIONS` although only one realization failed | [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations) defaults to the number of non-zero configured weights. Lower it to allow failures. |
 | The optimization stopped long before `max_functions`, with `FINISHED` | The backend ended it: `max_iterations`, `convergence_tolerance`, or its own convergence test. Those are set in the `backend` section; see [Limiting the length of an optimization](../optimizer_setup/optimizer.md#limiting-the-length-of-a-run). |
 | `ExecutionError` part-way through an optimization | The worker pool failed, not your objective. The message names the reason the first lost evaluation gave. |
 | Numbers do not match what you configured | Results carry the configured values and the optimizer's scaled ones side by side; see [Scaling of results](../results/results.md#scaling-of-results). |

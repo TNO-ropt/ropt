@@ -1,5 +1,6 @@
 """Tests for detecting failed realizations and reporting failed evaluations."""
 
+import logging
 from typing import Any, Literal, override
 
 import numpy as np
@@ -34,6 +35,118 @@ from ropt.results import (
 def test_failed_function_realization_nan_objective() -> None:
     failed_realizations = _get_failed_function_realizations(np.array([[np.nan, 1.0]]))
     assert np.all(failed_realizations == [True])
+
+
+@pytest.mark.parametrize(
+    ("minimum_success", "values", "successes"),
+    [
+        pytest.param(1, [np.nan, np.nan], 0, id="all-failed"),
+        pytest.param(3, [1.0, 2.0], 2, id="minimum-exceeds-configured-count"),
+        pytest.param(None, [1.0, np.nan], 1, id="filter-excludes-failed-realization"),
+    ],
+)
+def test_function_minimum_success_counts_only_nonzero_configured_weights(
+    evaluator: Any,
+    caplog: pytest.LogCaptureFixture,
+    minimum_success: int | None,
+    values: list[float],
+    successes: int,
+) -> None:
+    caplog.set_level(logging.INFO, logger="ropt.core")
+
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "realizations": {
+                "weights": [1.0, 1.0, 0.0],
+                "realization_min_success": minimum_success,
+            },
+            "objectives": {"realization_filters": [0]},
+            "realization_filter": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 0.5},
+                }
+            ],
+        }
+    )
+    ensemble = EnsembleEvaluator(
+        context, evaluator([lambda _, c: values[c.realization]])
+    )
+    (result,) = ensemble.calculate(
+        np.zeros(1), compute_functions=True, compute_gradients=False
+    )
+    assert isinstance(result, FunctionResults)
+    np.testing.assert_array_equal(
+        result.realizations.evaluated_realizations, [True, True, False]
+    )
+    assert result.functions is None
+    assert (
+        f"Function evaluation: {successes}/2 realizations succeeded" in caplog.messages
+    )
+
+
+@pytest.mark.parametrize(
+    ("minimum_success", "failed_realization", "successes"),
+    [
+        pytest.param(1, 2, 0, id="selected-realization-fails"),
+        pytest.param(2, None, 1, id="filter-leaves-fewer-than-explicit-minimum"),
+        pytest.param(None, None, 1, id="filter-leaves-fewer-than-configured-count"),
+    ],
+)
+def test_filtered_gradient_respects_minimum_success(
+    evaluator: Any,
+    caplog: pytest.LogCaptureFixture,
+    minimum_success: int | None,
+    failed_realization: int | None,
+    successes: int,
+) -> None:
+    caplog.set_level(logging.INFO, logger="ropt.core")
+
+    def _objective(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> float:
+        if context.realization == failed_realization and context.perturbation >= 0:
+            return np.nan
+        return float(context.realization + variables[0])
+
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"realization_filters": [0]},
+            "realizations": {
+                "weights": [1.0, 1.0, 1.0],
+                "realization_min_success": minimum_success,
+            },
+            "realization_filter": [
+                {
+                    "method": "cvar-objective",
+                    "options": {"sort": [0], "percentile": 1 / 3},
+                }
+            ],
+            "gradient": {
+                "number_of_perturbations": 2,
+                "perturbation_min_success": 1,
+            },
+        }
+    )
+    ensemble = EnsembleEvaluator(context, evaluator([_objective]))
+    (functions,) = ensemble.calculate(
+        np.zeros(1), compute_functions=True, compute_gradients=False
+    )
+    (gradient,) = ensemble.calculate(
+        np.zeros(1), compute_functions=False, compute_gradients=True
+    )
+    assert isinstance(functions, FunctionResults)
+    assert functions.functions is not None
+    assert isinstance(gradient, GradientResults)
+    np.testing.assert_array_equal(
+        gradient.realizations.evaluated_realizations, [False, False, True]
+    )
+    assert gradient.gradients is None
+    assert (
+        f"Gradient evaluation: {successes}/1 realizations succeeded" in caplog.messages
+    )
 
 
 @pytest.mark.parametrize(

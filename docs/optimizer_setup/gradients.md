@@ -125,10 +125,10 @@ crashes), the gradient can still be computed when at least
 [`RealizationsConfig`][ropt.config.RealizationsConfig]
 to also tolerate failed realizations.
 
-A [realization filter](realization_filters.md) can give weight to only some
-realizations. If all of these fail in the gradient evaluation, the gradient of
-each objective or constraint that uses the filter is NaN, also when other
-realizations succeed.
+A [realization filter](realization_filters.md) can reduce the number of
+realizations evaluated for a separate gradient, but not the required minimum.
+If the minimum is met but all realizations with non-zero weight for one
+objective or constraint fail, its gradient is NaN.
 
 An infinite function value does not count as a failed evaluation. If an objective
 or constraint has an infinite unperturbed or perturbed value in a contributing

@@ -43,7 +43,7 @@ shown separately.
         "nonlinear_constraints": None,                        # default: no nonlinear constraints
         "realizations": {
             "weights": [1.0],                                 # default: single realization, weight 1.0
-            "realization_min_success": None,                  # default: equal to number of realizations
+            "realization_min_success": None,                  # default: number of non-zero configured weights
         },
         "optimizer": {
             "max_batches": None,                              # default: no limit
@@ -330,11 +330,20 @@ Validated into [`RealizationsConfig`][ropt.config.RealizationsConfig].
 
 `weights` has one entry per realization and determines the ensemble size.
 Weights default to `[1.0]`, are normalized to sum to one, must be non-negative,
-and must not all be zero. `realization_min_success` defaults to the ensemble
-size, so every realization must succeed. Setting it to zero allows all-failed
-evaluations to produce `NaN` values, which are passed to the optimizer; use this
-only with an optimizer that accepts `NaN`. See [Ensemble-Based
-Optimization](../getting_started/ensemble.md) and [Failures and
+and must not all be zero.
+
+`realization_min_success` sets the minimum number of successful realizations
+for each function or gradient evaluation. By default (`None`), it equals the
+number of non-zero configured weights. A [realization filter](realization_filters.md)
+does not lower this minimum. If a separate gradient evaluation skips realizations
+and fewer than the required number remain, the gradient evaluation fails.
+
+An explicit minimum is not reduced. For example, with `weights = [1, 1, 0]`,
+the default is `2`. A minimum of `3` makes every function evaluation fail,
+even if both evaluated realizations succeed. Setting the minimum to zero
+allows all-failed evaluations to produce `NaN` values, which are passed to
+the optimizer; use this only with an optimizer that accepts `NaN`. See
+[Ensemble-Based Optimization](../getting_started/ensemble.md) and [Failures and
 Aborts](../running/failures.md).
 
 ## `optimizer` { #optimizer }

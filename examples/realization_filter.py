@@ -107,6 +107,7 @@ def main() -> None:
         },
         "realizations": {
             "weights": [1.0] * realizations,
+            "realization_min_success": 1,  # Only the median contributes to the gradient.
         },
         # Filters are listed here and referred to by index by the objectives or
         # the nonlinear constraints that use them. Passing the instance itself,

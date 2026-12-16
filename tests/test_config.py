@@ -349,12 +349,22 @@ def test_check_config_min_success(config: Any) -> None:
         return config_copy
 
     pert_test_map = {None: 5, 1: 1, 4: 4, 7: 5}
-    real_test_map = {None: 4, 1: 1, 3: 3, 7: 4}
+    real_test_map = {None: 4, 1: 1, 3: 3, 7: 7}
     test_space = zip(pert_test_map.keys(), real_test_map.keys(), strict=False)
     for pert_in, real_in in test_space:
         context = EnOptContext.model_validate(gen_config(pert_in, real_in))
         assert pert_test_map[pert_in] == context.gradient.perturbation_min_success
         assert real_test_map[real_in] == context.realizations.realization_min_success
+
+
+def test_check_config_min_success_excludes_zero_weight_realizations() -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "realizations": {"weights": [1.0, 1.0, 0.0]},
+        }
+    )
+    assert context.realizations.realization_min_success == 2
 
 
 @pytest.mark.parametrize("perturbation_type", ["absolute", "relative"])
