@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -3230,11 +3261,11 @@ mask is <code>False</code>) must be zero.</p>
 gradient estimation process, these samples are multiplied
 element-wise by the <code>perturbation_magnitudes</code> defined in the
 <a class="autorefs autorefs-internal" title="            VariablesConfig" href="../config/#ropt.config.VariablesConfig"><code>VariablesConfig</code></a>.</p>
-<p>Samples with a characteristic scale of approximately one — drawn,
-for example, from a distribution with a standard deviation of 1, or
-uniformly from <code>[-1, 1]</code> — let the
-<code>perturbation_magnitudes</code> control the effective size of the
-perturbations applied to the variables directly.</p>
+<p>When samples have a characteristic scale of approximately one,
+<code>perturbation_magnitudes</code> directly controls the effective size of
+the perturbations applied to the variables. For example, draw
+samples from a distribution with a standard deviation of 1 or
+uniformly from <code>[-1, 1]</code>.</p>
 </details>
 
 <p><span class="doc-section-title">Parameters:</span></p>

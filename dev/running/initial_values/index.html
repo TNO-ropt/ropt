@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2812,10 +2843,10 @@
 
 
 <h1 id="reusing-results-at-the-starting-point">Reusing Results at the Starting Point</h1>
-<p>An optimization begins by evaluating its start point. If those evaluations have
-already been performed — by an earlier optimization, or by one that was
-interrupted after them — pass them to <a class="autorefs autorefs-internal" title="            ropt.optimize" href="../../reference/api/#ropt.optimize"><code>optimize</code></a> as <code>f0</code> and
-<code>g0</code> and they are not performed again.</p>
+<p>An optimization begins by evaluating its start point. If an earlier optimization
+already evaluated that point, pass the results to <a class="autorefs autorefs-internal" title="            ropt.optimize" href="../../reference/api/#ropt.optimize"><code>optimize</code></a>
+as <code>f0</code> and <code>g0</code> to avoid repeating the evaluations. This also works if the
+earlier optimization was interrupted after those evaluations.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><a href="../restart/">Restarting from the Best Point</a> passes these results back under
@@ -2850,11 +2881,11 @@ realizations instead of two, and is given the results recorded there:</p>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">)</span>
 </span></code></pre></div>
 <p>The five-realization ensemble needs 25 evaluations at that point: one per
-realization, and one per realization for each of the four perturbations. Ten of
-them — the two recorded realizations, unperturbed and at each perturbation —
-come from <code>f0</code> and <code>g0</code>, and the second optimization evaluates the remaining
-fifteen. The first two per-realization objectives are the values the first
-optimization returned:</p>
+realization, and one per realization for each of the four perturbations.
+<code>f0</code> and <code>g0</code> supply ten evaluations: the two recorded realizations at the
+unperturbed point and at each perturbation. The second optimization performs
+the remaining fifteen. The first two per-realization objectives are the values
+the first optimization returned:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>per-realization objectives at the restart point: [64.0004475  56.66862051 63.84798703 58.60943629 58.6053663 ]
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>reused from the first optimization: [64.0004475  56.66862051]
 </span></code></pre></div>
@@ -2914,9 +2945,9 @@ optimization starting anywhere else raises <code>ValueError</code>. A restart me
 construction, since <code>x0</code> is the <code>variables</code> of the result passed as <code>f0</code>.</p>
 <h2 id="realizations-and-perturbations-that-were-not-recorded">Realizations and perturbations that were not recorded</h2>
 <p><code>evaluated_realizations</code> says which realizations the recorded optimization
-computed. One that it skipped — because its weight was zero, or because it did not
-exist yet — is evaluated by the new optimization, and the rest are taken from the
-record. The same holds per perturbation: an optimization configured with more
+computed. The new optimization reuses those values and evaluates any
+realizations that previously had zero weight or did not yet exist.
+The same holds per perturbation: an optimization configured with more
 perturbations than were recorded evaluates the additional ones and reuses the
 rest.</p>
 <p>Perturbed points that were recorded are used as they were; the new optimization

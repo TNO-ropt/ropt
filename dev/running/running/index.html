@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2982,7 +3013,7 @@ itself:</p>
 </span></code></pre></div>
 <p>You give <a class="autorefs autorefs-internal" title="            ropt.optimize" href="../../reference/api/#ropt.optimize"><code>optimize</code></a> three things:</p>
 <ul>
-<li>a <strong>config</strong> dictionary that describes the problem — its variables,
+<li>a <strong>config</strong> dictionary that describes the problem: its variables,
   objectives, constraints and components, covered in <a href="../../optimizer_setup/key_concepts/">Optimizer
   Setup</a>,</li>
 <li>a <strong>start point</strong> (the first set of variable values),</li>
@@ -3048,22 +3079,22 @@ additional options.</p>
       dataclass
   " href="../../reference/api/#ropt.EvaluationFunctionContext"><code>EvaluationFunctionContext</code></a>
   that identifies <em>which</em> evaluation this is:<ul>
-<li><code>context.realization</code> — the realization number, for a problem with an
+<li><code>context.realization</code>: the realization number, for a problem with an
   ensemble of realizations; <code>optimize</code> then minimizes a robust objective
   over all of them. See <a href="../../getting_started/ensemble/">Ensemble-Based
   Optimization</a>.</li>
-<li><code>context.perturbation</code> — the perturbation number, counted from 0, for an
+<li><code>context.perturbation</code>: the perturbation number, counted from 0, for an
   evaluation at a perturbed point; <code>-1</code> for a function evaluation. <code>ropt</code>
   evaluates perturbed points to estimate a
   <a href="../../optimizer_setup/gradients/">gradient</a>.</li>
-<li><code>context.function_id</code> — the function evaluation number within the batch,
+<li><code>context.function_id</code>: the function evaluation number within the batch,
   counted from 0; <code>-1</code> for an evaluation at a perturbed point.</li>
-<li><code>context.batch_id</code> — a unique, increasing identifier for the evaluation
+<li><code>context.batch_id</code>: a unique, increasing identifier for the evaluation
   batch. When multiple optimizations run in the same process, IDs may not
   start at 0 or be consecutive.</li>
-<li><code>context.row_idx</code> — the position of the evaluation within its batch,
+<li><code>context.row_idx</code>: the position of the evaluation within its batch,
   counted from 0.</li>
-<li><code>context.metadata</code> — the metadata for this batch, including any
+<li><code>context.metadata</code>: the metadata for this batch, including any
   changes made by <a href="#passing-values-to-evaluations-from-event-handlers"><code>START_EVALUATION</code> handlers</a>,
   or an empty dictionary when none was supplied (see
   <a href="#attaching-metadata">Attaching metadata</a>).</li>
@@ -3075,7 +3106,7 @@ There are three ways to return them:</p>
 <ul>
 <li>a <strong>single number</strong> when there is one objective and no nonlinear constraints;</li>
 <li>a <strong>numpy vector</strong> or a <strong>sequence</strong> of numbers when there are several
-  objectives or nonlinear constraints — put the objectives first, then the
+  objectives or nonlinear constraints, with the objectives first, then the
   constraints;</li>
 <li>an <a class="autorefs autorefs-internal" title="            ropt.EvaluationFunctionResult
 
@@ -3093,7 +3124,7 @@ labels in the config's <code>names</code> section.</p>
 <code>ropt</code> treats <code>NaN</code> as a failed realization and keeps going, as long as enough
 realizations succeed. How many is enough is set by
 <a href="../../optimizer_setup/configuration_sections/#realizations"><code>realization_min_success</code></a>,
-which defaults to <em>all</em> of them — so a single <code>NaN</code> ends the optimization with
+which defaults to <em>all</em> of them, so a single <code>NaN</code> ends the optimization with
 <code>TOO_FEW_REALIZATIONS</code> unless you lower it.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -3151,8 +3182,7 @@ Results</a>:</p>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">outcome</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">functions</span><span class="o">.</span><span class="n">constraints</span> <span class="c1"># the nonlinear constraint values</span>
 </span></code></pre></div>
 <p><code>outcome.results</code> is <code>None</code> when the optimization produced no valid result: too few
-realizations
-succeeded, or no result ever satisfied the constraints — see
+realizations succeeded, or no result ever satisfied the constraints. See
 <a href="#when-something-goes-wrong">When something goes wrong</a>. One check therefore
 covers every field.</p>
 <h2 id="reporting-progress">Reporting progress</h2>
@@ -3221,7 +3251,7 @@ continue.</p>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">stop_if_good_enough</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">target_objective</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">target_objective</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="k">return</span> <span class="kc">True</span>  <span class="c1"># good enough — stop this optimization</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="k">return</span> <span class="kc">True</span>  <span class="c1"># Stop this optimization once the result is good enough.</span>
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="k">return</span> <span class="kc">None</span>
 </span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
 </span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
@@ -3308,7 +3338,7 @@ without a <code>pool</code>.</p>
 <p>You can attach arbitrary <strong>metadata</strong> to an optimization or evaluation, from two
 sources:</p>
 <ul>
-<li><strong>Run defaults</strong> — pass a <code>metadata</code> dict to <code>optimize</code>, <code>evaluate</code>, or
+<li><strong>Run defaults</strong>: pass a <code>metadata</code> dict to <code>optimize</code>, <code>evaluate</code>, or
   <code>evaluate_batch</code>. <code>ropt</code> copies these values at run start and uses them as
   defaults for each batch, which is one way to tag an optimization:</li>
 </ul>
@@ -3322,7 +3352,7 @@ sources:</p>
   throughout the run. With several optimizations at once, a run identifier
   distinguishes them; see <a href="../multiple_runs/">Give each optimization an ID</a>.</p>
 <ul>
-<li><strong>Per evaluation</strong> — return an
+<li><strong>Per evaluation</strong>: return an
   <a class="autorefs autorefs-internal" title="            ropt.EvaluationFunctionResult
 
 
@@ -3348,7 +3378,7 @@ sources:</p>
   <code>outcome.gradient.evaluations.metadata</code>, if a gradient result is available.</p>
 <p>A key does not have to be set on every evaluation. Missing entries get
   <code>np.nan</code> for numeric values and <code>None</code> otherwise, so a numeric column with
-  missing entries is widened to <code>float64</code> — numpy has no integer NaN. A key
+  missing entries is widened to <code>float64</code> because NumPy has no integer NaN. A key
   set on every evaluation keeps its natural dtype, and mixing strings and
   non-strings under one key raises a <code>ValueError</code>.</p>
 <p>Returning an array instead of a scalar adds a dimension for its elements,
@@ -3392,7 +3422,7 @@ have returned.</p>
 optimizes a noisy objective. Before each batch, it draws one noise value per
 realization and passes them to the evaluations. The callback draws the noise
 and adds it to <code>event.metadata</code>. It reads the number of realizations from
-<code>event.context</code>:</p>
+<code>event.context</code>, the run's <a class="autorefs autorefs-internal" title="            ropt.context.EnOptContext" href="../../reference/config/#ropt.context.EnOptContext"><code>EnOptContext</code></a>:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">draw_noise</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">EnOptEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -3487,9 +3517,9 @@ receives, so everything is read the same way wherever it came from. Here
 which evaluates a single vector and then a matrix of them.</p>
 <h2 id="when-something-goes-wrong">When something goes wrong</h2>
 <p>Not every problem is an exception. An optimization that cannot make progress
-still returns normally, and indicates why in <code>outcome.exit_code</code> —
-<code>TOO_FEW_REALIZATIONS</code> when not enough realizations produced a value, for
-instance. An optimization that is aborted, for instance because another
+still returns normally and indicates why in <code>outcome.exit_code</code>. For example,
+<code>TOO_FEW_REALIZATIONS</code> means that not enough realizations produced a value.
+An optimization that is aborted, for instance because another
 function given to the same <code>run</code> call raised, raises
 <a class="autorefs autorefs-internal" title="            AbortedError" href="../../reference/exceptions/#ropt.exceptions.AbortedError"><code>AbortedError</code></a> instead (see
 <a href="../failures/">Failures and Aborts</a>).</p>
@@ -3528,7 +3558,7 @@ reached before that. The evaluations it did make reach the
 </li>
 <li>
 <p><strong>Exceptions from your own evaluation function</strong> are not caught. They travel
-  back from wherever the evaluation ran — including a worker thread or process —
+  back from wherever the evaluation ran, including a worker thread or process,
   and are re-raised from the <code>optimize</code> call. Return <code>float("nan")</code> or
   <code>numpy.nan</code> instead if a failed realization should be tolerated rather than
   fatal.</p>
@@ -3552,9 +3582,9 @@ exception is raised in the code that made the call.
 from <code>ropt</code>:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ropt</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExitCode</span>
 </span></code></pre></div>
-<p>The enumerations that name configuration values —
-<a class="autorefs autorefs-internal" title="            VariableType" href="../../reference/enums/#ropt.enums.VariableType"><code>VariableType</code></a> and
-<a class="autorefs autorefs-internal" title="            BoundaryType" href="../../reference/enums/#ropt.enums.BoundaryType"><code>BoundaryType</code></a> — are in
+<p>The enumerations that name configuration values
+(<a class="autorefs autorefs-internal" title="            VariableType" href="../../reference/enums/#ropt.enums.VariableType"><code>VariableType</code></a> and
+<a class="autorefs autorefs-internal" title="            BoundaryType" href="../../reference/enums/#ropt.enums.BoundaryType"><code>BoundaryType</code></a>) are in
 <a class="autorefs autorefs-internal" title="            ropt.enums" href="../../reference/enums/#ropt.enums"><code>ropt.enums</code></a>. Their members are strings, so a configuration
 accepts either the member or the value it equals:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ropt.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">VariableType</span>

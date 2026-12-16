@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -4378,13 +4409,12 @@ evaluation that was already running may continue in the background.</p>
 
 
         <p>Enumerates the reasons a task ends.</p>
-<p>An optimization either <strong>stops</strong> or is <strong>aborted</strong>. It stops when a
-condition on the optimization is met — the optimizer converged, a budget
-ran out, a handler decided the results were good enough — so it ends at a
-point that satisfied a stated criterion, and its result carries the code. A
-task of any kind is aborted when something ends it regardless of its state,
-and it then raises <a class="autorefs autorefs-internal" title="            AbortedError" href="../exceptions/#ropt.exceptions.AbortedError"><code>AbortedError</code></a>, which
-carries the code.</p>
+<p>An optimization either <strong>stops</strong> or is <strong>aborted</strong>. It stops when a stated
+criterion is met. For example, the optimizer converges, a budget runs out,
+or a handler stops the optimization because the results are good enough.
+The result carries the exit code. A task of any kind is aborted when
+something ends it regardless of its state. It then raises
+<a class="autorefs autorefs-internal" title="            AbortedError" href="../exceptions/#ropt.exceptions.AbortedError"><code>AbortedError</code></a>, which carries the code.</p>
 <p>Each member carries a short description in
 <a class="autorefs autorefs-internal" title="            message
 

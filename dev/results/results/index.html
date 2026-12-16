@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -3192,7 +3223,7 @@ for the event types and how to handle them.</p>
   
       dataclass
   " href="../../reference/results/#ropt.results.Results"><code>Results</code></a> object represents the outcome of the
-calculation for a <strong>single variable vector</strong> — that is, the objective and
+calculation for a <strong>single variable vector</strong>, that is, the objective and
 gradient values computed at one point in variable space. However, the optimizer
 may request evaluations at multiple variable vectors in a single batch (for
 example, multiple perturbations or multiple candidates in a gradient-free
@@ -3205,14 +3236,14 @@ objects, one per variable vector evaluated in that batch.</p>
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.FunctionResults"><code>FunctionResults</code></a> — objective and constraint
+  " href="../../reference/results/#ropt.results.FunctionResults"><code>FunctionResults</code></a>: objective and constraint
   values for a batch.</li>
 <li><a class="autorefs autorefs-internal" title="            ropt.results.GradientResults
 
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.GradientResults"><code>GradientResults</code></a> — gradient estimates for
+  " href="../../reference/results/#ropt.results.GradientResults"><code>GradientResults</code></a>: gradient estimates for
   the objective and constraints.</li>
 </ul>
 <h3 id="what-each-field-holds">Fields of function and gradient results</h3>
@@ -3228,8 +3259,8 @@ data in <a class="autorefs autorefs-internal" title="            ropt.results.Re
 <code>evaluations.objectives</code> and their aggregates in <code>functions.objectives</code>.</p>
 <h4 id="functionresults-fields"><code>FunctionResults</code> fields</h4>
 <ul>
-<li><strong><code>variables</code></strong> — the variable vector that was evaluated.</li>
-<li><strong><code>target_objective</code></strong> — the single weighted scalar the optimizer minimizes
+<li><strong><code>variables</code></strong>: the variable vector that was evaluated.</li>
+<li><strong><code>target_objective</code></strong>: the single weighted scalar the optimizer minimizes
   (0-D array), or <code>None</code> if no aggregate could be formed. Always in the domain
   the optimizer works in; see <a href="#scaling-of-results">Scaling of results</a>.</li>
 <li><strong><code>evaluations</code></strong> (<a class="autorefs autorefs-internal" title="            ropt.results.FunctionEvaluations
@@ -3237,8 +3268,8 @@ data in <a class="autorefs autorefs-internal" title="            ropt.results.Re
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.FunctionEvaluations"><code>FunctionEvaluations</code></a>)
-  — the raw per-realization values returned by the evaluator:<ul>
+  " href="../../reference/results/#ropt.results.FunctionEvaluations"><code>FunctionEvaluations</code></a>):
+  the raw per-realization values returned by the evaluator:<ul>
 <li><code>objectives</code>: objective values per realization.</li>
 <li><code>constraints</code>: constraint values per realization (only present when
   nonlinear constraints are configured).</li>
@@ -3250,7 +3281,7 @@ data in <a class="autorefs autorefs-internal" title="            ropt.results.Re
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.Functions"><code>Functions</code></a>) — aggregated values
+  " href="../../reference/results/#ropt.results.Functions"><code>Functions</code></a>): aggregated values
   derived from the per-realization evaluations (or <code>None</code> if too few
   realizations succeeded):<ul>
 <li><code>objectives</code>: individual objective values.</li>
@@ -3262,7 +3293,7 @@ data in <a class="autorefs autorefs-internal" title="            ropt.results.Re
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.Realizations"><code>Realizations</code></a>) — ensemble
+  " href="../../reference/results/#ropt.results.Realizations"><code>Realizations</code></a>): ensemble
   metadata:<ul>
 <li><code>evaluated_realizations</code>: boolean array indicating which realizations were
   evaluated.</li>
@@ -3281,7 +3312,7 @@ data in <a class="autorefs autorefs-internal" title="            ropt.results.Re
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.ConstraintInfo"><code>ConstraintInfo</code></a>) —
+  " href="../../reference/results/#ropt.results.ConstraintInfo"><code>ConstraintInfo</code></a>):
   constraint bound information. Present when bounds or constraints are defined.
   Contains two kinds of data for each constraint type (bound, linear, and
   nonlinear):</p>
@@ -3306,17 +3337,17 @@ the full list of fields.</p>
 </ul>
 <h4 id="gradientresults-fields"><code>GradientResults</code> fields</h4>
 <ul>
-<li><strong><code>variables</code></strong> — the unperturbed variable vector.</li>
-<li><strong><code>perturbed_variables</code></strong> — perturbed variable values.</li>
-<li><strong><code>target_gradient</code></strong> — the gradient the optimizer descends, or <code>None</code> if
+<li><strong><code>variables</code></strong>: the unperturbed variable vector.</li>
+<li><strong><code>perturbed_variables</code></strong>: perturbed variable values.</li>
+<li><strong><code>target_gradient</code></strong>: the gradient the optimizer descends, or <code>None</code> if
   estimation failed. Always in the domain the optimizer works in.</li>
 <li><strong><code>evaluations</code></strong> (<a class="autorefs autorefs-internal" title="            ropt.results.GradientEvaluations
 
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.GradientEvaluations"><code>GradientEvaluations</code></a>)
-  — the raw per-perturbation values returned by the evaluator:<ul>
+  " href="../../reference/results/#ropt.results.GradientEvaluations"><code>GradientEvaluations</code></a>):
+  the raw per-perturbation values returned by the evaluator:<ul>
 <li><code>perturbed_objectives</code>: objective values for each perturbation.</li>
 <li><code>perturbed_constraints</code>: constraint values for each perturbation (if
   configured).</li>
@@ -3329,7 +3360,7 @@ the full list of fields.</p>
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.Gradients"><code>Gradients</code></a>) — aggregated gradient
+  " href="../../reference/results/#ropt.results.Gradients"><code>Gradients</code></a>): aggregated gradient
   values (or <code>None</code> if estimation failed):<ul>
 <li><code>objectives</code>: per-objective gradients.</li>
 <li><code>constraints</code>: per-constraint gradients (if configured).</li>
@@ -3340,7 +3371,7 @@ the full list of fields.</p>
 
   
       dataclass
-  " href="../../reference/results/#ropt.results.Realizations"><code>Realizations</code></a>) — same
+  " href="../../reference/results/#ropt.results.Realizations"><code>Realizations</code></a>): same
   structure as for <code>FunctionResults</code> (see above).</li>
 </ul>
 <p>The shape and meaning of each array dimension are listed under
@@ -3357,7 +3388,8 @@ arrays.</p>
 <li><strong><code>batch_id</code></strong>: an integer identifying the evaluation batch
   (potentially generated by the evaluator).</li>
 <li><strong><code>metadata</code></strong>: a dictionary of additional information generated during
-  optimization. Not interpreted by <code>ropt</code> — useful for reporting and analysis.</li>
+  optimization. You can use it for reporting and analysis. <code>ropt</code> does not
+  interpret it.</li>
 <li><strong><code>names</code></strong>: a mapping from dimension names to label tuples. Keys are
   <a class="autorefs autorefs-internal" title="            AxisName" href="../../reference/enums/#ropt.enums.AxisName"><code>AxisName</code></a> values, or the name of a metadata key that
   adds a <a href="#user-defined-axes">user-defined dimension</a>. These labels are used
@@ -3487,7 +3519,7 @@ evaluated.</p>
 <div class="tabbed-block">
 <p><code>target_objective</code>: the single weighted value the optimizer minimizes.</p>
 <ul>
-<li>Shape <span class="arithmatex">\(()\)</span> — a 0-D array with no dimensions.</li>
+<li>Shape <span class="arithmatex">\(()\)</span> (a 0-D array with no dimensions).</li>
 </ul>
 </div>
 <div class="tabbed-block">
@@ -3902,7 +3934,7 @@ compared between optimizations.</p>
 <h2 id="metadata">Metadata</h2>
 <p>Results carry two independent kinds of metadata, neither interpreted by <code>ropt</code>:</p>
 <ul>
-<li><strong>Result metadata</strong> — the <code>metadata</code> dict on every
+<li><strong>Result metadata</strong>: the <code>metadata</code> dict on every
   <a class="autorefs autorefs-internal" title="            ropt.results.Results
 
 
@@ -3916,7 +3948,7 @@ compared between optimizations.</p>
   can add or override values for one batch. The evaluation function receives
   the effective values as <code>context.metadata</code>, and each result records an
   independent copy. Later updates do not change earlier results.</li>
-<li><strong>Per-realization metadata</strong> — the <code>metadata</code> dict on the <code>evaluations</code> field,
+<li><strong>Per-realization metadata</strong>: the <code>metadata</code> dict on the <code>evaluations</code> field,
   with one array entry per realization. It is produced by the objective when it
   returns an
   <a class="autorefs autorefs-internal" title="            ropt.EvaluationFunctionResult
@@ -4025,7 +4057,7 @@ For example, <code>objectives</code> in
       dataclass
   " href="../../reference/results/#ropt.results.FunctionEvaluations"><code>FunctionEvaluations</code></a> has dimensions
 identified by <code>REALIZATION</code> and <code>OBJECTIVE</code>, so exporting it keeps both in the
-row labels — now with the configured names:</p>
+row labels, now with the configured names:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">df</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">([</span><span class="s2">"evaluations.objectives"</span><span class="p">])</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>                               evaluations.objectives
@@ -4204,10 +4236,10 @@ argument, which defaults to <code>","</code>:</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Because polars keeps the keys as real columns, it can join fields that vary
-at different granularities — for example a per-batch gradient with
-per-perturbation evaluations — by repeating the coarser values across the
-finer rows. Pandas cannot align such fields and returns them as disjoint
-blocks of rows padded with missing values instead. Only polars produces a
+at different granularities by repeating the coarser values across the
+finer rows. For example, it can join a per-batch gradient with
+per-perturbation evaluations. Pandas cannot align such fields and instead
+returns disjoint blocks of rows padded with missing values. Only polars produces a
 single table that mixes granularities.</p>
 </div>
 

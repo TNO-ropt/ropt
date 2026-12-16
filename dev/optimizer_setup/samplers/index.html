@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2777,7 +2808,7 @@ pattern, which objectives and constraints use in the same way, and
 <a href="../configuration_sections/#sampler"><code>sampler</code></a> for the fields of a sampler
 configuration.</p>
 <h2 id="sample-scaling">Sample scaling</h2>
-<p>Samplers produce <strong>unscaled</strong> perturbations — values with a characteristic
+<p>Samplers produce <strong>unscaled</strong> perturbations, values with a characteristic
 magnitude of approximately one. During gradient estimation these samples are
 multiplied element-wise by the <code>perturbation_magnitudes</code> defined in
 <a class="autorefs autorefs-internal" title="            VariablesConfig" href="../../reference/config/#ropt.config.VariablesConfig"><code>VariablesConfig</code></a>.</p>
@@ -2805,7 +2836,7 @@ sampler defined in a script or a notebook is made selectable with
 <p>The runnable script is
 <a href="https://github.com/TNO-ropt/ropt/blob/main/examples/sampler.py">examples/sampler.py</a>,
 which perturbs one variable at a time. With one perturbation per variable and a
-unit step, the gradient estimate is a forward finite difference — which shows
+unit step, the gradient estimate is a forward finite difference, which shows
 that perturbations need not be random at all. Its second method scales each step
 by a random factor instead, and the two optimizations differ in <code>shared</code> to show
 where that flag changes the samples.</p>

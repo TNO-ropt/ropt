@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2171,6 +2202,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EnOptContext
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EnOptContext">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_objective_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_objective_scales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_constraint_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_constraint_scales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_objective_offsets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_objective_offsets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_nonlinear_constraint_bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_nonlinear_constraint_bounds
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ropt.config" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2910,6 +3002,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EnOptContext
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EnOptContext">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_objective_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_objective_scales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_constraint_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_constraint_scales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_objective_offsets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_objective_offsets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropt.context.EnOptContext.get_nonlinear_constraint_bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_nonlinear_constraint_bounds
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ropt.config" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3197,6 +3350,406 @@
 
 <h1 id="configuration-classes">Configuration Classes</h1>
 
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="ropt.context.EnOptContext" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">ropt.context.EnOptContext</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The validated configuration of a single optimization run.</p>
+<p>Holds the variables, objectives, constraints, realizations, gradient
+settings, samplers, filters, optimizer and backend that a run needs. It is
+built from plain dictionaries or configuration objects and validated on
+creation.</p>
+<p>See <a href="../../optimizer_setup/configuration/">Configuration</a>.</p>
+
+
+<details class="warning" open>
+  <summary>Warning</summary>
+  <p>Construction scales several settings in a way that cannot be undone.
+Treat a context as read-only afterwards, and do not rebuild one from
+serialized field values; persist the raw input dictionaries instead.</p>
+</details>
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.variables">variables</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            VariablesConfig (ropt.config.VariablesConfig)" href="./#ropt.config.VariablesConfig">VariablesConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Variable settings, with scaled bounds and perturbation magnitudes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.objectives">objectives</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ObjectiveFunctionsConfig (ropt.config.ObjectiveFunctionsConfig)" href="./#ropt.config.ObjectiveFunctionsConfig">ObjectiveFunctionsConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Objective function settings, with normalized weights.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.linear_constraints">linear_constraints</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            LinearConstraintsConfig (ropt.config.LinearConstraintsConfig)" href="./#ropt.config.LinearConstraintsConfig">LinearConstraintsConfig</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional linear constraint settings, rewritten for the scaled variables.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.nonlinear_constraints">nonlinear_constraints</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            NonlinearConstraintsConfig (ropt.config.NonlinearConstraintsConfig)" href="./#ropt.config.NonlinearConstraintsConfig">NonlinearConstraintsConfig</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional nonlinear constraint settings.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.realizations">realizations</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            RealizationsConfig (ropt.config.RealizationsConfig)" href="./#ropt.config.RealizationsConfig">RealizationsConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ensemble realization settings, with normalized weights.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.optimizer">optimizer</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            OptimizerConfig (ropt.config.OptimizerConfig)" href="./#ropt.config.OptimizerConfig">OptimizerConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optimizer settings.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.backend">backend</span></code></td>
+            <td>
+                  <code><span title="ropt.context._validated_types.BackendInstance">BackendInstance</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Backend plugin instance that runs the optimization algorithm.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.gradient">gradient</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            GradientConfig (ropt.config.GradientConfig)" href="./#ropt.config.GradientConfig">GradientConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Gradient estimation settings.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.realization_filter">realization_filter</span></code></td>
+            <td>
+                  <code><span title="ropt.context._validated_types.RealizationFilterInstances">RealizationFilterInstances</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Realization filter instances, selected by index.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.realization_aggregator">realization_aggregator</span></code></td>
+            <td>
+                  <code><span title="ropt.context._validated_types.RealizationAggregatorInstances">RealizationAggregatorInstances</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Realization aggregator instances, selected by index.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.sampler">sampler</span></code></td>
+            <td>
+                  <code><span title="ropt.context._validated_types.SamplerInstances">SamplerInstances</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sampler instances, selected by index.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="ropt.context.EnOptContext.names">names</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a>, ...]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional mapping of axis names to label sequences.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="ropt.context.EnOptContext.get_objective_scales" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">get_objective_scales</span>
+
+
+</h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_objective_scales</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the scale applied to each objective.</p>
+<p>Objectives are divided by their scale before they reach the optimizer,
+and multiplied by it again before they are reported. The scales are the
+configured <code>scales</code>, multiplied by an estimated factor if auto-scaling
+is enabled and has run.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The objective scales.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="ropt.context.EnOptContext.get_constraint_scales" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">get_constraint_scales</span>
+
+
+</h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_constraint_scales</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the scale applied to each nonlinear constraint.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The constraint scales, or <code>None</code> if there are no constraints.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="ropt.context.EnOptContext.get_objective_offsets" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">get_objective_offsets</span>
+
+
+</h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_objective_offsets</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the offset applied to each objective.</p>
+<p>Objectives have their offset subtracted before they are divided by their
+scale, and it is added back before they are reported.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The objective offsets.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="ropt.context.EnOptContext.get_nonlinear_constraint_bounds" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">get_nonlinear_constraint_bounds</span>
+
+
+</h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_nonlinear_constraint_bounds</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the scaled nonlinear constraint bounds.</p>
+<p>The bounds are transformed together with the constraint values, so that
+the configured constraint is the constraint that is solved. Scales are
+positive, so the bounds keep their order.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>], <span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The lower and upper bounds, or <code>None</code> if there are no constraints.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-module">
 

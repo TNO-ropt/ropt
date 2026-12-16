@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2795,9 +2826,9 @@ side when the optimizer requests gradients separately from functions. Set
 <h2 id="writing-a-custom-filter">Writing a custom filter</h2>
 <p>Custom filters are plugins implementing the
 <a class="autorefs autorefs-internal" title="            ropt.realization_filter.RealizationFilter" href="../../reference/realization_filter/#ropt.realization_filter.RealizationFilter"><code>RealizationFilter</code></a> base class,
-whose abstract methods define what a filter must provide. A filter defined where
-an entry point cannot reach it — in a script or a notebook — is added with
-<a class="autorefs autorefs-internal" title="            ropt.plugins.register_plugin" href="../../reference/plugin_manager/#ropt.plugins.register_plugin"><code>register_plugin</code></a>, after which it is
+whose abstract methods define what a filter must provide. If an entry point
+cannot reach your filter (for example, in a script or notebook), add it with
+<a class="autorefs autorefs-internal" title="            ropt.plugins.register_plugin" href="../../reference/plugin_manager/#ropt.plugins.register_plugin"><code>register_plugin</code></a>. It is then
 selected by its <code>"plugin/method"</code> string exactly like an installed one. An
 instance can also be passed directly in the <code>realization_filter</code> section of
 the configuration, which needs no registration.</p>

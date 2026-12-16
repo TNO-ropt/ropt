@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2780,7 +2811,7 @@ configuration changes between the optimizations is described in
 It restarts the same optimization several times, each time starting from the
 best point the previous optimization found.</p>
 <h2 id="why-restart">Why restart?</h2>
-<p>A single optimization can stop before truly converging — for example
+<p>A single optimization can stop before truly converging, for example
 because it hit its iteration limit while still improving. Restarting
 runs <a class="autorefs autorefs-internal" title="            ropt.optimize" href="../../reference/api/#ropt.optimize"><code>optimize</code></a> again, using the previous result as the
 new start point. Since
@@ -2819,8 +2850,8 @@ and appends its results to <code>reported</code>:</p>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">x0</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">variables</span>  <span class="c1"># restart from the best point found so far</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">f0</span><span class="p">,</span> <span class="n">g0</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">results</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">gradient</span>
 </span></code></pre></div>
-<p><code>result.results.variables</code> is the best point the optimization found — feeding
-it back in as <code>x0</code> is the entire restart mechanism. After the loop, <code>reported</code>
+<p><code>result.results.variables</code> is the best point the optimization found. To restart,
+pass it back as <code>x0</code>. After the loop, <code>reported</code>
 holds every evaluation from every restart, not just the last one:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"evaluations collected across all restarts: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">reported</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"best objective after </span><span class="si">{</span><span class="n">RESTARTS</span><span class="si">}</span><span class="s2"> restarts: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">target_objective</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

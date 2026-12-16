@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2704,7 +2735,7 @@
 <h1 id="key-concepts">Key Concepts</h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This section describes how an optimization is <strong>set up</strong> — its variables,
+<p>This section describes how an optimization is <strong>set up</strong>: its variables,
 objectives, constraints, and the components that drive it. The examples here
 run their setup so you can see it work, but the setup itself is independent
 of how you run an optimization: that is covered in
@@ -2735,7 +2766,7 @@ differences.</p>
 configuration and <code>ropt</code> configures them for you. Four kinds of component can be
 chosen this way:</p>
 <ul>
-<li><strong>Optimization backends</strong> provide the optimization algorithms — the <em>methods</em>
+<li><strong>Optimization backends</strong> provide the algorithms (called <em>methods</em>) that
   the optimizer runs. The built-in backend wraps <a href="https://www.scipy.org">SciPy</a>;
   other backends add algorithms from external packages.</li>
 <li><strong>Samplers</strong> generate the perturbations used to estimate stochastic gradients.</li>
@@ -2746,10 +2777,10 @@ chosen this way:</p>
 </ul>
 <p>A component is always an <strong>object</strong>. You can provide it in one of two ways:</p>
 <ul>
-<li><strong>Yourself</strong> — construct the object (an instance of a built-in class or of your
+<li><strong>Yourself</strong>: construct the object (an instance of a built-in class or of your
   own subclass) and pass it to the configuration directly. This applies when a
   component needs custom Python logic.</li>
-<li><strong>Through the plugin system</strong> — let <code>ropt</code> build the object for you. You refer
+<li><strong>Through the plugin system</strong>: let <code>ropt</code> build the object for you. You refer
   to the plugin by a short <code>method</code> string, such as <code>"slsqp"</code>, or by a
   configuration object; <code>ropt</code> looks up the plugin and configures the component,
   applying any options you pass. This is the common case.</li>
@@ -2773,7 +2804,7 @@ both standard optimization terminology and conventions specific to ensemble-base
 optimization as implemented by <code>ropt</code>.</p>
 <dl>
 <dt><strong>Variable vector</strong></dt>
-<dd>A single point <span class="arithmatex">\(\mathbf{x}\)</span> in the optimization space — the set of values
+<dd>A single point <span class="arithmatex">\(\mathbf{x}\)</span> in the optimization space: the set of values
 the optimizer is trying to improve. See <a href="../variables/">Variables</a> for
 continuous and integer-valued variables.</dd>
 <dt><strong>Realization</strong></dt>
@@ -2808,10 +2839,11 @@ perturbed variable vectors across all realizations. The resulting
 per-realization gradients are aggregated into a single gradient vector. See
 <a href="../gradients/">Stochastic Gradients</a>.</dd>
 <dt><strong>Batch</strong></dt>
-<dd>A group of one or more variable vectors evaluated together in a single call
-to the evaluation function. These may include
-points in optimization space that the optimizer is exploring, or perturbed
-points for gradient calculations.</dd>
+<dd>A group of calls to the evaluation function that <code>ropt</code> makes together, each
+for one variable vector and one realization. The variable vectors may
+include points in optimization space that the optimizer is exploring, or
+perturbed points for gradient calculations. See
+<a href="../../getting_started/how_it_runs/">How an Optimization Runs</a>.</dd>
 <dt><strong>Iteration</strong></dt>
 <dd>One step of the optimization algorithm. Depending on the algorithm, an
 iteration may involve one or more batches.</dd>

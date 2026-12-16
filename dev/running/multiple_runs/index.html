@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2859,9 +2890,9 @@ attached to its results (and shows up in a
 <li><strong>The function evaluations</strong> inside those optimizations use the pool
   passed to each <code>optimize</code> call, and the pool determines how they are
   parallelized. With <code>thread_pool(workers=1)</code> the optimizations still progress
-  together, but their evaluations are executed one at a time. A larger pool —
-  <code>thread_pool(workers=n)</code>, or a process or HPC pool — runs several
-  evaluations at once.</li>
+  together, but their evaluations are executed one at a time. A pool with
+  several workers runs several evaluations at once. This can be a thread pool
+  (<code>thread_pool(workers=n)</code>), a process pool or an HPC pool.</li>
 </ul>
 <p>Without an evaluation pool, each optimization calls the evaluation function
 directly on the worker running that optimization. If <code>run</code> uses a thread pool,

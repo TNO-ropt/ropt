@@ -16,7 +16,7 @@
         <link rel="prev" href="../quickstart/">
       
       
-        <link rel="next" href="../handlers/">
+        <link rel="next" href="../how_it_runs/">
       
       
         
@@ -222,6 +222,8 @@
   
     
       
+      
+        
       
         
       
@@ -581,6 +583,8 @@
       
         
       
+        
+      
     
     
     
@@ -855,6 +859,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2819,7 +2850,7 @@ drawn from some (possibly unknown) probability distribution. Each member of the
 set is a <strong>realization</strong>. The full runnable script is
 <a href="https://github.com/TNO-ropt/ropt/blob/main/examples/ensemble.py">examples/ensemble.py</a>.</p>
 <p><code>ropt</code> optimizes the realizations together by combining them into a single
-<strong>robust objective</strong> — by default a weighted average over the realizations.
+<strong>robust objective</strong>. By default, this is a weighted average over the realizations.
 Minimizing the average yields a solution that performs well across the whole set
 rather than for one particular case. We minimize the Rosenbrock function,
 generalized to a sum of <span class="arithmatex">\(n\)</span> terms over <span class="arithmatex">\(n + 1\)</span> variables, with coefficients that
@@ -2893,7 +2924,7 @@ which we use to index the parameter arrays:</p>
 the realization it is computing. <code>ropt</code> combines the per-realization values into
 the robust objective.</p>
 <p>Returning a single number is the simplest case. A function with multiple
-objectives, or with constraints, returns a sequence instead — the objectives
+objectives, or with constraints, returns a sequence instead: the objectives
 first, then the constraints; see
 <a href="../../optimizer_setup/constraints/">Constraints</a>.</p>
 <h2 id="4-follow-the-progress-optional">4. Follow the progress (optional)</h2>
@@ -2917,8 +2948,8 @@ computed.</p>
 </span></code></pre></div>
 <p>The callback belongs to one optimization and sees one evaluation at a time. See
 <a href="../handlers/#using-a-result-callback">Using a result callback</a> for what you can
-do with it. To keep the results rather than just look at them — or to collect
-them across several optimizations — use a handler instead; see
+do with it. To keep the results rather than just look at them, or to collect
+them across several optimizations, use a handler instead; see
 <a href="../handlers/#using-handlers">Using handlers</a>.</p>
 <h2 id="5-run-it">5. Run it</h2>
 <p>The call to <code>optimize</code> is the same as for a deterministic problem, with
@@ -2950,14 +2981,14 @@ robust objective, which is what it optimizes.</p>
   
       dataclass
   " href="../../reference/results/#ropt.results.FunctionResults"><code>FunctionResults</code></a> carrying every value that
-  evaluation produced — the same object a handler receives. It is <code>None</code> if the
-  optimization produced no valid result, so one check covers every value read
-  from it.</li>
+  evaluation produced. This is the same object a handler receives.
+  <code>result.results</code> is <code>None</code> if the optimization produced no valid result,
+  so one check covers every value read from it.</li>
 <li><code>result.results.variables</code> is the best set of variables found, and
   <code>result.results.target_objective</code> the robust objective value there.</li>
 </ul>
-<p>That evaluation carries much more than those two values — the per-realization
-objectives, the aggregates, the ensemble weights; see
+<p>That evaluation also includes the per-realization objectives, the aggregates
+and the ensemble weights. See
 <a href="../../results/results/">Working with Results</a>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
@@ -3018,13 +3049,13 @@ objectives, the aggregates, the ensemble weights; see
         
         
           
-          <a href="../handlers/" class="md-footer__link md-footer__link--next" aria-label="Next: Collecting Results">
+          <a href="../how_it_runs/" class="md-footer__link md-footer__link--next" aria-label="Next: How an Optimization Runs">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Collecting Results
+                How an Optimization Runs
               </div>
             </div>
             <div class="md-footer__button md-icon">

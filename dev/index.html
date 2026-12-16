@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,8 @@
       
         
       
+        
+      
     
     
     
@@ -816,6 +820,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2778,7 +2809,7 @@ statistic, such as the mean, over the ensemble.</p>
 <li>Running several optimizations at the same time, each with its own
   configuration, start point and evaluation function.</li>
 <li>Support for nested optimization: an evaluation function can run an
-  optimization of its own — for example to optimize a sub-set of the
+  optimization of its own, for example to optimize a sub-set of the
   variables as part of a black-box function.</li>
 <li>Evaluation of the functions in parallel: on background threads, in worker
   processes, as separate processes on the local machine, or as jobs on an HPC
@@ -2820,6 +2851,9 @@ exposes all intermediate results of the optimization, such as objective and
 gradient values, but functionality to report or store any of these values must
 be added by the user. Optional functionality to assist with this is included
 with <code>ropt</code>.</p>
+<p><a href="getting_started/how_it_runs/">How an Optimization Runs</a> shows in a diagram
+how the optimization algorithm, <code>ropt</code> and your evaluation function work
+together, and how results reach your program.</p>
 <p><code>ropt</code> separates two concerns. The <strong>optimizer setup</strong> describes <em>what</em> to
 solve: the variables, objectives, constraints, and the components that drive the
 optimization. It is covered in the

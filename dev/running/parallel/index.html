@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -3104,11 +3135,11 @@ that owns a pool, see <a href="../sessions/">Sessions</a>.</p>
 <pre class="mermaid"><code>flowchart TB
     subgraph proc["your program (one process)"]
         main(["your code&lt;br/&gt;(main thread)"])
-        seq["no pool —&lt;br/&gt;one eval at a time"]
-        th["thread_pool —&lt;br/&gt;worker threads&lt;br/&gt;(share memory)"]
+        seq["no pool&lt;br/&gt;one eval at a time"]
+        th["thread_pool&lt;br/&gt;worker threads&lt;br/&gt;(share memory)"]
     end
-    wp["process_pool —&lt;br/&gt;a few reused processes&lt;br/&gt;(data copied)"]
-    clu["hpc_pool —&lt;br/&gt;cluster jobs&lt;br/&gt;(data copied)"]
+    wp["process_pool&lt;br/&gt;a few reused processes&lt;br/&gt;(data copied)"]
+    clu["hpc_pool&lt;br/&gt;cluster jobs&lt;br/&gt;(data copied)"]
     main --&gt; seq
     main --&gt; th
     main --&gt; wp
@@ -3124,10 +3155,10 @@ choose. Throughout this page, <strong>your program</strong> means that process.<
 <p>A <strong>process</strong> is a running program with its own private memory. A <strong>thread</strong>
 is a worker inside a process, and all threads in a process share that memory.
 Threads are cheap and share data for free, but Python runs only one thread's
-<em>Python</em> code at a time. Work that <strong>waits</strong> — for a file, a network reply,
-an external tool — overlaps freely, because a waiting thread is not running
-Python code; and so does work a library performs outside Python, as <code>numpy</code>
-does while it works on an array. What is stuck one-at-a-time is arithmetic
+<em>Python</em> code at a time. While one thread <strong>waits</strong> for a file, a network
+reply or an external tool, it runs no Python code, so other threads can run.
+Work that a library performs outside Python, such as <code>numpy</code> operations
+on an array, can also overlap. What is stuck one-at-a-time is arithmetic
 written in Python itself. Separate <strong>processes</strong> each have their own
 interpreter and always run truly in parallel, but they do not share memory,
 so data has to be copied between them, and starting one takes noticeably
@@ -3179,14 +3210,14 @@ function works as the objective and it can freely use the data around it:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">with</span> <span class="n">session</span><span class="p">()</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">optimize</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">objective</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">thread_pool</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
 </span></code></pre></div>
-<p>Use it when each evaluation spends most of its time <strong>waiting</strong> — starting an
-external program, reading a file, calling a network service. While one waits,
-the others run.</p>
+<p>Use it when each evaluation spends most of its time <strong>waiting</strong> for an
+external program, a file read or a response from a network service. While
+one waits, the others run.</p>
 <p>Threads share one Python interpreter, so arithmetic written in Python itself
 does not get faster on more threads. Array libraries are a different matter:
 <code>numpy</code> and its kin do their work outside Python and let the other threads run
 meanwhile. "My objective computes" is therefore not on its own a reason to reach
-past this pool — see <a href="#which-pool">Which pool should I use?</a>.</p>
+past this pool. See <a href="#which-pool">Which pool should I use?</a>.</p>
 <h3 id="process-pool">Evaluating in worker processes</h3>
 <p>A <a class="autorefs autorefs-internal" title="            process_pool" href="../../reference/api/#ropt.Session.process_pool"><code>process_pool</code></a> runs evaluations in separate
 processes, reused across the optimization. Each has its own interpreter, so
@@ -3215,8 +3246,8 @@ configuration and constraints, and <a href="../multiple_runs/">Running Multiple
 Optimizations</a> for concurrent runs.</p>
 </div>
 <p>The objective and its data are <strong>copied</strong> to the workers, so they must be
-serializable. An objective defined at module level — or in the script you ran,
-which each worker re-imports — works as is; a lambda, a closure, or a
+serializable. An objective defined at module level or in the script you ran
+works as is (each worker re-imports the script). A lambda, a closure or a
 function defined in a notebook cell needs the <code>cloudpickle</code> extra (see
 <a href="../../getting_started/installation/#optional-extras">Installation</a>). Results can
 only come <strong>back</strong> through the return value; see
@@ -3266,9 +3297,9 @@ that queue.</p>
 reading your own code rather than by measuring:</p>
 <div class="admonition question">
 <p class="admonition-title">Does your objective read or write anything outside its arguments and its return value?</p>
-<p>Global variables, a cache, a logger, an open file or database handle, an
-event handler, a counter it increments — anything at all that outlives one
-call.</p>
+<p>Consider anything that outlives one call: global variables, a cache, a
+logger, an open file or database handle, an event handler or a counter
+the objective increments.</p>
 <ul>
 <li><strong>No.</strong> Every pool works. Choose on speed alone, and you can swap
   between them freely later.</li>
@@ -3304,7 +3335,7 @@ call.</p>
 <td><code>thread_pool</code></td>
 <td>background threads, one process</td>
 <td>shared</td>
-<td>no — one interpreter</td>
+<td>no (one interpreter)</td>
 <td>each evaluation mostly <strong>waits</strong> (external tool, I/O), or spends its time in <code>numpy</code></td>
 </tr>
 <tr>
@@ -3343,9 +3374,10 @@ per worker. So try threads first:</p>
 <li>If it does not, set <code>OMP_NUM_THREADS=1</code> (see below) and time it again.</li>
 <li>Only then move to processes.</li>
 </ol>
-<p>Directional guidance is fine as orientation — waiting on an external program
-almost always scales, arithmetic written in Python never does, array-heavy
-work depends — but treat it as a place to start, and decide on the timings.</p>
+<p>Work that waits on an external program almost always scales with more
+threads. Arithmetic written in Python never does. Results vary for
+array-heavy work. Use these guidelines as a starting point and base your
+choice on the timings.</p>
 </details>
 <details class="tip">
 <summary>If more workers makes it <em>slower</em></summary>
@@ -3355,7 +3387,7 @@ evaluations at once and you have four such libraries each doing that: the
 machine is oversubscribed several times over, the threads fight for cores,
 and everything slows down.</p>
 <p>The symptom is misleading, because it reads as "parallelism does
-not help here" and pushes people towards processes — where the identical
+not help here" and pushes people towards processes, where the identical
 problem is waiting one layer down.</p>
 <p>The fix is to give each evaluation one core's worth of library threads,
 before <code>numpy</code> is imported:</p>
@@ -3372,11 +3404,11 @@ or handler created in the process that starts the outer optimization, run the
 <strong>outer optimization</strong> without a pool or with a thread pool. Its evaluations
 then run in the same process as those objects.</p>
 <p>The inner optimization must use a <strong>different</strong> pool from the one running its
-outer evaluation. An inner optimization waits for its own evaluations to finish,
-so using the same pool would wait for the workers it is itself occupying — a
-deadlock as soon as they are all busy, which is the normal case, since an
-optimization fills its pool with one work item per realization. Rather than
-hang, the pool refuses work submitted by the evaluation itself with a
+outer evaluation. An inner optimization waits for its own evaluations to finish.
+With the same pool, it would have to wait for workers occupied by the outer
+evaluations. This would cause a deadlock when all workers are busy, as they
+usually are because an optimization submits one work item per realization.
+Rather than hang, the pool refuses work submitted by the evaluation itself with a
 <a class="autorefs autorefs-internal" title="            WorkflowError" href="../../reference/exceptions/#ropt.exceptions.WorkflowError"><code>WorkflowError</code></a>. A thread that the evaluation
 starts is not recognized as a worker, so work submitted from it is not refused
 and can still deadlock the pool. Give the inner optimization its own pool, or
@@ -3505,7 +3537,7 @@ want to run with a pool instead of in your own code.</p>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">with</span> <span class="n">session</span><span class="p">()</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">expensive</span><span class="p">,</span> <span class="n">data</span><span class="p">),</span> <span class="n">pool</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">process_pool</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
 </span></code></pre></div>
-<p><code>run</code> takes <strong>zero-argument</strong> callables — bind arguments with
+<p><code>run</code> takes <strong>zero-argument</strong> callables. Bind arguments with
 <code>functools.partial</code> or use an object method. Pass a <strong>sequence</strong> of callables to
 run them concurrently and get a tuple of results in order; they may be entirely
 different functions:</p>
@@ -3553,7 +3585,7 @@ pools of its own, but they are <em>its</em> handlers and <em>its</em> pools.</p>
 <li><strong>Worker budgets multiply, with no way around it.</strong> A pool cannot be
   carried into a worker process, so a callable that needs one builds its
   own. Four callables that each build a ten-worker pool put <strong>forty</strong>
-  workers on the machine in four independent groups — and they do not share
+  workers on the machine in four independent groups, and they do not share
   their effort: one with twenty pieces of work still runs ten at a time
   while another group sits idle. The machine carries forty workers, and
   never forty working on the same thing. Where evaluations stay in your
@@ -3562,17 +3594,17 @@ pools of its own, but they are <em>its</em> handlers and <em>its</em> pools.</p>
 </ul>
 <p>So <code>run</code> on a process or HPC pool fits a piece of work that is
 genuinely self-contained and returns its answer as a return value. When
-several pieces must be coordinated — counted, collected, or held to one
-budget — keep them in your own process instead.</p>
+you need to coordinate several pieces of work (for example, to count them,
+collect them or enforce a shared budget), keep them in your own process instead.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Calling <code>run</code> from a handler holds up the optimizations feeding it</p>
 <p>A handler runs on the thread driving the optimization, so it can call <code>run</code>
 with a pool. While it waits, it holds its own lock, so every other optimization
 waiting on that handler waits too.</p>
-<p>A callable given to <code>run</code> that reaches back into the same handler — by
-starting an optimization that carries it in <code>handlers=</code> — fails differently
-per pool. With a thread pool it blocks: the handler waits for the call, and the
+<p>If a callable given to <code>run</code> starts an optimization with the same handler
+in <code>handlers=</code>, the failure depends on the pool. With a thread pool it
+blocks: the handler waits for the call, and the
 call waits for the lock the handler holds. With a process pool it
 raises an <a class="autorefs autorefs-internal" title="            ExecutionError" href="../../reference/exceptions/#ropt.exceptions.ExecutionError"><code>ExecutionError</code></a>, since a
 handler holds a lock and cannot be serialized. See
@@ -3592,15 +3624,15 @@ their queues, so all you do is pick one and say how much of it you want:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">pool</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">hpc_pool</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">workdir</span><span class="o">=</span><span class="s2">"/scratch/my-run"</span><span class="p">,</span> <span class="n">queue</span><span class="o">=</span><span class="s2">"long"</span><span class="p">,</span> <span class="n">cores</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </span></code></pre></div>
 <p><code>queue</code> names a queue <strong>defined in the configuration</strong>, which is not necessarily
-your scheduler's partition name — it selects a configured entry, and that
-entry's script determines which partition the job lands on. Ask your site which
+your scheduler's partition name. The selected entry's script determines
+which partition the job lands on. Ask your site which
 queues exist, or read them off the configuration.</p>
 <p>When the configuration defines several clusters, <code>cluster</code> picks one:</p>
 <ul>
 <li>Give <code>cluster</code> to select it directly; adding <code>queue</code> requires that queue to
   exist on it.</li>
-<li>Give only <code>queue</code> and the cluster providing it is found automatically, which
-  needs exactly one cluster to provide it — no match, or several, is an error.</li>
+<li>Give only <code>queue</code> to select the cluster automatically. Exactly one cluster
+  must provide that queue. No matches or multiple matches cause an error.</li>
 <li>Give neither and the configuration's own defaults apply.</li>
 </ul>
 <p><code>config_path</code> points at a configuration other than the installed one.</p>
@@ -3660,26 +3692,25 @@ and <code>submit_options</code> carries anything else that script declares:</p>
 </span></code></pre></div>
 <p>For <code>account</code> to have any effect the script must reference it. A variable a
 script never mentions is ignored, and one the script mentions but nobody
-supplies renders as empty — so a misspelling on either side drops the directive
+supplies renders as empty, so a misspelling on either side drops the directive
 silently rather than failing. Entries that are <code>None</code> are dropped, so omitting a
 key and passing <code>None</code> mean the same thing. A name the pool sets itself,
 such as <code>cores</code> or <code>queue</code>, is rejected rather than allowed to override it.</p>
 <p>With a configuration, resource requests are <strong>clamped</strong> to the selected queue's
 limits rather than rejected: asking for more cores than the queue allows quietly
-gets you the queue's maximum. <code>cores</code> is held to the queue's minimum and
-maximum, <code>run_time_max</code> to its maximum — and takes that maximum when you give no
-value at all — and <code>memory_max</code> to its maximum, but only when you pass a number.
+gets you the queue's maximum. Both the minimum and maximum apply to <code>cores</code>.
+The queue's time limit is both the maximum and the default for <code>run_time_max</code>.
+The memory limit applies to <code>memory_max</code> only when you pass a number.
 A memory string such as <code>"4G"</code> is passed to the submission script unchanged.</p>
 <h3 id="submitting-with-your-own-template">Submitting with your own template</h3>
 <p>A <code>template</code> is the script that gets run on the cluster, written by you
 instead of taken from a configuration. Since there is no configuration to say
 what kind of cluster this is, <code>scheduler</code> names the queueing system to
-submit to — that is what determines whether it runs <code>sbatch</code> or <code>bsub</code>. It defaults
-to <code>"slurm"</code>.</p>
+submit to. It determines whether to run <code>sbatch</code> or <code>bsub</code> and defaults to
+<code>"slurm"</code>.</p>
 <p>Nothing else is resolved for you: <strong>the queue is not an argument here</strong>, it has
 to be written into the script, along with everything else the scheduler needs.
-For Slurm that looks like this — other systems use entirely different
-directives:</p>
+Other systems use different directives. For Slurm the script looks like this:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">TEMPLATE</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="s2">#!/bin/bash</span>
 </span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s2">#SBATCH --partition=long</span>
@@ -3706,9 +3737,9 @@ directives:</p>
 template, rendered by <code>pysqa</code> through the <code>jinja2</code> package. <code>{{name}}</code>
 inserts a value and <code>{% if name %}...{% endif %}</code> leaves a line out when none was
 given, which is how the memory directive above disappears unless <code>memory_max</code> is
-set. The values available are the arguments described above — <code>job_name</code>,
-<code>output</code>, <code>working_directory</code>, <code>cores</code>, <code>memory_max</code>, <code>run_time_max</code>, <code>command</code>
-— plus whatever you pass in <code>submit_options</code>.</p>
+set. The template can use the arguments described above (<code>job_name</code>, <code>output</code>,
+<code>working_directory</code>, <code>cores</code>, <code>memory_max</code>, <code>run_time_max</code> and <code>command</code>)
+as well as any values you pass in <code>submit_options</code>.</p>
 <p>Two of them carry the job: <code>{{command}}</code> is your evaluation and the
 script does nothing without it, and <code>{{output}}</code> is the file ropt reads back to
 explain a failed job. A script that omits <code>--output={{output}}</code> still runs, but a

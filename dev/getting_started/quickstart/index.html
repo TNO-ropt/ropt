@@ -237,6 +237,8 @@
       
         
       
+        
+      
     
     
     
@@ -581,6 +583,8 @@
       
         
       
+        
+      
     
     
     
@@ -821,6 +825,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2799,17 +2830,17 @@ easy to reach but slow to follow.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>Every <code>ropt</code> optimization needs three things:</p>
 <ol>
-<li><strong>A config dictionary</strong> — it describes the problem. Here we set only the
+<li><strong>A config dictionary</strong> describes the problem. Here we set only the
    minimum: how many variables there are, and a small <code>perturbation_magnitudes</code>
    value that <code>ropt</code> uses to estimate gradients. See
    <a href="../../optimizer_setup/choices/">Optimization Choices</a> surveys the main
    decisions, including scaling, constraints, ensemble treatment and methods.
    See <a href="../../optimizer_setup/configuration_sections/">Configuration Reference</a>
    for the full list of settings.</li>
-<li><strong>An evaluation function</strong> — a Python function that takes a set of variable
+<li><strong>An evaluation function</strong> is a Python function that takes a set of variable
    values and returns the number to minimize. See
    <a href="../../running/running/#the-evaluation-function">Running Optimizations</a>.</li>
-<li><strong>A start point</strong> — the variable values to start from.</li>
+<li><strong>A start point</strong> specifies the initial variable values.</li>
 </ol>
 <p><a class="autorefs autorefs-internal" title="            ropt.optimize" href="../../reference/api/#ropt.optimize"><code>optimize</code></a> combines these three, runs the optimization, and
 returns an <a class="autorefs autorefs-internal" title="            ropt.OptimizationResult

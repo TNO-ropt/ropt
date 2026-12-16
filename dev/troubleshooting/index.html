@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2705,15 +2736,16 @@ feasible evaluation recorded before it did, and is <code>None</code> only when t
 none. An optimization that stops part-way therefore still returns what it had
 reached. See <a href="../running/running/#when-something-goes-wrong">When something goes wrong</a>.</p>
 <p><strong><code>FINISHED</code> does not mean a limit was reached.</strong> It is the exit code
-for every optimization the backend ended by itself — because it converged, or
-because it reached <code>max_iterations</code> or <code>convergence_tolerance</code>. Those two live in
+for every optimization the backend ended by itself, whether it converged or
+reached <code>max_iterations</code> or <code>convergence_tolerance</code>. Those two live in
 the <code>backend</code> section and are enforced by the algorithm rather than counted by
 <code>ropt</code>, so an optimization can stop far short of <code>max_functions</code>, and the exit
 code does not distinguish which of the three applied. Only <code>MAX_FUNCTIONS_REACHED</code> and
 <code>MAX_BATCHES_REACHED</code> correspond to a limit <code>ropt</code> enforced itself.</p>
 <p><strong>A broken worker pool is an error, not a failed realization.</strong> When the pool
-itself fails — a worker process is killed, a cluster job never writes its result
-— the optimization stops with an <a class="autorefs autorefs-internal" title="            ExecutionError" href="../reference/exceptions/#ropt.exceptions.ExecutionError"><code>ExecutionError</code></a> giving
+itself fails (for example, a worker process is killed or a cluster job never
+writes its result), the optimization stops with an
+<a class="autorefs autorefs-internal" title="            ExecutionError" href="../reference/exceptions/#ropt.exceptions.ExecutionError"><code>ExecutionError</code></a> giving
 the reason the first lost evaluation gave. It is not absorbed as a <code>NaN</code>,
 because a result computed over the workers that survived is indistinguishable
 from one computed over the whole ensemble.</p>
@@ -2751,7 +2783,7 @@ from one computed over the whole ensemble.</p>
 <p><strong>Outside your process, your objective works on a copy.</strong> On a
 <a href="../running/parallel/#process-pool">process pool</a> or an HPC pool,
 your evaluation function is sent to a worker together with the data it uses. Anything
-it writes there — a global, a cache, a list it appends to — is thrown away when
+it writes there (to a global, a cache or a list, for example) is discarded when
 the worker finishes. Return what you need instead; see
 <a href="../results/handlers/#handlers-and-separate-processes">Handlers and separate processes</a>.</p>
 <p><strong>Several optimizations may call your objective at the same time.</strong>
@@ -2761,8 +2793,8 @@ optimization evaluates on the worker of <code>run</code> that runs it, so your
 evaluation function is called from several threads at once and has to tolerate
 that. See <a href="../running/multiple_runs/">Running Multiple Optimizations</a>.</p>
 <p><strong>Metadata is copied with <code>copy.deepcopy</code>.</strong> Every result gets its own copy of
-the <code>metadata</code> you passed, so keep it to plain data — numbers, strings, lists,
-arrays. A lock, an open file, or a database connection cannot be copied and
+the <code>metadata</code> you passed, so keep it to plain data such as numbers, strings,
+lists and arrays. A lock, an open file, or a database connection cannot be copied and
 raises a <code>TypeError</code> in the middle of the optimization.</p>
 <p><strong>An exception from your objective is not turned into a failed realization.</strong> It
 is re-raised from the <code>optimize</code> call, whichever pool the evaluation ran on, so
@@ -2800,7 +2832,7 @@ fails</a>.</p>
 <p><strong>An optimization evaluates with the pool it was given, and no other.</strong>
 Nothing is picked up from the surrounding code. An optimization started with
 <a class="autorefs autorefs-internal" title="            ropt.optimize" href="../reference/api/#ropt.optimize"><code>optimize</code></a> without a pool evaluates inside your own program, on
-the thread that called it — even if a pool exists next to it.</p>
+the thread that called it, even if a pool exists next to it.</p>
 <p><strong>Threads cannot be interrupted.</strong> Evaluations with a thread pool run to
 completion even after Ctrl-C, because Python cannot interrupt a thread from
 outside. An evaluation stops early if it:</p>

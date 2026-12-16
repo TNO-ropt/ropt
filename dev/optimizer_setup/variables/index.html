@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2747,9 +2778,9 @@
 
 <h1 id="variables">Variables</h1>
 <p>The variable vector is the one thing every configuration must define: the values
-the optimizer is allowed to change. <code>variable_count</code> sets how many there are,
-and everything else about them — bounds, types, which are held fixed, and the
-units the optimizer works in — is optional.</p>
+the optimizer is allowed to change. <code>variable_count</code> sets how many there are.
+All other settings are optional: bounds, types, which variables are held fixed,
+and the units the optimizer works in.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">CONFIG</span> <span class="o">=</span> <span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"variables"</span><span class="p">:</span> <span class="p">{</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="s2">"variable_count"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
@@ -2832,8 +2863,8 @@ the distances in the optimizer's units; offsets shift variables and bounds
 together and do not change those distances.</p>
 </div>
 <h2 id="perturbations">Perturbations</h2>
-<p>The remaining fields of the section — <code>perturbation_magnitudes</code>,
-<code>boundary_types</code>, <code>samplers</code> and <code>seed</code> — describe how variables are perturbed
+<p>The remaining fields (<code>perturbation_magnitudes</code>, <code>boundary_types</code>, <code>samplers</code>
+and <code>seed</code>) describe how variables are perturbed
 when a gradient is estimated, rather than the variables themselves. They are
 covered in <a href="../gradients/">Stochastic Gradients</a> and <a href="../samplers/">Samplers</a>.</p>
 

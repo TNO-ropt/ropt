@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2782,7 +2813,7 @@ distinguishes three kinds, and they differ in <em>who computes them</em>:</p>
 <tr>
 <td><strong>Bounds</strong></td>
 <td><code>variables.lower_bounds</code> / <code>upper_bounds</code></td>
-<td>nobody — the optimizer never leaves the box</td>
+<td>no separate calculation (the optimizer stays within the bounds)</td>
 </tr>
 <tr>
 <td><strong>Linear</strong></td>
@@ -2797,9 +2828,9 @@ distinguishes three kinds, and they differ in <em>who computes them</em>:</p>
 </tbody>
 </table>
 <p>Bounds and linear constraints are deterministic: they are fully described by the
-configuration, so <code>ropt</code> can evaluate them itself. A nonlinear constraint is not
-— it is computed alongside the objective, which means it can be as expensive as
-the objective and, in an ensemble, can differ between realizations.</p>
+configuration, so <code>ropt</code> can evaluate them itself. In contrast, your evaluation
+function computes nonlinear constraints alongside the objective. They can be as
+expensive as the objective and, in an ensemble, can differ between realizations.</p>
 <p>The runnable script for this page is
 <a href="https://github.com/TNO-ropt/ropt/blob/main/examples/constrained.py">examples/constrained.py</a>.
 It adds a nonlinear constraint to the ensemble Rosenbrock problem of
@@ -2831,7 +2862,7 @@ supports.</p>
 </span></code></pre></div>
 <p>Bounds keep every variable in <span class="arithmatex">\([-5, 5]\)</span>. The <code>nonlinear_constraints</code> section
 declares <em>how many</em> nonlinear constraints there are and what range each value
-must fall in — here a single constraint that must stay at or below <span class="arithmatex">\(-1\)</span>. Use
+must fall in. Here the single constraint must stay at or below <span class="arithmatex">\(-1\)</span>. Use
 <code>-np.inf</code> or <code>np.inf</code> for a one-sided constraint, and equal lower and upper
 bounds for an equality.</p>
 <p>The section declares only the bounds; the values themselves come from the
@@ -2895,7 +2926,7 @@ tolerance.</p>
 <p><code>result.results</code> is only ever the best
 <strong>feasible</strong> evaluation; if none satisfied the constraints to within the
 tolerance, the optimization returns <code>None</code> instead of a best result. A tolerance
-that is too tight is a common reason for an empty result — see
+that is too tight is a common reason for an empty result. See
 <a href="../../troubleshooting/">Troubleshooting</a>.</p>
 <p>To watch feasibility as the optimization proceeds, read <code>constraint_info</code> from
 the result the result callback receives. Its <code>nonlinear_violation</code> is zero
@@ -2921,7 +2952,7 @@ To inspect the scaled violations used by <code>constraint_tolerance</code>, read
 <h2 id="adding-a-linear-constraint">Adding a linear constraint</h2>
 <p>A linear constraint is a row of coefficients applied to the variable vector,
 with bounds on the result. It never reaches your evaluation function. Equal
-lower and upper bounds make it an equality — this one forces the fourth and
+lower and upper bounds make it an equality. This one forces the fourth and
 fifth variables to be equal:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">config</span><span class="p">[</span><span class="s2">"linear_constraints"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="s2">"coefficients"</span><span class="p">:</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]],</span>

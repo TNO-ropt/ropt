@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -2790,9 +2821,9 @@
 
 
 <h1 id="choosing-an-optimizer">Choosing an Optimizer</h1>
-<p>Every optimization needs an algorithm and a criterion for stopping. <code>ropt</code>
-supplies a default for both — SciPy's SLSQP, running until it converges — so
-neither has to be configured for a first optimization. This page covers what to
+<p>Every optimization needs an algorithm and a criterion for stopping. By default,
+<code>ropt</code> runs SciPy's SLSQP until it converges. You need not configure either
+setting for a first optimization. This page covers what to
 change when the default is not appropriate.</p>
 <p>The two settings live in different places: <strong><code>backend</code> selects and configures
 the algorithm</strong>, while <strong><code>optimizer</code> sets the limits <code>ropt</code> enforces around
@@ -2847,8 +2878,8 @@ Other parent threads can write to the capture files while the parent's
 descriptors are redirected; see
 <a href="../../running/logging/#logging-during-an-optimization">Logging while the optimizer is running</a>.</p>
 <p>This is useful when a backend cannot safely share a process with the rest of
-your program — for example one that crashes the interpreter, leaks memory,
-keeps state between optimizations, or links against native libraries that clash
+your program. For example, a backend might crash the interpreter, leak memory,
+keep state between optimizations or link against native libraries that clash
 with your other dependencies.</p>
 <p>It is also the answer for a backend that <strong>cannot run alongside anything else in
 the same process</strong>. Some optimizers need a working directory of their own, write
@@ -2859,7 +2890,7 @@ the whole process, so it breaks another optimization's relative output path, and
 any file your evaluation function opens by relative name, just as surely. Each
 backend states in its own documentation whether this applies to it; where it
 does, <code>external/</code> is what lets it run alongside anything else, because the state
-it needs is then its own. This matters as soon as optimizations overlap — see
+it needs is then its own. This matters as soon as optimizations overlap. See
 <a href="../../running/multiple_runs/">Running Multiple Optimizations</a>.</p>
 <p>Two details differ from the other backends:</p>
 <ul>
@@ -2931,8 +2962,8 @@ sections</strong>:</p>
 </table>
 <p>The division follows who enforces the limit. <code>ropt</code> counts batches and function
 evaluations itself, so those belong to <code>optimizer</code>. Iterations and convergence
-are the algorithm's own criteria — their exact meaning depends on the method,
-and not every backend supports them — so they belong to <code>backend</code>.</p>
+are the algorithm's own criteria, so they belong to <code>backend</code>. Their exact
+meaning depends on the method, and not every backend supports them.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">CONFIG</span> <span class="o">=</span> <span class="p">{</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="s2">"variables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"variable_count"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"perturbation_magnitudes"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">},</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"max_functions"</span><span class="p">:</span> <span class="mi">500</span><span class="p">},</span>
@@ -2964,7 +2995,7 @@ as the runnable version.</p>
 <p><code>verbose</code> determines whether output is produced at all. Where it goes is separate:
 <code>optimizer.stdout</code> and <code>optimizer.stderr</code> capture it to files, resolved against
 <code>optimizer.output_dir</code>. Capture rewires process-global state, so only one
-optimization at a time can use it — leave those unset on optimizations that
+optimization at a time can use it. Leave both settings unset on optimizations that
 overlap. See
 <a href="../configuration_sections/#optimizer"><code>optimizer</code></a> for the details.</p>
 <h2 id="see-also">See also</h2>

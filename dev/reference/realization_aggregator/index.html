@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -3236,7 +3267,7 @@ to account for them.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Shape <code>(n_realizations,)</code> — per-realization values.</p>
+                <p>Per-realization values of shape <code>(n_realizations,)</code>.</p>
               </div>
             </td>
             <td>
@@ -3252,7 +3283,7 @@ to account for them.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Shape <code>(n_realizations,)</code> — realization weights.</p>
+                <p>Realization weights of shape <code>(n_realizations,)</code>.</p>
               </div>
             </td>
             <td>
@@ -3320,8 +3351,8 @@ to account for them.</p>
 <p>When <code>pool_realizations</code> is <code>False</code> (default), <code>gradient</code> has shape
 <code>(n_realizations, n_variables)</code> and must be combined using <code>weights</code>.
 When <code>True</code>, a single pooled gradient of shape <code>(n_variables,)</code> is
-passed instead — suitable only for aggregators that compute a
-simple weighted combination (for example the mean). Aggregators that need each
+passed instead. This works only for aggregators that compute a simple
+weighted combination (for example the mean). Aggregators that need each
 realization's own gradient (for example standard deviation, via the chain
 rule) are incompatible with pooling and should raise <code>ValueError</code> from
 <code>init</code>.</p>
@@ -3347,7 +3378,7 @@ rule) are incompatible with pooling and should raise <code>ValueError</code> fro
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Shape <code>(n_realizations,)</code> — the per-realization values.</p>
+                <p>Per-realization values of shape <code>(n_realizations,)</code>.</p>
               </div>
             </td>
             <td>
@@ -3379,7 +3410,7 @@ rule) are incompatible with pooling and should raise <code>ValueError</code> fro
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Shape <code>(n_realizations,)</code> — realization weights.</p>
+                <p>Realization weights of shape <code>(n_realizations,)</code>.</p>
               </div>
             </td>
             <td>

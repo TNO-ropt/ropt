@@ -235,6 +235,8 @@
       
         
       
+        
+      
     
     
     
@@ -579,6 +581,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +725,33 @@
     
   
   Ensemble-Based Optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/how_it_runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How an Optimization Runs
 
     
   </span>
@@ -5509,11 +5540,11 @@ in the session's <code>with</code> block, or inside a call made there, runs in-p
 and is aborted with the session.</p>
 <p>A session may be opened inside another, and pools from different sessions
 never interact; a session opened inside another session's <code>with</code> block, or
-inside a call made there, is aborted with it. A session is single use —
-once closed it cannot be reopened.</p>
+inside a call made there, is aborted with it. A session is single use:
+once closed, it cannot be reopened.</p>
 <p><a class="autorefs autorefs-internal" title="            abort" href="./#ropt.Session.abort"><code>abort</code></a> aborts the calls given its pools or made in
-its <code>with</code> block, which is what a caller on another thread — a signal handler,
-a user interface — calls to bring them down.</p>
+its <code>with</code> block. You can call it from another thread, a signal handler
+or a user interface.</p>
 
 
 
@@ -6451,9 +6482,9 @@ run their work on its workers, nested in its session. See
     <div class="doc doc-contents first">
 
         <p>Return whether the call that runs the calling code is being aborted.</p>
-<p>Code that a call runs — an evaluation function, an event handler, a report
-callback, or a function given to <a class="autorefs autorefs-internal" title="            ropt.run" href="./#ropt.run"><code>run</code></a> — can call this
-to stop early once that call is aborted. In the <code>with</code> block of a session it
+<p>An evaluation function, an event handler, a report callback or a function
+given to <a class="autorefs autorefs-internal" title="            ropt.run" href="./#ropt.run"><code>run</code></a> can use this check to stop early if the enclosing
+call is aborted. In the <code>with</code> block of a session it
 returns whether the session is aborted. It returns <code>False</code> outside any call
 and session block, which includes the jobs of an HPC pool. In the worker
 processes of a process pool it turns <code>True</code> within a fraction of a second
