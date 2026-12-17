@@ -2825,11 +2825,13 @@ tabulate them or stop an optimization early, use
 <p>Without that line <code>ropt</code> prints nothing at all: its output is discarded until an
 application adds a destination for it.</p>
 <h2 id="reading-the-output">Reading the output</h2>
-<p><strong>The per-batch counts</strong> appear one per batch of evaluations, and <code>4/4</code> means an
-ensemble of 4 evaluations came back with a value. While these keep arriving, the
-optimization is alive and calling your objective. A <code>3/4</code> after a series of
-<code>4/4</code> indicates a failed realization; how many failures an optimization
-tolerates is set by
+<p><strong>The per-batch counts</strong> appear one per batch of evaluations. <code>4/4</code> means that
+all four evaluated realizations did not fail. The counts cover all evaluated
+realizations, not the contributors to each filtered objective or constraint.
+When an objective or constraint has too few weighted successful realizations,
+an additional line identifies it and reports its successful contributor count
+and the minimum required. How many failures an optimization tolerates is set
+by
 <a href="../../optimizer_setup/configuration_sections/#realizations"><code>realization_min_success</code></a>.</p>
 <p><strong>A new best objective</strong> is reported each time the optimization improves on what
 it had.</p>
