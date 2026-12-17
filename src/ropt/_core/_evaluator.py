@@ -562,8 +562,8 @@ class EnsembleEvaluator:
             # measure of dispersion is positive whatever the sign of its inputs.
             objectives = apply_direction(objectives, self._context.objectives.maximize)
 
-            target_objective = np.array(
-                (self._context.objectives.weights * objectives).sum()
+            target_objective = _weighted_sum(
+                self._context.objectives.weights, objectives
             )
 
         return (
@@ -613,11 +613,8 @@ class EnsembleEvaluator:
                 )
 
         converted_gradients = self._convert_gradient_values(gradients, mask)
-        target_objective_gradient = np.array(
-            (
-                self._context.objectives.weights[:, np.newaxis]
-                * converted_gradients.objectives
-            ).sum(axis=0)
+        target_objective_gradient = _weighted_sum(
+            self._context.objectives.weights, converted_gradients.objectives
         )
         return _GradientCalculation(
             scaled_aggregates=converted_gradients,
@@ -871,6 +868,24 @@ def _join_functions(
     if constraints is None:
         return objectives
     return np.concatenate((objectives, constraints), axis=-1)
+
+
+def _weighted_sum(
+    weights: NDArray[np.float64], values: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    expanded_weights = weights.reshape((weights.size,) + (1,) * (values.ndim - 1))
+    weighted_values = np.zeros_like(values)
+    np.multiply(
+        expanded_weights,
+        values,
+        out=weighted_values,
+        where=np.not_equal(expanded_weights, 0.0),
+    )
+    with np.errstate(invalid="ignore"):
+        total = np.asarray(weighted_values.sum(axis=0))
+    # Opposite infinite contributions are undefined; treat as worst, not as failure.
+    undefined = np.isnan(total) & ~np.isnan(weighted_values).any(axis=0)
+    return np.where(undefined, np.inf, total)
 
 
 def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]

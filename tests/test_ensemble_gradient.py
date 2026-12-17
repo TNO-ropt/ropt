@@ -21,7 +21,7 @@ from ropt._running._batch_evaluator import make_batch_evaluator
 from ropt.config import GradientConfig, SamplerConfig
 from ropt.context import EnOptContext
 from ropt.enums import BoundaryType
-from ropt.results import GradientResults
+from ropt.results import FunctionResults, GradientResults
 from ropt.sampler.scipy import SciPySampler
 
 
@@ -171,6 +171,72 @@ def test_gradient_estimation_excludes_infinite_zero_weight_values(
         else [[[1.0, 2.0], [3.0, 4.0]], [[0.0, 0.0], [np.inf, np.inf]]]
     )
     np.testing.assert_array_equal(estimates, expected)
+
+
+def test_target_gradient_ignores_zero_weight_infinite_objective() -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"weights": [0.0, 1.0]},
+        }
+    )
+
+    def evaluate(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> EvaluationFunctionResult:
+        finite_value = variables[0] + context.realization
+        return EvaluationFunctionResult(objectives=np.array([np.inf, finite_value]))
+
+    ensemble = EnsembleEvaluator(
+        context,
+        make_batch_evaluator(function=evaluate, objective_count=2, constraint_count=0),
+    )
+    functions, result = ensemble.calculate(
+        np.ones(1), compute_functions=True, compute_gradients=True
+    )
+
+    assert isinstance(functions, FunctionResults)
+    target_objective = functions.target_objective
+    assert target_objective is not None
+    np.testing.assert_allclose(target_objective, 1.0)
+    assert isinstance(result, GradientResults)
+    assert result.gradients is not None
+    target_gradient = result.target_gradient
+    assert target_gradient is not None
+    assert np.isposinf(result.gradients.objectives[0, 0])
+    np.testing.assert_allclose(result.gradients.objectives[1], [1.0])
+    np.testing.assert_allclose(target_gradient, [1.0])
+
+
+def test_target_with_opposite_infinite_contributions_is_positive_infinity() -> None:
+    context = EnOptContext.model_validate(
+        {
+            "variables": {"variable_count": 1},
+            "objectives": {"weights": [1.0, 1.0], "maximize": [False, True]},
+        }
+    )
+
+    def evaluate(
+        variables: NDArray[np.float64], context: EvaluationFunctionContext
+    ) -> EvaluationFunctionResult:
+        assert context.realization >= 0
+        assert variables.size == 1
+        return EvaluationFunctionResult(objectives=np.array([np.inf, np.inf]))
+
+    ensemble = EnsembleEvaluator(
+        context,
+        make_batch_evaluator(function=evaluate, objective_count=2, constraint_count=0),
+    )
+    functions, result = ensemble.calculate(
+        np.ones(1), compute_functions=True, compute_gradients=True
+    )
+
+    assert isinstance(functions, FunctionResults)
+    assert functions.target_objective is not None
+    assert np.isposinf(functions.target_objective)
+    assert isinstance(result, GradientResults)
+    assert result.target_gradient is not None
+    assert np.all(np.isposinf(result.target_gradient))
 
 
 @pytest.mark.parametrize("failure", ["unperturbed", "perturbed"])

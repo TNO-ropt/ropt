@@ -134,7 +134,10 @@ of them, the gradient evaluation fails with `TOO_FEW_REALIZATIONS`.
 An infinite function value does not count as a failed evaluation. If an objective
 or constraint has an infinite unperturbed or perturbed value in a contributing
 realization, its stochastic gradient estimate is `+inf` for every free variable,
-before objective direction is applied. Zero-weight realizations do not contribute.
+before objective direction is applied. Zero-weight objectives and realizations do
+not contribute. If the combined target gradient has both positive and negative
+infinite contributions, it is `+inf`, the same as for an infinite estimate. The
+same applies to the target objective value.
 
 [examples/failures.py](https://github.com/TNO-ropt/ropt/blob/main/examples/failures.py)
 runs one problem twice: once with the default, where a single failing
