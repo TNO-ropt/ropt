@@ -382,8 +382,12 @@ def _failing_when_perturbed(
 
 @pytest.mark.parametrize("pool_realizations", [False, True])
 def test_filtered_gradient_fails_when_too_few_weighted_realizations_succeed(
-    evaluator: Any, *, pool_realizations: bool
+    evaluator: Any,
+    caplog: pytest.LogCaptureFixture,
+    *,
+    pool_realizations: bool,
 ) -> None:
+    caplog.set_level(logging.INFO, logger="ropt.core")
     # The filtered objective uses only the last realization, which fails when
     # perturbed. The unfiltered objective still has enough successful rows.
     context = EnOptContext.model_validate(
@@ -408,11 +412,16 @@ def test_filtered_gradient_fails_when_too_few_weighted_realizations_succeed(
     assert function.functions is not None
     assert isinstance(gradient, GradientResults)
     assert gradient.gradients is None
+    assert (
+        "Gradient evaluation unavailable: objective 0 has 0 successful weighted "
+        "realizations; minimum is 1"
+    ) in caplog.messages
 
 
 def test_filtered_function_fails_when_filter_selects_fewer_than_minimum(
-    evaluator: Any,
+    evaluator: Any, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.INFO, logger="ropt.core")
     context = EnOptContext.model_validate(
         {
             "variables": {"variable_count": 1},
@@ -437,6 +446,10 @@ def test_filtered_function_fails_when_filter_selects_fewer_than_minimum(
     )
     assert isinstance(result, FunctionResults)
     assert result.functions is None
+    assert (
+        "Function evaluation unavailable: objective 0 has 1 successful weighted "
+        "realizations; minimum is 2"
+    ) in caplog.messages
 
 
 def test_filtered_gradient_requires_minimum_success_per_objective(

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import suppress
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -250,6 +249,13 @@ class EnsembleEvaluator:
         )
         minimum_success = self._context.realizations.realization_min_success
         assert minimum_success is not None
+        if successful_realizations < minimum_success:
+            _logger.info(
+                "Function evaluation unavailable: %d successful realizations; "
+                "minimum is %d",
+                successful_realizations,
+                minimum_success,
+            )
         objective_weights: NDArray[np.float64] | None = None
         constraint_weights: NDArray[np.float64] | None = None
         scaled_functions: Functions | None = None
@@ -267,10 +273,15 @@ class EnsembleEvaluator:
                     constraint_weights,
                     failed_realizations,
                 )
-        except TooFewRealizations:
+        except TooFewRealizations as error:
             # A filter or aggregator could not produce a value; record this
             # evaluation as failed, so that it is still reported and the batch
             # continues with the others.
+            _logger.info(
+                "Function evaluation unavailable: %s",
+                str(error)
+                or "a realization filter or aggregator could not produce a value",
+            )
             scaled_functions = None
             target_objective = None
 
@@ -383,6 +394,13 @@ class EnsembleEvaluator:
         )
         minimum_success = self._context.realizations.realization_min_success
         assert minimum_success is not None
+        if successful_realizations < minimum_success:
+            _logger.info(
+                "Gradient evaluation unavailable: %d successful realizations; "
+                "minimum is %d",
+                successful_realizations,
+                minimum_success,
+            )
         calculation = _GradientCalculation(
             scaled_aggregates=None,
             target_gradient=None,
@@ -395,13 +413,19 @@ class EnsembleEvaluator:
             and successful_realizations >= minimum_success
         ):
             # Some realization aggregators cannot aggregate too few realizations.
-            with suppress(TooFewRealizations):
+            try:
                 calculation = self._compute_gradients(
                     data,
                     mask,
                     objective_weights=objective_weights,
                     constraint_weights=constraint_weights,
                     failed_realizations=failed_realizations,
+                )
+            except TooFewRealizations as error:
+                _logger.info(
+                    "Gradient evaluation unavailable: %s",
+                    str(error)
+                    or ("a realization filter or aggregator could not produce a value"),
                 )
 
         return GradientResults(
@@ -529,6 +553,7 @@ class EnsembleEvaluator:
                     else objective_weights
                 ),
                 failed_realizations,
+                function_kind="objective",
                 minimum_success=minimum_success,
             )
             if constraints is not None:
@@ -543,6 +568,7 @@ class EnsembleEvaluator:
                         else constraint_weights
                     ),
                     failed_realizations,
+                    function_kind="constraint",
                     minimum_success=minimum_success,
                 )
 
@@ -604,7 +630,12 @@ class EnsembleEvaluator:
                 gradients = self._aggregate_gradients(
                     data, realization_gradients, weights
                 )
-            except TooFewRealizations:
+            except TooFewRealizations as error:
+                _logger.info(
+                    "Gradient evaluation unavailable: %s",
+                    str(error)
+                    or ("a realization filter or aggregator could not produce a value"),
+                )
                 return _GradientCalculation(
                     scaled_aggregates=None,
                     target_gradient=None,
@@ -692,6 +723,7 @@ class EnsembleEvaluator:
             ),
             weights[:, objectives],
             pool_realizations=self._gradient.pools_realizations,
+            function_kind="objective",
             minimum_success=minimum_success,
         )
         if self._context.nonlinear_constraints is not None:
@@ -707,6 +739,7 @@ class EnsembleEvaluator:
                 ),
                 weights[:, constraints],
                 pool_realizations=self._gradient.pools_realizations,
+                function_kind="constraint",
                 minimum_success=minimum_success,
             )
         return gradients
@@ -895,6 +928,7 @@ def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]
     realization_weights: NDArray[np.float64],
     failed_realizations: NDArray[np.bool_],
     *,
+    function_kind: str,
     minimum_success: int,
 ) -> NDArray[np.float64]:
     result: NDArray[np.float64] = np.full(functions.shape[-1], np.nan, dtype=np.float64)
@@ -912,8 +946,13 @@ def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]
         for idx in np.where(mask)[0]:
             weights = realization_weights[:, idx]
             weights = np.where(failed_realizations, 0.0, weights)
-            if np.count_nonzero(weights) < minimum_success:
-                raise TooFewRealizations
+            successful_count = int(np.count_nonzero(weights))
+            if successful_count < minimum_success:
+                message = (
+                    f"{function_kind} {idx} has {successful_count} successful "
+                    f"weighted realizations; minimum is {minimum_success}"
+                )
+                raise TooFewRealizations(message)
             weights /= weights.sum()
             result[idx] = aggregator.calculate_function(functions[:, idx], weights)
 
@@ -928,6 +967,7 @@ def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
     weights: NDArray[np.float64],
     *,
     pool_realizations: bool,
+    function_kind: str,
     minimum_success: int,
 ) -> NDArray[np.float64]:
     gradients: NDArray[np.float64] = np.full(
@@ -942,8 +982,13 @@ def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
     for index, aggregator in enumerate(realization_aggregators):
         mask = np.array([item == index for item in aggregator_indices])
         for idx in np.where(mask)[0]:
-            if np.count_nonzero(weights[:, idx]) < minimum_success:
-                raise TooFewRealizations
+            successful_count = int(np.count_nonzero(weights[:, idx]))
+            if successful_count < minimum_success:
+                message = (
+                    f"{function_kind} {idx} has {successful_count} successful "
+                    f"weighted realizations; minimum is {minimum_success}"
+                )
+                raise TooFewRealizations(message)
             if not np.any(weights[:, idx]):
                 continue
             gradients[idx, ...] = aggregator.calculate_gradient(

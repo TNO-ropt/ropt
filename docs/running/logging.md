@@ -36,11 +36,13 @@ application adds a destination for it.
 
 ## Reading the output
 
-**The per-batch counts** appear one per batch of evaluations, and `4/4` means an
-ensemble of 4 evaluations came back with a value. While these keep arriving, the
-optimization is alive and calling your objective. A `3/4` after a series of
-`4/4` indicates a failed realization; how many failures an optimization
-tolerates is set by
+**The per-batch counts** appear one per batch of evaluations. `4/4` means that
+all four evaluated realizations did not fail. The counts cover all evaluated
+realizations, not the contributors to each filtered objective or constraint.
+When an objective or constraint has too few weighted successful realizations,
+an additional line identifies it and reports its successful contributor count
+and the minimum required. How many failures an optimization tolerates is set
+by
 [`realization_min_success`](../optimizer_setup/configuration_sections.md#realizations).
 
 **A new best objective** is reported each time the optimization improves on what
