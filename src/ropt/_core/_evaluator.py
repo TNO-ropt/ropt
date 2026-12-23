@@ -76,7 +76,7 @@ class EnsembleEvaluator:
     gradient estimates.
     """
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         context: EnOptContext,
         evaluator: BatchEvaluator,
@@ -98,7 +98,7 @@ class EnsembleEvaluator:
 
         Raises:
             ValueError: If `f0` or `g0` does not fit the configuration.
-        """  # ruff: ignore[docstring-extraneous-exception]
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._context = context
         self._signal_start_callback = signal_start
         self._signal_finished_callback = signal_finished
@@ -359,7 +359,7 @@ class EnsembleEvaluator:
         self._signal_finished(results, metadata)
         return results
 
-    def _calculate_one_gradient(  # ruff: ignore[too-many-arguments]
+    def _calculate_one_gradient(  # ruff: ignore[too-many-parameters]
         self,
         *,
         variables: NDArray[np.float64],
@@ -921,7 +921,7 @@ def _weighted_sum(
     return np.where(undefined, np.inf, total)
 
 
-def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]
+def _calculate_aggregated_functions(  # ruff: ignore[too-many-parameters]
     realization_aggregators: tuple[RealizationAggregator, ...],
     aggregator_indices: tuple[int | None, ...] | None,
     functions: NDArray[np.float64],
@@ -959,7 +959,7 @@ def _calculate_aggregated_functions(  # ruff: ignore[too-many-arguments]
     return result
 
 
-def _calculate_aggregated_gradients(  # ruff: ignore[too-many-arguments]
+def _calculate_aggregated_gradients(  # ruff: ignore[too-many-parameters]
     realization_aggregators: tuple[RealizationAggregator, ...],
     aggregator_indices: tuple[int | None, ...] | None,
     functions: NDArray[np.float64],

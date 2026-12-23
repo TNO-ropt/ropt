@@ -593,7 +593,7 @@ class SciPyBackend(Backend):
         return options
 
 
-def _mark(supported: bool) -> str:  # ruff: ignore[boolean-type-hint-positional-argument]
+def _mark(supported: bool) -> str:  # ruff: ignore[boolean-annotated-positional-parameter]
     icon = "check" if supported else "close"
     state = "supported" if supported else "unsupported"
     return f" :material-{icon}:{{ .{state} }} "

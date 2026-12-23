@@ -105,7 +105,7 @@ def rosenbrock(
     return float(objective)
 
 
-def inner_optimization(  # ruff: ignore[too-many-arguments]
+def inner_optimization(  # ruff: ignore[too-many-parameters]
     variables: NDArray[np.float64],
     context: EvaluationFunctionContext,
     *,

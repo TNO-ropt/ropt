@@ -88,7 +88,7 @@ class ProcessExecutor(ExecutorBase):
         Raises:
             ValueError:     If `workers` is less than one.
             ExecutionError: If the worker processes could not be started.
-        """  # ruff: ignore[docstring-extraneous-exception]
+        """  # ruff: ignore[extraneous-docstring-exception]
         super().__init__()
         if workers < 1:
             msg = f"The number of workers must be at least one: {workers}"
@@ -400,17 +400,17 @@ def _run_payload(payload: bytes, index: int) -> tuple[bool, bytes]:
 def _run_unpacked(payload: bytes) -> tuple[bool, bytes]:
     try:
         function, args, kwargs = loads(payload)
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         exc.add_note(f"Could not rebuild the work item: {CANNOT_DESERIALIZE}.")
         return False, dumps(picklable_exception(exc))
     try:
         value = function(*args, **kwargs)
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         # Return exception rather than raising it, so it can be sent back to the caller.
         return False, dumps(picklable_exception(exc))
     try:
         return True, dumps(value)
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         exc.add_note(f"Could not send the result back: {CANNOT_SERIALIZE}.")
         return False, dumps(picklable_exception(exc))
 

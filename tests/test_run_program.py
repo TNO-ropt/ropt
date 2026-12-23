@@ -80,7 +80,7 @@ def _run_in_thread(
         with scope.as_current():
             try:
                 target()
-            except Exception as exc:  # ruff: ignore[blind-except]
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
                 raised.append(exc)
 
     thread = threading.Thread(target=run)

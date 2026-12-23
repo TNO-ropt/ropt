@@ -64,7 +64,7 @@ class HPCExecutor(JobExecutorBase):
     _backend_name = "HPC scheduler"
     _stop_after_cancel_failure = True
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         *,
         workdir: Path | str,
@@ -242,14 +242,14 @@ class HPCExecutor(JobExecutorBase):
             raise ExecutionError(msg)
 
 
-def _execute_command(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def _execute_command(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     commands: str | list[str],
     working_directory: str | None = None,
-    split_output: bool = True,  # ruff: ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]
-    shell: bool = False,  # ruff: ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]
+    split_output: bool = True,  # ruff: ignore[boolean-annotated-positional-parameter, boolean-positional-parameter-default]
+    shell: bool = False,  # ruff: ignore[boolean-annotated-positional-parameter, boolean-positional-parameter-default]
     # Keep pysqa's callback signature. Command failures now raise instead of
     # being written to a file.
-    error_filename: str = "pysqa.err",  # ruff: ignore[unused-function-argument]
+    error_filename: str = "pysqa.err",  # ruff: ignore[unused-function-parameter]
     timeout: float = _SCHEDULER_TIMEOUT,
 ) -> str | list[str]:
     if shell and isinstance(commands, list):

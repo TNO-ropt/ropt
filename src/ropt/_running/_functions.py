@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from ._status_callback import StatusCallback
 
 
-def optimize(  # ruff: ignore[too-many-arguments]
+def optimize(  # ruff: ignore[too-many-parameters]
     config: dict[str, Any],
     x0: ArrayLike,
     function: EvaluationFunction,
@@ -71,7 +71,7 @@ def optimize(  # ruff: ignore[too-many-arguments]
     Raises:
         AbortedError:  If the optimization was aborted.
         WorkflowError: If the session of `pool` has closed.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     session, executor = pool_parts(pool)
     return _optimize(
         session,
@@ -90,7 +90,7 @@ def optimize(  # ruff: ignore[too-many-arguments]
     )
 
 
-def evaluate(  # ruff: ignore[too-many-arguments]
+def evaluate(  # ruff: ignore[too-many-parameters]
     config: dict[str, Any],
     variables: ArrayLike,
     function: EvaluationFunction,
@@ -124,7 +124,7 @@ def evaluate(  # ruff: ignore[too-many-arguments]
         AbortedError:  If the evaluation was aborted.
         ValueError:    If `variables` is not a single vector.
         WorkflowError: If the session of `pool` has closed.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     session, executor = pool_parts(pool)
     return _evaluate(
         session,
@@ -139,7 +139,7 @@ def evaluate(  # ruff: ignore[too-many-arguments]
     )
 
 
-def evaluate_batch(  # ruff: ignore[too-many-arguments]
+def evaluate_batch(  # ruff: ignore[too-many-parameters]
     config: dict[str, Any],
     variables: ArrayLike,
     function: EvaluationFunction,
@@ -174,7 +174,7 @@ def evaluate_batch(  # ruff: ignore[too-many-arguments]
         AbortedError:  If the evaluation was aborted.
         ValueError:    If `variables` is not a 2-D matrix.
         WorkflowError: If the session of `pool` has closed.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     session, executor = pool_parts(pool)
     return _evaluate_batch(
         session,
@@ -225,6 +225,6 @@ def run[T](
         AbortedError:   If an abort arrived before every callable finished.
         ExecutionError: If the machinery could not run a call.
         WorkflowError:  If the session of `pool` has closed.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     session, executor = pool_parts(pool)
     return _run_work(session, executor, work)

@@ -191,7 +191,7 @@ def _handlers_column_dicts() -> dict[str, Any]:
     section = _handlers_section("#### Column dicts to copy", "#### Example")
     namespace: dict[str, Any] = {}
     for block in _PYTHON_BLOCK.findall(section):
-        exec(textwrap.dedent(block), namespace)  # ruff: ignore[exec-builtin]
+        exec(textwrap.dedent(block), namespace)  # ruff: ignore[exec]
     return namespace
 
 

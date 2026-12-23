@@ -182,7 +182,7 @@ def _get_gradient_results(
     )
 
 
-def _get_function_and_gradient_results(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
+def _get_function_and_gradient_results(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
     context: EnOptContext,
     evaluator: BatchEvaluator,
     variables: NDArray[np.float64],

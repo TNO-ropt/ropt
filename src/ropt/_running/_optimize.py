@@ -36,7 +36,7 @@ if TYPE_CHECKING:
     from ._status_callback import StatusCallback
 
 
-def _optimize(  # ruff: ignore[too-many-arguments]
+def _optimize(  # ruff: ignore[too-many-parameters]
     session: Session | None,
     executor: Executor | None,
     config: dict[str, Any],

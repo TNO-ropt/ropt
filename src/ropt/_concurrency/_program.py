@@ -287,7 +287,7 @@ def run_program(
         OSError:      If the program could not be started.
         TypeError:    If `cmd` is a single string.
         ValueError:   If `stdout` or `stderr` is `subprocess.PIPE`.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     if isinstance(cmd, (str, bytes)):
         msg = "cmd must be a sequence of arguments, not a single string"
         raise TypeError(msg)

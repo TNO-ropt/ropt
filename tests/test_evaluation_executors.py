@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-# ruff: file-ignore[unused-function-argument, unused-method-argument, unused-lambda-argument, mutable-class-default, private-member-access, subprocess-without-shell-equals-true]
+# ruff: file-ignore[unused-function-parameter, unused-method-parameter, unused-lambda-parameter, mutable-class-default, private-member-access, subprocess-without-shell-equals-true]
 import collections
 import contextlib
 import gc
@@ -914,7 +914,7 @@ def test_job_sends_an_exception_the_standard_library_cannot_send() -> None:
     # The same exception, with `cloudpickle` present: it survives as itself.
     try:
         _raise_locally_defined_error()
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         result = picklable_exception(exc)
     assert type(result).__name__ == "_LocalError"
 
@@ -2197,7 +2197,7 @@ def test_pysqa_names_the_job_id_column_jobid() -> None:
             continue
         try:
             frame = cls.convert_queue_status("")
-        except Exception:  # ruff: ignore[blind-except, try-except-continue]
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception, try-except-continue]
             continue
         assert "jobid" in frame.columns, name
         checked.append(name)
@@ -2518,7 +2518,7 @@ def test_a_leaving_batch_kills_a_local_job_and_its_children(tmp_path: Path) -> N
                     WorkItem(function=_connect_then_raise, args=(failer.address,)),
                 ]
             )
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             outcome.append(exc)
 
     try:

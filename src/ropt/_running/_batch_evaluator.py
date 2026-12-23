@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 _logger = get_logger(__name__)
 
 
-def make_batch_evaluator(  # ruff: ignore[too-many-arguments]
+def make_batch_evaluator(  # ruff: ignore[too-many-parameters]
     *,
     function: RowEvaluator,
     objective_count: int,
@@ -105,7 +105,7 @@ def make_batch_evaluator(  # ruff: ignore[too-many-arguments]
     return _evaluate
 
 
-def _run_rows(  # ruff: ignore[too-many-arguments]
+def _run_rows(  # ruff: ignore[too-many-parameters]
     function: RowEvaluator,
     variables: NDArray[np.float64],
     active: list[tuple[int, EvaluationFunctionContext]],

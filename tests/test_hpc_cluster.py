@@ -145,7 +145,7 @@ def test_hpc_cluster_concurrent_jobs_each_return_their_own_result(
     values = [index * 10 for index in range(1, _CONCURRENT_JOBS + 1)]
     work_items = [
         WorkItem(
-            function=eval,  # ruff: ignore[suspicious-eval-usage]
+            function=eval,  # ruff: ignore[eval]
             args=(_holding_job(value),),
         )
         for value in values

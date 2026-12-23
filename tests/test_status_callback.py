@@ -1,6 +1,6 @@
 """Tests for the status callback on the direct (no pool) path."""
 
-# ruff: file-ignore[unused-function-argument]
+# ruff: file-ignore[unused-function-parameter]
 
 from __future__ import annotations
 

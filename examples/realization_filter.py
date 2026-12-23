@@ -44,17 +44,17 @@ class MedianFilter(RealizationFilter):
             filter_config: The filter configuration, unused by this filter.
         """
 
-    def get_realization_weights(  # ruff: ignore[no-self-use, too-many-arguments]
+    def get_realization_weights(  # ruff: ignore[unused-self, too-many-parameters]
         self,
         objectives: NDArray[np.float64],
-        constraints: NDArray[np.float64] | None,  # ruff: ignore[unused-method-argument]
+        constraints: NDArray[np.float64] | None,  # ruff: ignore[unused-method-parameter]
         *,
         configured_weights: NDArray[np.float64],
-        objective_scales: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
-        maximize: NDArray[np.bool_],  # ruff: ignore[unused-method-argument]
-        objective_weights: NDArray[np.float64],  # ruff: ignore[unused-method-argument]
-        constraint_lower_bounds: NDArray[np.float64] | None,  # ruff: ignore[unused-method-argument]
-        constraint_upper_bounds: NDArray[np.float64] | None,  # ruff: ignore[unused-method-argument]
+        objective_scales: NDArray[np.float64],  # ruff: ignore[unused-method-parameter]
+        maximize: NDArray[np.bool_],  # ruff: ignore[unused-method-parameter]
+        objective_weights: NDArray[np.float64],  # ruff: ignore[unused-method-parameter]
+        constraint_lower_bounds: NDArray[np.float64] | None,  # ruff: ignore[unused-method-parameter]
+        constraint_upper_bounds: NDArray[np.float64] | None,  # ruff: ignore[unused-method-parameter]
     ) -> NDArray[np.float64]:
         """Give the realization with the median objective a weight of one.
 

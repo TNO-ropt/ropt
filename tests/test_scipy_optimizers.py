@@ -372,7 +372,7 @@ def test_scipy_eq_nonlinear_constraints(
 @pytest.mark.parametrize(
     ("lower_bounds", "upper_bounds"), [(-np.inf, 0.4), (-0.4, np.inf)]
 )
-def test_scipy_ineq_nonlinear_constraints(  # ruff: ignore[too-many-positional-arguments]
+def test_scipy_ineq_nonlinear_constraints(  # ruff: ignore[too-many-positional-parameters]
     config: Any,
     method: str,
     lower_bounds: Any,

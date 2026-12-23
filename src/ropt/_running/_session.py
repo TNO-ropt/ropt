@@ -166,7 +166,7 @@ class Session:
 
         Raises:
             WorkflowError: If this session has closed.
-        """  # ruff: ignore[docstring-extraneous-exception]
+        """  # ruff: ignore[extraneous-docstring-exception]
         return self._open_pool(lambda: ThreadExecutor(workers=workers))
 
     def process_pool(
@@ -195,7 +195,7 @@ class Session:
 
         Raises:
             WorkflowError: If this session has closed.
-        """  # ruff: ignore[docstring-extraneous-exception]
+        """  # ruff: ignore[extraneous-docstring-exception]
         return self._open_pool(
             lambda: ProcessExecutor(
                 workers=workers,
@@ -203,7 +203,7 @@ class Session:
             )
         )
 
-    def hpc_pool(  # ruff: ignore[too-many-arguments]
+    def hpc_pool(  # ruff: ignore[too-many-parameters]
         self,
         *,
         workdir: Path | str,
@@ -272,7 +272,7 @@ class Session:
         Raises:
             ValueError: If `timeout` is not positive and finite.
             WorkflowError: If this session has closed.
-        """  # ruff: ignore[docstring-extraneous-exception]
+        """  # ruff: ignore[extraneous-docstring-exception]
         if queue == _LOCAL_QUEUE and cluster is None:
             return self._open_pool(
                 lambda: _local_queue_executor(
@@ -325,7 +325,7 @@ class Session:
                 raise WorkflowError(_CLOSED)
 
 
-def _local_queue_executor(  # ruff: ignore[too-many-arguments]
+def _local_queue_executor(  # ruff: ignore[too-many-parameters]
     *,
     workdir: Path | str,
     workers: int,

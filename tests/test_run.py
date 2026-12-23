@@ -1279,7 +1279,7 @@ if _TEST_HPC:
         # so the mocks never build one.
         monkeypatch.setattr(
             "ropt._executors._hpc_executor.pysqa.QueueAdapter",
-            lambda *args, **kwargs: adapter,  # ruff: ignore[unused-lambda-argument]
+            lambda *args, **kwargs: adapter,  # ruff: ignore[unused-lambda-parameter]
         )
         monkeypatch.setattr(
             HPCExecutor, "_live_job_ids", lambda _self: adapter.live_job_ids()

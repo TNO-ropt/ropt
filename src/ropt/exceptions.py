@@ -83,7 +83,7 @@ class AbortedError(RoptError):
         super().__init__(msg)
 
 
-class OptimizerStop(Exception):  # ruff: ignore[error-suffix-on-exception-name]
+class OptimizerStop(Exception):  # ruff: ignore[exception-class-without-error-suffix]
     """Raised internally to stop an optimization with a specific exit code.
 
     Used only within the optimizer core to unwind the backend optimization loop
@@ -101,14 +101,14 @@ class OptimizerStop(Exception):  # ruff: ignore[error-suffix-on-exception-name]
         super().__init__()
 
 
-class TooFewRealizations(Exception):  # ruff: ignore[error-suffix-on-exception-name]
+class TooFewRealizations(Exception):  # ruff: ignore[exception-class-without-error-suffix]
     """Raised when too few realizations are available to compute a result.
 
     A generic signal, carrying no exit code.
     """
 
 
-class ExecutorStopped(Exception):  # ruff: ignore[error-suffix-on-exception-name]
+class ExecutorStopped(Exception):  # ruff: ignore[exception-class-without-error-suffix]
     """Raised when the evaluation executor can no longer run the work.
 
     A generic signal, carrying no exit code. In practice this happens at

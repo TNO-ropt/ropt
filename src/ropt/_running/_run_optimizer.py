@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 _logger = get_logger(__name__)
 
 
-def run_optimization(  # ruff: ignore[too-many-arguments]
+def run_optimization(  # ruff: ignore[too-many-parameters]
     context: EnOptContext,
     variables: ArrayLike,
     evaluator: BatchEvaluator,

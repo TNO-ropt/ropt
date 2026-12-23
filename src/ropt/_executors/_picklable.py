@@ -24,7 +24,7 @@ def picklable_exception(exc: BaseException) -> BaseException:
     exc.add_note(traceback.format_exc())
     try:
         loads(dumps(exc))
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         wrapped = RuntimeError(repr(exc))
         for note in getattr(exc, "__notes__", []):
             wrapped.add_note(note)

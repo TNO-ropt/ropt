@@ -57,7 +57,7 @@ def _as_matrix(variables: ArrayLike) -> NDArray[np.float64]:
     return array
 
 
-def _evaluate(  # ruff: ignore[too-many-arguments]
+def _evaluate(  # ruff: ignore[too-many-parameters]
     session: Session | None,
     executor: Executor | None,
     config: dict[str, Any],
@@ -84,7 +84,7 @@ def _evaluate(  # ruff: ignore[too-many-arguments]
     return EvaluationResult(results=outcome.results[0])
 
 
-def _evaluate_batch(  # ruff: ignore[too-many-arguments]
+def _evaluate_batch(  # ruff: ignore[too-many-parameters]
     session: Session | None,
     executor: Executor | None,
     config: dict[str, Any],
@@ -110,7 +110,7 @@ def _evaluate_batch(  # ruff: ignore[too-many-arguments]
     )
 
 
-def _run_evaluation(  # ruff: ignore[too-many-arguments]
+def _run_evaluation(  # ruff: ignore[too-many-parameters]
     session: Session | None,
     executor: Executor | None,
     config: dict[str, Any],

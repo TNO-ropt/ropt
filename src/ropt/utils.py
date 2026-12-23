@@ -39,7 +39,7 @@ def validate_backend_options(method: str, options: dict[str, Any] | list[str]) -
 
     Raises:
         ValueError: If the options are not valid for the method.
-    """  # ruff: ignore[docstring-extraneous-exception]
+    """  # ruff: ignore[extraneous-docstring-exception]
     plugin = get_plugin("backend", method)
     backend_config = BackendConfig.model_validate(
         {"method": method, "options": options}

@@ -468,14 +468,14 @@ class JobExecutorBase(ExecutorBase):
         for bundle_id, _results, _index, item in update.jobs_to_launch:
             try:
                 update.launched_jobs[bundle_id] = self._launch_job(bundle_id, item)
-            except Exception as exc:  # ruff: ignore[blind-except]
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
                 update.results[bundle_id] = exc
 
     def _collect_finished(self, update: _StateUpdate) -> None:
         update.queried = True
         try:
             live = self._live_job_ids()
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             # A backend that cannot be reached looks exactly like "nothing has
             # finished", so failed queries are acted on rather than ignored.
             update.query_error = exc
@@ -549,7 +549,7 @@ class JobExecutorBase(ExecutorBase):
     def _try_cancel_job(self, bundle_id: UUID, job_id: int) -> bool:
         try:
             self._cancel_job(job_id)
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             _logger.warning(
                 "Could not cancel %s job %s (job id: %s): %s",
                 self._kind,
@@ -657,7 +657,7 @@ class JobExecutorBase(ExecutorBase):
                 "returned."
             )
             return self._failure_for(bundle_id, msg, exc)
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             # Unpickling runs the code that rebuilds the object, and that can
             # raise anything at all. Whatever it was belongs to this work item
             # rather than to the executor, which anything escaping here would

@@ -62,14 +62,14 @@ def run_task(input_path: str, output_path: str) -> int:
         function, args, kwargs = _load_task(input_path)
         result = function(*args, **kwargs)
         exit_code = 0
-    except BaseException as exc:  # ruff: ignore[blind-except]
+    except BaseException as exc:  # ruff: ignore[catch-exception-or-base-exception]
         result = picklable_exception(exc)
         exit_code = 1
     finally:
         out_path = Path(output_path)
         try:
             _write_result(result, out_path)
-        except Exception as exc:  # ruff: ignore[blind-except]
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
             exc.add_note(f"Could not send the result back: {CANNOT_SERIALIZE}.")
             _write_result(picklable_exception(exc), out_path)
             exit_code = 1

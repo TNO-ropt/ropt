@@ -39,7 +39,7 @@ class RealizationFilter(ABC):
         """
 
     @abstractmethod
-    def get_realization_weights(  # ruff: ignore[too-many-arguments]
+    def get_realization_weights(  # ruff: ignore[too-many-parameters]
         self,
         objectives: NDArray[np.float64],
         constraints: NDArray[np.float64] | None,

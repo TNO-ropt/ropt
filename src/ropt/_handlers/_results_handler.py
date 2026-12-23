@@ -43,7 +43,7 @@ class ResultsHandler(EventHandler):
         *,
         what: Literal["best", "last"] = "best",
         constraint_tolerance: float | None = None,
-        filter: Callable[[Results], bool] | None = None,  # ruff: ignore[builtin-argument-shadowing]
+        filter: Callable[[Results], bool] | None = None,  # ruff: ignore[builtin-parameter-shadowing]
     ) -> None:
         """Initialize the ResultsHandler.
 

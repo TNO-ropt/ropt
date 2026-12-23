@@ -36,7 +36,7 @@ _PROCESS_TIMEOUT: Final = 10
 _QUEUE_POLL_INTERVAL: Final = 1.0
 
 
-class _DriverStopped(Exception):  # ruff: ignore[error-suffix-on-exception-name]
+class _DriverStopped(Exception):  # ruff: ignore[exception-class-without-error-suffix]
     """Unwinds the child optimizer after a driver-side evaluation failure.
 
     Swallowed in the child and never reported back; the driver re-raises the
@@ -159,7 +159,7 @@ class ExternalBackend(Backend):
                         return_functions=outcome["return_functions"],
                         return_gradients=outcome["return_gradients"],
                     )
-                except Exception as exc:  # ruff: ignore[blind-except]
+                except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
                     result = None
                     exception = exc
                 result_queue.put(result)
@@ -256,7 +256,7 @@ def _run(
             )
     except OptimizerStop as exc:
         request_queue.put({"stop": True, "exit_code": exc.exit_code})
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         request_queue.put(_encode_child_exception(exc))
     finally:
         request_queue.put(None)
@@ -338,7 +338,7 @@ def _encode_child_exception(exc: BaseException) -> dict[str, Any]:
     tb_str = traceback.format_exc()
     try:
         pickled = dumps(exc)
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         notes = "".join(f"\n{note}" for note in getattr(exc, "__notes__", []))
         return {
             "error": type(exc).__name__,
@@ -352,7 +352,7 @@ def _decode_child_exception(request: dict[str, Any]) -> Exception:
     tb_str = request.get("traceback", "")
     try:
         original = loads(request["exception"])
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         return _wrap_with_traceback(
             "External backend exception could not be deserialized", tb_str
         )

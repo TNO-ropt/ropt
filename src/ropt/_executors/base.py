@@ -124,7 +124,7 @@ def _run_item(
 ) -> Any:  # ruff: ignore[any-type]
     try:
         return function(*args, **kwargs)
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         return _Raised(picklable_exception(exc) if sendable else exc)
 
 
@@ -135,7 +135,7 @@ def _log_left_running(
     # An abort it passed on is the batch's own abort, not an error of the work.
     try:
         result = outcome(future)
-    except Exception as exc:  # ruff: ignore[blind-except]
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
         result = _Raised(exc)
     if isinstance(result, _Raised) and not isinstance(result.error, AbortedError):
         _logger.warning(_LEFT_RUNNING, result.error, exc_info=result.error)
